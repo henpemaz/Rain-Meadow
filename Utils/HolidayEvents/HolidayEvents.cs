@@ -69,6 +69,7 @@ namespace RainMeadow
             {
                 Vector2 size = new(478.1f, 75.200005f);
                 size.y += message.Count(c => c == '\n') * 20;
+                size.y = Math.Max(size.y, 115.200005f);
 
                 DialogNotify dialog = new(message, size, menu.manager, OnDialogAnswer);
                 dialog.okButton.size = new Vector2(100f, 30f);
