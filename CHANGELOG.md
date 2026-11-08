@@ -1,18 +1,33 @@
+# Release 1.16.1
+
+## General
+- Adjusted scarf cosmetic
+- Scarfs and capes are now affected by (Vanilla) wind
+
+## Engine
+- ModManager restarting mods won't brick lobby joins anymore
+- You can finally join friends' lobbies from the Steam Overlay!
+- Fixed a source of invisible creatures
+
 # Release 1.16.0
 
 ## Story
 - Fixed gates starting region transitions before all players are ready and closing the middle door before all players have crossed
 - Fixed client lobby menu UI crashing sometimes when changing from a campaign with a save to an empty campaign
 - fixed client lobby menu getting local save of the current campaign when host doesn't have a save on it
-- Joining a story lobby will now start directly at the current campaign instead of scrolling to it from survivor 
+- Joining a story lobby will now start directly at the current campaign instead of scrolling to it from survivor
+- Entering a story session while in the lobby chat box won't lock you as chatting
 
 ## Arena
 - Fixed infinite tinnitus again
 - Fixed part of the spear state being sent every tick no matter what
 - Overhauled the Slugcat Ability menu and the Arena Settings menu
 - Stopped self-destruct giving kill points (it will be treated as a suicide now)
+- Added a Remix setting to toggle arena result autoscroll
+- Permanent score stats are now stored for disconnected players
 
 ## Chat
+- Temporaly removed the buggy chat scrolling on the chat HUD of Story and Arena.
 
 ### Modders
 - Replaced interface `ChatLogManager.IChatSubscriber` with event `ChatLogManager.MessageLogged`, indirectly removing unexpected behavior when `ChatLogManager.IChatSubscriber.Active` is false. (See [PR #1584](https://github.com/henpemaz/Rain-Meadow/pull/1584) for details)
