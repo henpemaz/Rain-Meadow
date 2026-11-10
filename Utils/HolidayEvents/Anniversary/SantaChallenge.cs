@@ -90,9 +90,7 @@ public abstract class SantaChallenge : Challenge
             && creature.ID.RandomSeed == RudolphSeed;
     }
 
-    public static string T(string text) => ChallengeTools.IGT.Translate(text);
-
-    protected static void Chat(string text) => ChatLogManager.LogSystemMessage(T(text));
+    protected static void Chat(string text) => ChatLogManager.LogSystemMessage(text);
 
     protected static void Say(Room? room, params string[] lines)
     {

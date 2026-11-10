@@ -12,13 +12,13 @@ public class SantaPayChallenge : SantaChallenge
     public int pearlsPaid;
     int lastOwed = -1;
 
-    public override string ChallengeName() => T("Pay Santa Pebbles");
+    public override string ChallengeName() => "Pay Santa Pebbles";
 
     public override void UpdateDescription()
     {
         description = completed
-            ? T("Santa Pebbles has been paid")
-            : T("Pay Santa Pebbles <paid>/<owed> pearls")
+            ? "Santa Pebbles has been paid"
+            : "Pay Santa Pebbles <paid>/<owed> pearls"
                 .Replace("<paid>", pearlsPaid.ToString(CultureInfo.InvariantCulture))
                 .Replace("<owed>", PearlsOwed().ToString(CultureInfo.InvariantCulture));
         base.UpdateDescription();
@@ -36,7 +36,7 @@ public class SantaPayChallenge : SantaChallenge
             pebblesGraceTicks = PebblesGraceTicks;
             Chat(SantaDialogue.ChatChristmasBegun);
             var pebblesRoom = LocalPlayers().Select(p => p.room).FirstOrDefault(r => r.abstractRoom.name == PebblesRoom);
-            if (pebblesRoom != null) Say(pebblesRoom, T(SantaDialogue.PebblesChristmasBegins));
+            if (pebblesRoom != null) Say(pebblesRoom, SantaDialogue.PebblesChristmasBegins);
         }
         lastPaid = completed;
         if (completed) return;
@@ -85,7 +85,7 @@ public class SantaPayChallenge : SantaChallenge
             if (!pebblesIntroShown)
             {
                 pebblesIntroShown = true;
-                Say(room, SantaDialogue.PebblesIntro.Select(T).ToArray());
+                Say(room, SantaDialogue.PebblesIntro);
             }
 
             foreach (var pearl in room.updateList.OfType<DataPearl>().ToList())
@@ -100,7 +100,7 @@ public class SantaPayChallenge : SantaChallenge
                 SantasListRPC.Report(SantasListRPC.PearlPaid, SantasListRPC.santaPearlPaid);
 
                 int shown = IsHost ? pearlsPaid : pearlsPaid + 1;
-                Say(room, T(SantaDialogue.PebblesPearlPaid)
+                Say(room, SantaDialogue.PebblesPearlPaid
                     .Replace("<paid>", Mathf.Min(shown, PearlsOwed()).ToString())
                     .Replace("<owed>", PearlsOwed().ToString()));
             }
@@ -132,11 +132,11 @@ public class SantaSpiritsChallenge : SantaChallenge
 {
     public List<string> spirits = new();
 
-    public override string ChallengeName() => T("Spirits of Christmas");
+    public override string ChallengeName() => "Spirits of Christmas";
 
     public override void UpdateDescription()
     {
-        description = T("Meet the spirits of Christmas <n>/<needed>")
+        description = "Meet the spirits of Christmas <n>/<needed>"
             .Replace("<n>", Mathf.Min(spirits.Count, SpiritsNeeded).ToString(CultureInfo.InvariantCulture))
             .Replace("<needed>", SpiritsNeeded.ToString(CultureInfo.InvariantCulture));
         base.UpdateDescription();
@@ -150,7 +150,7 @@ public class SantaSpiritsChallenge : SantaChallenge
     {
         if (lastSpirits >= 0 && spirits.Count > lastSpirits && !completed)
         {
-            Chat(T(SantaDialogue.ChatSpiritMet)
+            Chat(SantaDialogue.ChatSpiritMet
                 .Replace("<n>", Mathf.Min(spirits.Count, SpiritsNeeded).ToString())
                 .Replace("<needed>", SpiritsNeeded.ToString()));
         }
@@ -181,11 +181,11 @@ public class SantaSleighChallenge : SantaChallenge
 {
     static readonly ConditionalWeakTable<Deer, RedNose> noses = new();
 
-    public override string ChallengeName() => T("Sleigh Ride");
+    public override string ChallengeName() => "Sleigh Ride";
 
     public override void UpdateDescription()
     {
-        description = T("Ride Rudolph in Farm Arrays for 10 seconds");
+        description = "Ride Rudolph in Farm Arrays for 10 seconds";
         base.UpdateDescription();
     }
 
@@ -268,11 +268,11 @@ public class SantaNaughtyNiceChallenge : SantaChallenge
 {
     public List<string> naughty = new();
 
-    public override string ChallengeName() => T("Naughty or Nice");
+    public override string ChallengeName() => "Naughty or Nice";
 
     public override void UpdateDescription()
     {
-        description = T("Naughty or Nice: don't kill anything");
+        description = "Naughty or Nice: don't kill anything";
         base.UpdateDescription();
     }
 
@@ -318,11 +318,11 @@ public class SantaVerdictChallenge : SantaChallenge
     static bool verdictApplied;
     static bool verdictSpoken;
 
-    public override string ChallengeName() => T("Moon's Verdict");
+    public override string ChallengeName() => "Moon's Verdict";
 
     public override void UpdateDescription()
     {
-        description = T("Visit Moon for your verdict");
+        description = "Visit Moon for your verdict";
         base.UpdateDescription();
     }
 
@@ -380,15 +380,15 @@ public class SantaVerdictChallenge : SantaChallenge
         {
             if (!ChristmasStarted)
             {
-                MoonSay(moon, T(SantaDialogue.MoonNotPaid));
+                MoonSay(moon, SantaDialogue.MoonNotPaid);
             }
             else
             {
                 int met = Mathf.Min(Find<SantaSpiritsChallenge>()?.spirits.Count ?? 0, SpiritsNeeded);
                 string sleighText = Find<SantaSleighChallenge>()?.completed == true
-                    ? T(SantaDialogue.MoonSleighDone)
-                    : T(SantaDialogue.MoonSleighNotDone);
-                MoonSay(moon, T(SantaDialogue.MoonNotYet)
+                    ? SantaDialogue.MoonSleighDone
+                    : SantaDialogue.MoonSleighNotDone;
+                MoonSay(moon, SantaDialogue.MoonNotYet
                     .Replace("<n>", met.ToString())
                     .Replace("<needed>", SpiritsNeeded.ToString())
                     .Replace("<sleigh>", sleighText));
@@ -425,10 +425,10 @@ public class SantaVerdictChallenge : SantaChallenge
     {
         if (!LocalIsNaughty())
         {
-            MoonSay(moon, SantaDialogue.MoonNice.Select(T).ToArray());
+            MoonSay(moon, SantaDialogue.MoonNice);
             return;
         }
-        MoonSay(moon, SantaDialogue.MoonNaughty.Select(T).ToArray());
+        MoonSay(moon, SantaDialogue.MoonNaughty);
         foreach (var player in LocalPlayers().Where(p => p.room == moon.room).ToList())
         {
             player.room.AddObject(new ShockWave(player.mainBodyChunk.pos, 120f, 0.4f, 12, false));

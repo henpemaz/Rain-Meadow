@@ -180,7 +180,7 @@ namespace RainMeadow
             }
             foreach (var line in SantaDialogue.Spirits[index])
             {
-                self.events.Add(new Conversation.TextEvent(self, 0, SantaChallenge.T(line), 0));
+                self.events.Add(new Conversation.TextEvent(self, 0, line, 0));
             }
         }
 
