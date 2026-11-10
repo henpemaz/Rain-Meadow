@@ -13,6 +13,7 @@ namespace RainMeadow
 
             On.Expedition.ExpeditionGame.ExpeditionRandomStarts += SpecialEvents.ExpeditionGame_ExpeditionRandomStarts;
             On.GhostWorldPresence.SpawnGhost += SpecialEvents.GhostWorldPresence_SpawnGhost;
+            On.GhostConversation.AddEvents += SpecialEvents.GhostConversation_AddEvents;
             On.Room.Loaded += SpecialEvents.Room_Loaded;
 
             On.OracleGraphics.SkinColor += SpecialEvents.OracleGraphics_SkinColor;

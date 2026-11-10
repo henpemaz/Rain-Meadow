@@ -161,30 +161,56 @@ namespace RainMeadow
             return orig(ghostID, karma, karmaCap, ghostPreviouslyEncountered, playingAsRed);
         }
 
+        static int SantaSpiritIndex(GhostConversation convo)
+        {
+            if (!SantaChallenge.InSantaRun || !SantaChallenge.ChristmasStarted) return -1;
+            string? ghostId = convo.ghost?.room?.world?.worldGhost?.ghostID?.value;
+            if (ghostId == null) return -1;
+            var spirits = SantaChallenge.Find<SantaSpiritsChallenge>()?.spirits;
+            if (spirits == null) return -1;
+            int index = spirits.IndexOf(ghostId);
+            if (index < 0) index = spirits.Count;
+            return index < SantaDialogue.Spirits.Length ? index : -1;
+        }
+
+        public static void GhostConversation_AddEvents(On.GhostConversation.orig_AddEvents orig, GhostConversation self)
+        {
+            int index = SantaSpiritIndex(self);
+            if (index < 0)
+            {
+                orig(self);
+                return;
+            }
+            foreach (var line in SantaDialogue.Spirits[index])
+            {
+                self.events.Add(new Conversation.TextEvent(self, 0, SantaChallenge.T(line), 0));
+            }
+        }
+
         static readonly UnityEngine.Color SantaRed = new(0.78f, 0.08f, 0.1f);
         static readonly UnityEngine.Color SantaWhite = new(0.96f, 0.96f, 0.96f);
 
-        static bool SantaPebbles(OracleGraphics graphics)
+        static bool SantaOracle(OracleGraphics graphics)
         {
-            return OnlineManager.lobby != null && graphics.IsPebbles && EventActiveInLobby<Anniversary>();
+            return OnlineManager.lobby != null && (graphics.IsPebbles || graphics.IsMoon) && EventActiveInLobby<Anniversary>();
         }
 
         public static UnityEngine.Color OracleGraphics_SkinColor(On.OracleGraphics.orig_SkinColor orig, OracleGraphics self)
         {
-            return SantaPebbles(self) ? SantaRed : orig(self);
+            return SantaOracle(self) ? SantaRed : orig(self);
         }
 
         public static void OracleGraphics_ApplyPalette(On.OracleGraphics.orig_ApplyPalette orig, OracleGraphics self, RoomCamera.SpriteLeaser sLeaser, RoomCamera rCam, RoomPalette palette)
         {
             orig(self, sLeaser, rCam, palette);
-            if (!SantaPebbles(self)) return;
+            if (!SantaOracle(self)) return;
             sLeaser.sprites[self.HeadSprite].color = SantaWhite;
             sLeaser.sprites[self.ChinSprite].color = SantaWhite;
         }
 
         public static UnityEngine.Color OracleGraphics_Gown_Color(On.OracleGraphics.Gown.orig_Color orig, OracleGraphics.Gown self, float f)
         {
-            if (self.owner == null || !SantaPebbles(self.owner)) return orig(self, f);
+            if (self.owner == null || !SantaOracle(self.owner)) return orig(self, f);
             return f > 0.85f ? SantaWhite : SantaRed;
         }
 
@@ -193,7 +219,7 @@ namespace RainMeadow
         static bool WearsSantaHat(Player player)
         {
             return OnlineManager.lobby != null
-                && EventActiveInLobby<Anniversary>()
+                && GetActiveEvent<Anniversary>() != null
                 && player.abstractCreature.GetOnlineCreature() is OnlineCreature critter
                 && critter.TryGetData<SlugcatCustomization>(out var customization)
                 && customization.santaHat;

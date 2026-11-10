@@ -32,9 +32,9 @@ public class SantaPayChallenge : SantaChallenge
     {
         if (lastPaid == false && completed)
         {
-            Chat("Pebbles has been paid. Christmas has begun!");
+            Chat(SantaDialogue.ChatChristmasBegun);
             var pebblesRoom = LocalPlayers().Select(p => p.room).FirstOrDefault(r => r.abstractRoom.name == PebblesRoom);
-            if (pebblesRoom != null) Say(pebblesRoom, T("Fine. It is Christmas. Go and look at the snow, and leave me be."));
+            if (pebblesRoom != null) Say(pebblesRoom, T(SantaDialogue.PebblesChristmasBegins));
         }
         lastPaid = completed;
         if (completed) return;
@@ -82,9 +82,7 @@ public class SantaPayChallenge : SantaChallenge
             if (!pebblesIntroShown)
             {
                 pebblesIntroShown = true;
-                Say(room,
-                    T("You again. If you insist on loitering in my chamber, you may at least pay for the season."),
-                    T("One pearl from each of you. Drop them. I'll take care of the rest."));
+                Say(room, SantaDialogue.PebblesIntro.Select(T).ToArray());
             }
 
             foreach (var pearl in room.updateList.OfType<DataPearl>().ToList())
@@ -99,7 +97,7 @@ public class SantaPayChallenge : SantaChallenge
                 SantasListRPC.Report(SantasListRPC.PearlPaid, SantasListRPC.santaPearlPaid);
 
                 int shown = IsHost ? pearlsPaid : pearlsPaid + 1;
-                Say(room, T("<paid> of <owed>. Adequate.")
+                Say(room, T(SantaDialogue.PebblesPearlPaid)
                     .Replace("<paid>", Mathf.Min(shown, PearlsOwed()).ToString())
                     .Replace("<owed>", PearlsOwed().ToString()));
             }
@@ -149,7 +147,7 @@ public class SantaSpiritsChallenge : SantaChallenge
     {
         if (lastSpirits >= 0 && spirits.Count > lastSpirits && !completed)
         {
-            Chat(T("A spirit of Christmas has been met (<n>/<needed>).")
+            Chat(T(SantaDialogue.ChatSpiritMet)
                 .Replace("<n>", Mathf.Min(spirits.Count, SpiritsNeeded).ToString())
                 .Replace("<needed>", SpiritsNeeded.ToString()));
         }
@@ -349,15 +347,15 @@ public class SantaVerdictChallenge : SantaChallenge
         {
             if (!ChristmasStarted)
             {
-                Say(moonRoom, T("Have you been to see Pebbles yet? He says nothing starts until he is paid."));
+                Say(moonRoom, T(SantaDialogue.MoonNotPaid));
             }
             else
             {
                 int met = Mathf.Min(Find<SantaSpiritsChallenge>()?.spirits.Count ?? 0, SpiritsNeeded);
                 string sleighText = Find<SantaSleighChallenge>()?.completed == true
-                    ? T("and you've had your sleigh ride")
-                    : T("and you haven't ridden the red-nosed one");
-                Say(moonRoom, T("Not yet, little one. <n> of <needed> spirits... <sleigh>. Come back when you are done.")
+                    ? T(SantaDialogue.MoonSleighDone)
+                    : T(SantaDialogue.MoonSleighNotDone);
+                Say(moonRoom, T(SantaDialogue.MoonNotYet)
                     .Replace("<n>", met.ToString())
                     .Replace("<needed>", SpiritsNeeded.ToString())
                     .Replace("<sleigh>", sleighText));
@@ -383,22 +381,22 @@ public class SantaVerdictChallenge : SantaChallenge
 
         if (Find<SantaNaughtyNiceChallenge>()?.IsNaughty(OnlineManager.mePlayer) == true)
         {
-            Say(moonRoom, T("Oh... I was told what you did out there. Pebbles has asked me to give you this."));
+            Say(moonRoom, SantaDialogue.MoonNaughty.Select(T).ToArray());
             foreach (var player in players)
             {
                 player.room.AddObject(new ShockWave(player.mainBodyChunk.pos, 120f, 0.4f, 12, false));
                 player.room.PlaySound(SoundID.SS_AI_Give_The_Mark_Boom, player.mainBodyChunk);
                 player.Stun(200);
             }
-            Chat("You're on the Naughty list.");
+            Chat(SantaDialogue.ChatNaughty);
         }
         else
         {
             RainMeadow.rainMeadowOptions.boughtSantaHat.Value = true;
             RainMeadow.rainMeadowOptions.config.Save();
             SpecialEvents.GiveSantaHatToLocalAvatars();
-            Say(moonRoom, T("Little one... I hear you have been kind. Kinder than most. Something warm is waiting for you."));
-            Chat("You're on the Nice list! The Santa hat is yours.");
+            Say(moonRoom, SantaDialogue.MoonNice.Select(T).ToArray());
+            Chat(SantaDialogue.ChatNice);
         }
     }
 
