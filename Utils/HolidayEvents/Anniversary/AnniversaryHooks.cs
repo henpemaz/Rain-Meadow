@@ -123,7 +123,11 @@ namespace RainMeadow
             if (SantaChallenge.EventMode() && ExpeditionData.slugcatPlayer == SlugcatStats.Name.White && self.slugcatDescription != null)
             {
                 string christmas = self.menu.Translate("5 Pebbles Stole Christmas");
-                if (self.slugcatDescription.text != christmas)
+                if (self.menu.manager.rainWorld.progression.IsThereASavedGame(ExpeditionData.slugcatPlayer))
+                {
+                    if (self.slugcatDescription.text == christmas) self.slugcatDescription.text = "";
+                }
+                else if (self.slugcatDescription.text != christmas)
                 {
                     self.slugcatDescription.text = christmas;
                     self.slugcatDescription.label.color = SantaRed;
