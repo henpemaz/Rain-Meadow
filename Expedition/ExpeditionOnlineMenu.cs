@@ -108,7 +108,6 @@ namespace RainMeadow
 
 
             UpdateUI();
-            UpdateChristmasLabel();
 
             if (OnlineManager.lobby is null) return;
 

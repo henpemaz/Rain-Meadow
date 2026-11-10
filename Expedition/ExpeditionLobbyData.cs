@@ -185,7 +185,6 @@ public class ExpeditionLobbyData : StoryLobbyData
             if (challenge is PearlHoardChallenge) return new PearlHoardChallengeState(challenge);
             if (challenge is PinChallenge) return new PinChallengeState(challenge);
             if (challenge is VistaChallenge) return new VistaChallengeState(challenge);
-            if (challenge is SantasListChallenge) return new SantasListChallengeState(challenge);
 
             return new NotImplementedChallengeState(challenge); // sync from string
         }

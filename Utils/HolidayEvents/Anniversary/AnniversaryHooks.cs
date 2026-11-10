@@ -7,7 +7,7 @@ namespace RainMeadow
 {
     public static partial class SpecialEvents
     {
-        static bool SantaHostEventMode() => OnlineManager.lobby?.isOwner == true && SantasListChallenge.EventMode();
+        static bool SantaHostEventMode() => OnlineManager.lobby?.isOwner == true && SantaChallenge.EventMode();
 
         static int SantaCampaignIndex() => ExpeditionGame.playableCharacters.IndexOf(SlugcatStats.Name.White);
 
@@ -15,18 +15,21 @@ namespace RainMeadow
         {
             if (!SantaHostEventMode()) return false;
             var list = ExpeditionData.challengeList;
-            if (list.Count == 1 && list[0] is SantasListChallenge) return false;
+            if (list.Select(c => c.GetType()).SequenceEqual(SantaChallenge.Order)) return false;
             list.Clear();
-            list.Add(new SantasListChallenge().Generate());
+            foreach (var type in SantaChallenge.Order)
+            {
+                list.Add(((SantaChallenge)Activator.CreateInstance(type)).Generate());
+            }
             return true;
         }
 
         static bool SantaRemoveStale()
         {
-            if (SantasListChallenge.EventMode()) return false;
+            if (SantaChallenge.EventMode()) return false;
             var list = ExpeditionData.challengeList;
-            if (!list.Any(c => c is SantasListChallenge)) return false;
-            list.RemoveAll(c => c is SantasListChallenge);
+            if (!list.Any(c => c is SantaChallenge)) return false;
+            list.RemoveAll(c => c is SantaChallenge);
             if (list.Count == 0) ChallengeOrganizer.AssignChallenge(0, false);
             return true;
         }
@@ -51,7 +54,7 @@ namespace RainMeadow
                     self.UpdateChallengeButtons();
                 }
 
-                if (!SantasListChallenge.EventMode()) return;
+                if (!SantaChallenge.EventMode()) return;
 
                 foreach (var button in self.challengeButtons) if (button != null) button.buttonBehav.greyedOut = true;
                 foreach (var toggle in self.hiddenToggles) if (toggle != null) toggle.buttonBehav.greyedOut = true;
@@ -75,12 +78,17 @@ namespace RainMeadow
         public static void FilterDialog_ctor(On.Menu.FilterDialog.orig_ctor orig, FilterDialog self, ProcessManager manager, ChallengeSelectPage owner)
         {
             var types = ChallengeOrganizer.availableChallengeTypes;
-            int index = types?.FindIndex(c => c is SantasListChallenge) ?? -1;
-            Challenge? removed = null;
-            if (index >= 0)
+            var removed = new System.Collections.Generic.List<(int index, Challenge challenge)>();
+            if (types != null)
             {
-                removed = types![index];
-                types.RemoveAt(index);
+                for (int i = types.Count - 1; i >= 0; i--)
+                {
+                    if (types[i] is SantaChallenge)
+                    {
+                        removed.Add((i, types[i]));
+                        types.RemoveAt(i);
+                    }
+                }
             }
             try
             {
@@ -88,7 +96,10 @@ namespace RainMeadow
             }
             finally
             {
-                if (removed != null) types!.Insert(index, removed);
+                for (int i = removed.Count - 1; i >= 0; i--)
+                {
+                    types!.Insert(removed[i].index, removed[i].challenge);
+                }
             }
         }
 
@@ -109,6 +120,15 @@ namespace RainMeadow
         public static void CharacterSelectPage_Update(On.Menu.CharacterSelectPage.orig_Update orig, CharacterSelectPage self)
         {
             orig(self);
+            if (SantaChallenge.EventMode() && ExpeditionData.slugcatPlayer == SlugcatStats.Name.White && self.slugcatDescription != null)
+            {
+                string christmas = self.menu.Translate("5 Pebbles Stole Christmas");
+                if (self.slugcatDescription.text != christmas)
+                {
+                    self.slugcatDescription.text = christmas;
+                    self.slugcatDescription.label.color = SantaRed;
+                }
+            }
             if (!SantaHostEventMode()) return;
             int campaign = SantaCampaignIndex();
             if (campaign < 0) return;
@@ -122,9 +142,18 @@ namespace RainMeadow
             }
         }
 
+        public static string ExpeditionGame_ExpeditionRandomStarts(On.Expedition.ExpeditionGame.orig_ExpeditionRandomStarts orig, RainWorld rainWorld, SlugcatStats.Name slug)
+        {
+            if (SantaChallenge.DebugStartNearPebbles && SantaChallenge.EventMode() && slug == SlugcatStats.Name.White)
+            {
+                return SantaChallenge.DebugStartDen;
+            }
+            return orig(rainWorld, slug);
+        }
+
         public static bool GhostWorldPresence_SpawnGhost(On.GhostWorldPresence.orig_SpawnGhost orig, GhostWorldPresence.GhostID ghostID, int karma, int karmaCap, int ghostPreviouslyEncountered, bool playingAsRed)
         {
-            if (SantasListChallenge.Active() is { paid: false }) return false;
+            if (SantaChallenge.InSantaRun && !SantaChallenge.ChristmasStarted) return false;
             return orig(ghostID, karma, karmaCap, ghostPreviouslyEncountered, playingAsRed);
         }
 
@@ -207,7 +236,7 @@ namespace RainMeadow
             try
             {
                 if (self.game == null || self.abstractRoom.shelter) return;
-                if (SantasListChallenge.Active() == null) return;
+                if (!SantaChallenge.InSantaRun) return;
                 self.AddObject(new ChristmasSnow(self));
             }
             catch (Exception e)

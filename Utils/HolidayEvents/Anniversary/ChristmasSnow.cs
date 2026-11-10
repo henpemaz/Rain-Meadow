@@ -18,7 +18,7 @@ namespace RainMeadow
             base.Update(eu);
             if (room?.game == null || room.roomRain == null) return;
             var cam = room.game.cameras[0];
-            if (cam.room != room || SantasListChallenge.Active() is not { paid: true })
+            if (cam.room != room || !SantaChallenge.ChristmasStarted)
             {
                 seeded = false;
                 return;

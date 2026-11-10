@@ -11,6 +11,7 @@ namespace RainMeadow
             On.Menu.CharacterSelectPage.UpdateSelectedSlugcat += SpecialEvents.CharacterSelectPage_UpdateSelectedSlugcat;
             On.Menu.CharacterSelectPage.Update += SpecialEvents.CharacterSelectPage_Update;
 
+            On.Expedition.ExpeditionGame.ExpeditionRandomStarts += SpecialEvents.ExpeditionGame_ExpeditionRandomStarts;
             On.GhostWorldPresence.SpawnGhost += SpecialEvents.GhostWorldPresence_SpawnGhost;
             On.Room.Loaded += SpecialEvents.Room_Loaded;
 

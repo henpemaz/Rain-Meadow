@@ -69,7 +69,6 @@ namespace RainMeadow
             lobbylabelPos = new Vector2(rightAnchor - 160, 620);
             lobbyLabel = new MenuLabel(this, pages[currentPage], Translate("LOBBY"), lobbylabelPos, new(110, 30), true);
             pages[currentPage].subObjects.Add(lobbyLabel);
-            SetupChristmasLabel();
 
             this.chatTextBoxPos = new Vector2(leftAnchor, 0);
             toggleChat = new SimplerSymbolButton(this, pages[currentPage], "Kill_Slugcat", "", this.chatTextBoxPos);

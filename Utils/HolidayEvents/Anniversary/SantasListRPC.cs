@@ -1,28 +1,22 @@
 using System;
-using Expedition;
 
 namespace RainMeadow;
 
 public static class SantasListRPC
 {
-    static SantasListChallenge? HostChallenge()
+    static bool HostInGame()
     {
-        if (!(RWCustom.Custom.rainWorld.processManager.currentMainLoop is RainWorldGame)) return null;
-        if (OnlineManager.lobby == null || !OnlineManager.lobby.isOwner) return null;
-        var santa = SantasListChallenge.Active();
-        if (santa == null || santa.completed) return null;
-        return santa;
+        return RWCustom.Custom.rainWorld.processManager.currentMainLoop is RainWorldGame
+            && OnlineManager.lobby != null
+            && OnlineManager.lobby.isOwner;
     }
 
-    public static void Report(Action<SantasListChallenge> hostAction, Delegate rpc, params object[] args)
+    public static void Report(Action hostAction, Delegate rpc, params object[] args)
     {
         if (OnlineManager.lobby == null) return;
         if (OnlineManager.lobby.isOwner)
         {
-            var santa = HostChallenge();
-            if (santa == null) return;
-            hostAction(santa);
-            santa.UpdateDescription();
+            if (HostInGame()) hostAction();
         }
         else
         {
@@ -30,64 +24,76 @@ public static class SantasListRPC
         }
     }
 
-    public static void PearlPaid(SantasListChallenge santa)
+    public static void PearlPaid()
     {
-        if (santa.paid) return;
-        santa.pearlsPaid++;
-        if (santa.pearlsPaid >= SantasListChallenge.PearlsOwed()) santa.paid = true;
+        var pay = SantaChallenge.Find<SantaPayChallenge>();
+        if (pay == null || pay.completed) return;
+        pay.pearlsPaid++;
+        pay.UpdateDescription();
+        if (pay.pearlsPaid >= SantaChallenge.PearlsOwed()) pay.CompleteChallenge();
     }
 
-    public static void SpiritMet(SantasListChallenge santa, string ghostId)
+    public static void SpiritMet(string ghostId)
     {
-        if (!santa.paid || string.IsNullOrEmpty(ghostId) || santa.spirits.Contains(ghostId)) return;
-        santa.spirits.Add(ghostId);
+        var spirits = SantaChallenge.Find<SantaSpiritsChallenge>();
+        if (spirits == null || spirits.completed || !SantaChallenge.ChristmasStarted) return;
+        if (string.IsNullOrEmpty(ghostId) || spirits.spirits.Contains(ghostId)) return;
+        spirits.spirits.Add(ghostId);
+        spirits.UpdateDescription();
+        if (spirits.spirits.Count >= SantaChallenge.SpiritsNeeded) spirits.CompleteChallenge();
     }
 
-    public static void SleighDone(SantasListChallenge santa)
+    public static void SleighDone()
     {
-        if (!santa.paid) return;
-        santa.sleighDone = true;
+        var sleigh = SantaChallenge.Find<SantaSleighChallenge>();
+        if (sleigh == null || sleigh.completed || !SantaChallenge.ChristmasStarted) return;
+        sleigh.CompleteChallenge();
     }
 
-    public static void Naughty(SantasListChallenge santa, string playerId)
+    public static void Naughty(string playerId)
     {
-        if (string.IsNullOrEmpty(playerId) || santa.naughty.Contains(playerId)) return;
-        santa.naughty.Add(playerId);
+        var naughtyNice = SantaChallenge.Find<SantaNaughtyNiceChallenge>();
+        if (naughtyNice == null || naughtyNice.completed) return;
+        if (string.IsNullOrEmpty(playerId) || naughtyNice.naughty.Contains(playerId)) return;
+        naughtyNice.naughty.Add(playerId);
     }
 
-    public static void Verdict(SantasListChallenge santa)
+    public static void Verdict()
     {
-        if (!santa.AllObjectivesDone || santa.completed) return;
-        santa.CompleteChallenge();
+        if (!SantaChallenge.StepsBeforeMoonDone) return;
+        var naughtyNice = SantaChallenge.Find<SantaNaughtyNiceChallenge>();
+        var verdict = SantaChallenge.Find<SantaVerdictChallenge>();
+        if (naughtyNice != null && !naughtyNice.completed) naughtyNice.CompleteChallenge();
+        if (verdict != null && !verdict.completed) verdict.CompleteChallenge();
     }
 
     [RPCMethod]
     public static void santaPearlPaid()
     {
-        if (HostChallenge() is SantasListChallenge santa) { PearlPaid(santa); santa.UpdateDescription(); }
+        if (HostInGame()) PearlPaid();
     }
 
     [RPCMethod]
     public static void santaSpiritMet(string ghostId)
     {
-        if (HostChallenge() is SantasListChallenge santa) { SpiritMet(santa, ghostId); santa.UpdateDescription(); }
+        if (HostInGame()) SpiritMet(ghostId);
     }
 
     [RPCMethod]
     public static void santaSleighDone()
     {
-        if (HostChallenge() is SantasListChallenge santa) { SleighDone(santa); santa.UpdateDescription(); }
+        if (HostInGame()) SleighDone();
     }
 
     [RPCMethod]
     public static void santaNaughty(string playerId)
     {
-        if (HostChallenge() is SantasListChallenge santa) { Naughty(santa, playerId); santa.UpdateDescription(); }
+        if (HostInGame()) Naughty(playerId);
     }
 
     [RPCMethod]
     public static void santaVerdict()
     {
-        if (HostChallenge() is SantasListChallenge santa) Verdict(santa);
+        if (HostInGame()) Verdict();
     }
 }

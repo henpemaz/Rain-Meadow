@@ -29,9 +29,9 @@ namespace RainMeadow
                 DateTime today = DateTime.UtcNow;
                 int yearsSince = today.Year - startDate.Year;
                 string m0 = self.Translate("Special event:");
-                string m1 = self.Translate("number");
+                string m1 = self.Translate("#");
                 string m2 = self.Translate("Event days remaining:");
-                string message = Regex.Replace($"{m0} {Name} {m1} {yearsSince}!<LINE>>{m2} {AnniversaryEvent.DaysRemaining}", "<LINE>", "\r\n");
+                string message = Regex.Replace($"{m0} {Name} {m1} {yearsSince}!<LINE>{m2} {AnniversaryEvent.DaysRemaining}", "<LINE>", "\r\n");
 
                 DialogNotify dialog = new DialogNotify(message, self.manager, null);
                 dialog.okButton.size = new Vector2(100f, 30f);
