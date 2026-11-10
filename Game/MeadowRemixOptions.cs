@@ -94,6 +94,7 @@ public class RainMeadowOptions : OptionInterface
 
     public readonly Configurable<bool> boughtGoldenSkin;
     public readonly Configurable<bool> boughtRainbowCape;
+    public readonly Configurable<bool> boughtSantaHat;
     public readonly Configurable<string> currentlyActiveCosmetic;
     public readonly Configurable<string> currentlyActiveCosmeticSkin;
     public readonly Configurable<Color> currentlyActiveCustomCosmeticColor;
@@ -290,6 +291,7 @@ public class RainMeadowOptions : OptionInterface
 
         boughtGoldenSkin = config.Bind("BoughtGoldenSkin", false);
         boughtRainbowCape = config.Bind("BoughtRainbowCape", false);
+        boughtSantaHat = config.Bind("BoughtSantaHat", false);
         currentlyActiveCosmetic = config.Bind("CurrentlyActiveCosmetic", "none");
         currentlyActiveCosmeticSkin = config.Bind("CurrentlyActiveCosmeticSkin", "solid");
         currentlyActiveCustomCosmeticColor = config.Bind("currentlyActiveCustomCosmeticColor", Color.red);
