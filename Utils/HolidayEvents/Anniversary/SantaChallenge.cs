@@ -17,7 +17,6 @@ public abstract class SantaChallenge : Challenge
     public const char ListSeparator = '|';
 
     public static readonly bool DebugStartNearPebbles = true;
-    public const string DebugStartDen = "SS_S04";
     public const int DebugPearlsPerPlayer = 2;
 
     public static readonly Type[] Order =

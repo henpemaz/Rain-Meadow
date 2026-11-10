@@ -146,15 +146,6 @@ namespace RainMeadow
             }
         }
 
-        public static string ExpeditionGame_ExpeditionRandomStarts(On.Expedition.ExpeditionGame.orig_ExpeditionRandomStarts orig, RainWorld rainWorld, SlugcatStats.Name slug)
-        {
-            if (SantaChallenge.DebugStartNearPebbles && SantaChallenge.EventMode() && slug == SlugcatStats.Name.White)
-            {
-                return SantaChallenge.DebugStartDen;
-            }
-            return orig(rainWorld, slug);
-        }
-
         public static bool GhostWorldPresence_SpawnGhost(On.GhostWorldPresence.orig_SpawnGhost orig, GhostWorldPresence.GhostID ghostID, int karma, int karmaCap, int ghostPreviouslyEncountered, bool playingAsRed)
         {
             if (SantaChallenge.InSantaRun && !SantaChallenge.ChristmasStarted) return false;
