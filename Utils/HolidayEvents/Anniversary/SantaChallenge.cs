@@ -14,6 +14,7 @@ public abstract class SantaChallenge : Challenge
     public const int RudolphSeed = 25122026;
     public const int SpiritsNeeded = 3;
     public const int SleighTicksNeeded = 400;
+    public const int PebblesGraceTicks = 400;
     public const char ListSeparator = '|';
 
     public static readonly bool DebugStartNearPebbles = true;
@@ -34,7 +35,8 @@ public abstract class SantaChallenge : Challenge
     protected static readonly HashSet<AbstractCreature> reportedKills = new();
     protected static bool pebblesIntroShown;
     protected static bool debugPearlsGiven;
-    protected static bool wasInMoonRoom;
+    protected static bool wasNearMoon;
+    protected static int pebblesGraceTicks;
     protected static bool sleighReported;
     protected static bool verdictReported;
     protected static int sleighTicks;
@@ -58,6 +60,8 @@ public abstract class SantaChallenge : Challenge
     public static bool InSantaRun => Find<SantaPayChallenge>() != null;
 
     public static bool ChristmasStarted => Find<SantaPayChallenge>()?.completed == true;
+
+    public static bool HoldPebbles => InSantaRun && (!ChristmasStarted || pebblesGraceTicks > 0);
 
     public static bool StepsBeforeMoonDone =>
         ChristmasStarted
@@ -98,6 +102,14 @@ public abstract class SantaChallenge : Challenge
         foreach (var line in lines) box.NewMessage(line, 10);
     }
 
+    protected static SSOracleBehavior? PebblesIn(Room room) =>
+        room.updateList.OfType<Oracle>().FirstOrDefault(o => o.ID == Oracle.OracleID.SS)?.oracleBehavior as SSOracleBehavior;
+
+    protected static bool PebblesFree(SSOracleBehavior? pebbles) =>
+        pebbles == null
+        || (pebbles.conversation == null
+            && (pebbles.currSubBehavior is SSOracleBehavior.ThrowOutBehavior || pebbles.currSubBehavior is SSOracleBehavior.NoSubBehavior));
+
     protected IEnumerable<Player> LocalPlayers()
     {
         foreach (var abstractPlayer in game.Players)
@@ -115,7 +127,8 @@ public abstract class SantaChallenge : Challenge
         reportedKills.Clear();
         pebblesIntroShown = false;
         debugPearlsGiven = false;
-        wasInMoonRoom = false;
+        wasNearMoon = false;
+        pebblesGraceTicks = 0;
         sleighReported = false;
         verdictReported = false;
         sleighTicks = 0;

@@ -152,6 +152,12 @@ namespace RainMeadow
             return orig(ghostID, karma, karmaCap, ghostPreviouslyEncountered, playingAsRed);
         }
 
+        public static void SSOracleBehavior_ThrowOutBehavior_Update(On.SSOracleBehavior.ThrowOutBehavior.orig_Update orig, SSOracleBehavior.ThrowOutBehavior self)
+        {
+            if (SantaChallenge.HoldPebbles) return;
+            orig(self);
+        }
+
         static int SantaSpiritIndex(GhostConversation convo)
         {
             if (!SantaChallenge.InSantaRun || !SantaChallenge.ChristmasStarted) return -1;

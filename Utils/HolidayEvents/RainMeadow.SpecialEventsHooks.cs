@@ -12,6 +12,7 @@ namespace RainMeadow
             On.Menu.CharacterSelectPage.Update += SpecialEvents.CharacterSelectPage_Update;
 
             On.GhostWorldPresence.SpawnGhost += SpecialEvents.GhostWorldPresence_SpawnGhost;
+            On.SSOracleBehavior.ThrowOutBehavior.Update += SpecialEvents.SSOracleBehavior_ThrowOutBehavior_Update;
             On.GhostConversation.AddEvents += SpecialEvents.GhostConversation_AddEvents;
             On.Room.Loaded += SpecialEvents.Room_Loaded;
 

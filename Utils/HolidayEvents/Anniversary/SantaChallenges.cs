@@ -30,8 +30,10 @@ public class SantaPayChallenge : SantaChallenge
 
     protected override void SantaUpdate()
     {
+        if (pebblesGraceTicks > 0) pebblesGraceTicks--;
         if (lastPaid == false && completed)
         {
+            pebblesGraceTicks = PebblesGraceTicks;
             Chat(SantaDialogue.ChatChristmasBegun);
             var pebblesRoom = LocalPlayers().Select(p => p.room).FirstOrDefault(r => r.abstractRoom.name == PebblesRoom);
             if (pebblesRoom != null) Say(pebblesRoom, T(SantaDialogue.PebblesChristmasBegins));
@@ -78,6 +80,7 @@ public class SantaPayChallenge : SantaChallenge
         {
             var room = player.room;
             if (room.abstractRoom.name != PebblesRoom) continue;
+            if (!PebblesFree(PebblesIn(room))) continue;
 
             if (!pebblesIntroShown)
             {
@@ -310,7 +313,10 @@ public class SantaNaughtyNiceChallenge : SantaChallenge
 
 public class SantaVerdictChallenge : SantaChallenge
 {
+    const float MoonNoticeX = 1160f;
+
     static bool verdictApplied;
+    static bool verdictSpoken;
 
     public override string ChallengeName() => T("Moon's Verdict");
 
@@ -326,28 +332,55 @@ public class SantaVerdictChallenge : SantaChallenge
 
     protected override void SantaUpdate()
     {
+        if (!completed)
+        {
+            verdictApplied = false;
+            verdictSpoken = false;
+        }
+
+        Oracle? moon = MoonListening();
+        bool near = moon != null;
+
         if (completed)
         {
             ApplyVerdictOnce();
-            return;
+            if (moon != null && !verdictSpoken && OnlineManager.mePlayer != null)
+            {
+                verdictSpoken = true;
+                SpeakVerdict(moon);
+            }
         }
-        verdictApplied = false;
-        DetectMoon();
+        else
+        {
+            DetectMoon(moon);
+        }
+
+        wasNearMoon = near;
     }
 
-    void DetectMoon()
+    Oracle? MoonListening()
     {
-        Room? moonRoom = LocalPlayers()
-            .Select(p => p.room)
-            .FirstOrDefault(r => r.abstractRoom.name == MoonRoom && r.updateList.Any(u => u is Oracle));
-        bool inMoon = moonRoom != null;
+        foreach (var player in LocalPlayers())
+        {
+            if (player.room.abstractRoom.name != MoonRoom || player.mainBodyChunk.pos.x < MoonNoticeX) continue;
+            var moon = player.room.updateList.OfType<Oracle>().FirstOrDefault(o => o.ID == Oracle.OracleID.SL);
+            if (moon == null) continue;
+            if (moon.oracleBehavior is SLOracleBehaviorHasMark hasMark && (!hasMark.hasNoticedPlayer || hasMark.sayHelloDelay > 0)) continue;
+            return moon;
+        }
+        return null;
+    }
+
+    void DetectMoon(Oracle? moon)
+    {
+        if (moon == null) return;
         bool ready = StepsBeforeMoonDone;
 
-        if (inMoon && !wasInMoonRoom && !ready)
+        if (!wasNearMoon && !ready)
         {
             if (!ChristmasStarted)
             {
-                Say(moonRoom, T(SantaDialogue.MoonNotPaid));
+                MoonSay(moon, T(SantaDialogue.MoonNotPaid));
             }
             else
             {
@@ -355,49 +388,68 @@ public class SantaVerdictChallenge : SantaChallenge
                 string sleighText = Find<SantaSleighChallenge>()?.completed == true
                     ? T(SantaDialogue.MoonSleighDone)
                     : T(SantaDialogue.MoonSleighNotDone);
-                Say(moonRoom, T(SantaDialogue.MoonNotYet)
+                MoonSay(moon, T(SantaDialogue.MoonNotYet)
                     .Replace("<n>", met.ToString())
                     .Replace("<needed>", SpiritsNeeded.ToString())
                     .Replace("<sleigh>", sleighText));
             }
         }
 
-        if (inMoon && ready && !verdictReported)
+        if (ready && !verdictReported)
         {
             verdictReported = true;
             SantasListRPC.Report(SantasListRPC.Verdict, SantasListRPC.santaVerdict);
         }
-
-        wasInMoonRoom = inMoon;
     }
+
+    static bool LocalIsNaughty() =>
+        OnlineManager.mePlayer != null && Find<SantaNaughtyNiceChallenge>()?.IsNaughty(OnlineManager.mePlayer) == true;
 
     void ApplyVerdictOnce()
     {
         if (verdictApplied || OnlineManager.mePlayer == null) return;
         verdictApplied = true;
 
-        var players = LocalPlayers().ToList();
-        Room? moonRoom = players.Select(p => p.room).FirstOrDefault(r => r.abstractRoom.name == MoonRoom);
-
-        if (Find<SantaNaughtyNiceChallenge>()?.IsNaughty(OnlineManager.mePlayer) == true)
+        if (LocalIsNaughty())
         {
-            Say(moonRoom, SantaDialogue.MoonNaughty.Select(T).ToArray());
-            foreach (var player in players)
-            {
-                player.room.AddObject(new ShockWave(player.mainBodyChunk.pos, 120f, 0.4f, 12, false));
-                player.room.PlaySound(SoundID.SS_AI_Give_The_Mark_Boom, player.mainBodyChunk);
-                player.Stun(200);
-            }
             Chat(SantaDialogue.ChatNaughty);
+            return;
         }
-        else
+        RainMeadow.rainMeadowOptions.boughtSantaHat.Value = true;
+        RainMeadow.rainMeadowOptions.config.Save();
+        SpecialEvents.GiveSantaHatToLocalAvatars();
+        Chat(SantaDialogue.ChatNice);
+    }
+
+    void SpeakVerdict(Oracle moon)
+    {
+        if (!LocalIsNaughty())
         {
-            RainMeadow.rainMeadowOptions.boughtSantaHat.Value = true;
-            RainMeadow.rainMeadowOptions.config.Save();
-            SpecialEvents.GiveSantaHatToLocalAvatars();
-            Say(moonRoom, SantaDialogue.MoonNice.Select(T).ToArray());
-            Chat(SantaDialogue.ChatNice);
+            MoonSay(moon, SantaDialogue.MoonNice.Select(T).ToArray());
+            return;
         }
+        MoonSay(moon, SantaDialogue.MoonNaughty.Select(T).ToArray());
+        foreach (var player in LocalPlayers().Where(p => p.room == moon.room).ToList())
+        {
+            player.room.AddObject(new ShockWave(player.mainBodyChunk.pos, 120f, 0.4f, 12, false));
+            player.room.PlaySound(SoundID.SS_AI_Give_The_Mark_Boom, player.mainBodyChunk);
+            player.Stun(200);
+        }
+    }
+
+    static void MoonSay(Oracle moon, params string[] lines)
+    {
+        if (lines.Length == 0) return;
+        var hud = moon.room?.game?.cameras[0]?.hud;
+        if (hud == null) return;
+        if (moon.oracleBehavior is SLOracleBehaviorHasMark hasMark && hasMark.currentConversation != null)
+        {
+            hasMark.currentConversation.Destroy();
+            hasMark.currentConversation = null;
+        }
+        var box = hud.dialogBox ?? hud.InitDialogBox();
+        box.Interrupt(lines[0], 10);
+        foreach (var line in lines.Skip(1)) box.NewMessage(line, 10);
     }
 
     public override string ToString() => Pack();

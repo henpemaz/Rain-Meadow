@@ -5,14 +5,14 @@ public static class SantaDialogue
     public static readonly string[] PebblesIntro =
     {
         "You again. If you insist on loitering in my chamber, you may at least pay for the season.",
-        "One pearl from each of you. Drop them. I'll take care of the rest.",
+        "One coin from each of you. Drop them. I'll take care of the rest.",
     };
 
     public const string PebblesPearlPaid = "<paid> of <owed>. Adequate.";
 
     public const string PebblesChristmasBegins = "Fine. It is Christmas. Go and look at the snow, and leave me be.";
 
-    public const string MoonNotPaid = "Have you been to see Pebbles yet? He says nothing starts until he is paid.";
+    public const string MoonNotPaid = "Have you been to see Pebbles yet? He says nothing starts until he gets paid.";
 
     public const string MoonNotYet = "Not yet, little one. <n> of <needed> spirits... <sleigh>. Come back when you are done.";
 
