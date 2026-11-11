@@ -34,14 +34,14 @@ public static class SantaDialogue
     {
         new[]
         {
-            "I am the spirit of Christmas Past.",
+            "Ho ho ho! I am the spirit of Christmas Past.",
             "Of times long gone, and yet to come. The apex of memory, of comfort and longing, triumph and failure.",
             "Little gift, you are like the sides of a snowflake. So unique...",
             "...and yet so predictable."
         },
         new[]
         {
-            "I am the spirit of Christmas Present.",
+            "Ho ho ho! I am the spirit of Christmas Present.",
             "Of synaptic connections and insatiable gnaw, the firstborn of suffering and architect of the now.",
             "There is still time to stop what once began and will begin again.",
             "Find contentment in this place, lest you begin again..."
@@ -49,7 +49,7 @@ public static class SantaDialogue
         new[]
         {
             "...",
-            "The spirit of Christmas Yet to Come does not speak. It only turns its face toward the Moon.",
+            "*The spirit of Christmas Yet to Come does not speak. It only turns its face toward the Moon.*",
         },
     };
 
@@ -59,5 +59,5 @@ public static class SantaDialogue
 
     public const string ChatNaughty = "You're on the Naughty list.";
 
-    public const string ChatNice = "You're on the Nice list! The Santa hat is yours.";
+    public const string ChatNice = "You're on the Nice list!";
 }
