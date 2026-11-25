@@ -163,12 +163,14 @@ public class LobbyCreateMenu : SmartMenu
         {
             where.x -= 80;
             where.y -= 45;
-            mainPage.subObjects.Add(new ProperlyAlignedMenuLabel(this, mainPage, Translate("Special Events:"), where, new Vector2(400, 20f), false));
+            mainPage.subObjects.Add(new ProperlyAlignedMenuLabel(this, mainPage, Translate("Event Gags:"), where, new Vector2(400, 20f), false));
             where.x += 80;
             where.y -= 5;
             lobbyEventGags = new OpCheckBox(new Configurable<bool>(false), where)
             {
                 description = Translate("If enabled, special events & actions will occur in the lobby"),
+                colorEdge = RainWorld.SaturatedGold,
+                colorFill = RainWorld.SaturatedGold
             };
             new UIelementWrapper(this.tabWrapper, lobbyEventGags);
             where.y += 5;
