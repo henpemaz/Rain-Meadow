@@ -10,8 +10,8 @@ namespace RainMeadow
         public static Anniversary AnniversaryEvent = new Anniversary()
         {
             Name = Utils.Translate("Rain Meadow Anniversary"),
-            StartMonth = 11,
-            StartDay = 1,
+            StartMonth = 12,
+            StartDay = 20,
             EndDay = 30,
         };
 

@@ -141,8 +141,8 @@ public class LobbyCreateMenu : SmartMenu
         mainPage.subObjects.Add(new ProperlyAlignedMenuLabel(this, mainPage, Translate("Cheats:"), where, new Vector2(400, 20f), false));
         where.x += 80;
         where.y -= 5;
-        lobbyCheats = new OpCheckBox(new Configurable<bool>(false), where) 
-        { 
+        lobbyCheats = new OpCheckBox(new Configurable<bool>(false), where)
+        {
             description = Utils.Translate("If enabled, players will be allowed to use most Dev Tools cheats. Use with caution."),
         };
         new UIelementWrapper(this.tabWrapper, lobbyCheats);
@@ -163,10 +163,13 @@ public class LobbyCreateMenu : SmartMenu
         {
             where.x -= 80;
             where.y -= 45;
-            mainPage.subObjects.Add(new ProperlyAlignedMenuLabel(this, mainPage, Translate("Event Gags:"), where, new Vector2(400, 20f), false));
+            mainPage.subObjects.Add(new ProperlyAlignedMenuLabel(this, mainPage, Translate("Special Events:"), where, new Vector2(400, 20f), false));
             where.x += 80;
             where.y -= 5;
-            lobbyEventGags = new OpCheckBox(new Configurable<bool>(false), where);
+            lobbyEventGags = new OpCheckBox(new Configurable<bool>(false), where)
+            {
+                description = Translate("If enabled, special events & actions will occur in the lobby"),
+            };
             new UIelementWrapper(this.tabWrapper, lobbyEventGags);
             where.y += 5;
         }
@@ -234,9 +237,9 @@ public class LobbyCreateMenu : SmartMenu
                 lobbyLimitNumberTextBox.greyedOut = true;
                 lobbyCheats.greyedOut = true;
                 createButton.buttonBehav.greyedOut = true;
-                
+
                 ShowErrorDialog(Utils.Translate("Expedition mod needs to be enabled on remix")); // needs a better text
-            }         
+            }
         }
         else
         {

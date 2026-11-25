@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using Expedition;
+using System.Collections.Generic;
 using Menu;
 
 namespace RainMeadow
@@ -78,7 +79,7 @@ namespace RainMeadow
         public static void FilterDialog_ctor(On.Menu.FilterDialog.orig_ctor orig, FilterDialog self, ProcessManager manager, ChallengeSelectPage owner)
         {
             var types = ChallengeOrganizer.availableChallengeTypes;
-            var removed = new System.Collections.Generic.List<(int index, Challenge challenge)>();
+            var removed = new List<(int index, Challenge challenge)>();
             if (types != null)
             {
                 for (int i = types.Count - 1; i >= 0; i--)
