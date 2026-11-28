@@ -311,6 +311,7 @@ namespace RainMeadow
                 for (int i = 0; i < self.room.voidSpawns.Count; i++)
                 {
                     if (self.room.voidSpawns[i].variant == VoidSpawn.SpawnType.RippleAmoeba
+                        && !self.room.voidSpawns[i].startFadeOut
                         && Vector2.Distance(self.mainBodyChunk.pos, self.room.voidSpawns[i].firstChunk.pos) <= AmoebaSummonBehavior.stunDistance
                         && self.room.voidSpawns[i].abstractPhysicalObject.rippleLayer == self.abstractCreature.rippleLayer)
                     {
@@ -388,6 +389,8 @@ namespace RainMeadow
                     if (!isArenaMode(out var arena)) return true;
 
                     VoidSpawn spawn = self.room.voidSpawns[i];
+                    if (spawn.startFadeOut)
+                        return false; // fading out amoebas are harmless
                     if (!self.room.game.GetArenaGameSession.arenaSitting.gameTypeSetup.spearsHitPlayers
                             || (TeamBattleMode.IsTeamBattleMode(out _)
                                 && ArenaHelpers.CheckSameTeam(self.abstractCreature.GetOnlineCreature()?.owner, spawn.abstractPhysicalObject.GetOnlineObject()?.owner)
