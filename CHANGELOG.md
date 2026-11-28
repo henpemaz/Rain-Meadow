@@ -1,5 +1,9 @@
 # Release 1.17.0
+## The Expedition Update!
 
+## Expedition
+- Added Expedition! Thanks @r3nsen!
+- Added ??? during the Anniversary event
 ## Engine
 - Fixed Firebugs, they now switch to their aggressive state correctly
 - Fixed FireEgg visuals
@@ -12,6 +16,11 @@
 - Pups no longer duplicate per player
 - Synced pup's foodbar 
 
+## Arena
+- Fixed Watcher's Amoeba applying damage while it was fading away
+- Fixed the Arena cosmetic toggle not disabling all Meadow cosmetics
+- Added the Arena cosmetic toggle from Remix into the Arena lobby menu instead for easier management
+- Fixed the scarf not falling off Watcher while activating camo
 # Release 1.16.3
 ## General
 - Fixed whitelist, host can now specify allowed mods for clients
