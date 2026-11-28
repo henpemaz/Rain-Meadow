@@ -626,7 +626,7 @@ namespace RainMeadow
             orig(self);
         }
 
-        bool getChallengeID(Challenge self, out int id)
+        public bool getChallengeID(Challenge self, out int id)
         {
             id = -1;
             if (isExpeditionMode(out var em))
