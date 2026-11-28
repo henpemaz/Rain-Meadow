@@ -118,7 +118,7 @@ public class ArenaOnlineLobbyMenu : SmartMenu
         initiateStartGameAfterCountDown = false;
         lastCountdownSoundPlayed = -1;
         if (RainMeadow.isArenaMode(out var arena))
-            arena.arenaClientSettings.gotSlugcat = RainMeadow.rainMeadowOptions.ArenaFlairActive.Value == 1 && arena.enableMeadowCosmetics;
+            arena.arenaClientSettings.gotSlugcat = RainMeadow.rainMeadowOptions.ArenaFlairActive.Value == 1;
         Arena.AddToPostGameStatsDialog();
         // Arena.DisableMeadowCosmetics(); 
     }
@@ -248,7 +248,7 @@ public class ArenaOnlineLobbyMenu : SmartMenu
                     slugcats[UnityEngine.Random.Range(0, slugcats.Length)]
                 );
                 if (RainMeadow.isArenaMode(out _))
-                    Arena.arenaClientSettings.gotSlugcat = RainMeadow.rainMeadowOptions.ArenaFlairActive.Value == 1 && Arena.enableMeadowCosmetics;
+                    Arena.arenaClientSettings.gotSlugcat = RainMeadow.rainMeadowOptions.ArenaFlairActive.Value == 1;
             }
         );
         manager.ShowDialog(selector);
