@@ -1,9 +1,23 @@
 # Release 1.17.0
+## The Expedition Update!
+
+## Arena
+- Fixed Watcher's Amoeba applying damage while it was fading away
+- Fixed the Arena cosmetic toggle not disabling all Meadow cosmetics
+- Added the Arena cosmetic toggle from Remix into the Arena lobby menu instead for easier management
+- Fixed the scarf not falling off Watcher while activating camo
+
+## Chat
+- Added the ability to clear chat manually. When chat is open, hold CTRL+D
 
 ## Engine
 - Fixed Firebugs, they now switch to their aggressive state correctly
 - Fixed FireEgg visuals
 - Fixed Jellyfish sometimes stunning the thrower on other player's screens causing it to appear deactivated.
+
+## Expedition
+- Added Expedition! Thanks @r3nsen!
+- Added ??? during the Anniversary event
 
 ## Story
 - Fixed a bug that cause pups to break gates
