@@ -1,12 +1,8 @@
-﻿# Menu
-
-The Expedition menu is preserved, so anything you put or change in ExpeditionMenu will be applied to RainMeadow OnlineExpeditionMenu too
-
 # Challenges
-
+You can add support to your challenges using `ChallengeStates` and `RPCs`
 ## ChallengeState
 
-you will need to inherit `ChallengeState` to implement a state for you custom challenge, like:
+You will need to inherit from `ChallengeState` to implement a state for your custom challenge, like:
 
 ```cs
 public class MyCoolChallengeState : ChallengeState
@@ -36,10 +32,17 @@ public class MyCoolChallengeState : ChallengeState
 }
 ```
 
+> [!NOTE]
+> completed and hidden are already synced by ChallengeState
+
 then you hook `GetChallengeState` and add your challenge there on top:
 ```cs
-new Hook(typeof(ExpeditionLobbyData.ExpeditionState).GetMethod(nameof(ExpeditionLobbyData.ExpeditionState.GetChallengeState)), GetChallengeState_Hook);
-        
+// The hook:
+new Hook(
+    typeof(ExpeditionLobbyData.ExpeditionState).GetMethod("GetChallengeState"),GetChallengeState_Hook
+    );
+
+// The method:
 public ChallengeState GetChallengeState_Hook(
     Func<ExpeditionLobbyData.ExpeditionState, Challenge, ChallengeState> orig,
     ExpeditionLobbyData.ExpeditionState self,
@@ -47,47 +50,42 @@ public ChallengeState GetChallengeState_Hook(
     )
 {
     if (challenge is MyCoolChallenge) return new MyCoolChallengeState(challenge);
+    // any other custom challenge state
     return orig(self, challenge);
 }
 ```
 
-If there's no challenge state for an challenge, RainMeadow will try to sync it via challenge string
+If there's no state for a challenge, RainMeadow will try to sync it via the challenge string
 
-## Challenge rpc
-any change to the challenge made by other players need to be informed to host (meadow already deal with complete)
-on the most cases you can just use an rpc.
-
-suposse we have a challenge that you need to do 10 backflips to pebbles with a pup on back:
+## Challenges RPC
+If a non host player makes an update to a challenge, it needs to be reported to host. In most cases you can just use an RPC. If it's the lobby owner run the logic, otherwise send an rpc to the owner
 
 ```cs
-
-// backFlip challenge example
-
-public override void Update()
-{
-    base.Update();
-
-    if(completed) return;
-
-    if(OnlineManager.Lobby.isOwner)
+public void MyCoolChallengeUpdate()
+{   
+    if(RainMeadow.RainMeadow.IsExpeditionMode(out _)) // only run this if rain meadow is being used and it's expedition
     {
-        if(isOnPebblesChamber && IsBackFlipping && hasPupOnBack)
+        if(OnlineManager.Lobby.isOwner) // normal logic will only run for the lobby owner
         {
-            current++;
-            challenge.UpdateDescription();
+            if(challengeConditions)
+            {
+                score++;
+                challenge.UpdateDescription();
+            }
+            if(score >= target)
+            {
+                score = target;
+                CompleteChallenge();
+            }
         }
-        if(current >= target)
+        else // players will only report to the owner that they met the challenge's condition
         {
-            CompleteChallenge();
-        }
-    }
-    else
-    {
-        if(isOnPebblesChamber && IsBackFlipping && hasPupOnBack)
-        {
-            getChallengeID(self, out var id); // you need this to get the current challenge index on challengeList
-            OnlineManager.lobby.owner.InvokeRPC(MyCoolChallengeRPC, id);
-        
+            if(challengeConditions)
+            {
+                // you need GetExpeditionChallengeID so that the host can locate the current challenge index in challengeList
+                RainMeadow.RainMeadow.GetExpeditionChallengeID(this, out int id);
+                OnlineManager.lobby.owner.InvokeRPC(MyCoolChallengeRPC, id);
+            }
         }
     }
 }
@@ -100,13 +98,19 @@ public static void MyCoolChallengeRPC(int index)
     MyCoolChallenge challenge = (MyCoolChallenge)ExpeditionData.challengeList[index];
     if (challenge.completed || challenge.game == null) return;
 
-    challenge.current++;
+    challenge.score++;
     challenge.UpdateDescription();
-    if (challenge.current >= huntChallenge.amount)
+    if (challenge.score >= challenge.target)
     {
+        challenge.score = challenge.target;
         challenge.CompleteChallenge();
     }
 }
 
 ```
+> [!CAUTION]
+> `GetExpeditionChallengeID` will only return the correct index if called in `Update()` or `RespondToCreatureKill()`
+
+
+
 
