@@ -63,14 +63,14 @@ If a non host player makes an update to a challenge, it needs to be reported to 
 ```cs
 public void MyCoolChallengeUpdate()
 {   
-    if(RainMeadow.RainMeadow.IsExpeditionMode(out _)) // only run this if rain meadow is being used and it's expedition
+    if(RainMeadow.RainMeadow.isExpeditionMode(out _)) // only run this if rain meadow is being used and it's expedition
     {
-        if(OnlineManager.Lobby.isOwner) // normal logic will only run for the lobby owner
+        if(OnlineManager.lobby.isOwner) // normal logic will only run for the lobby owner
         {
             if(challengeConditions)
             {
                 score++;
-                challenge.UpdateDescription();
+                UpdateDescription();
             }
             if(score >= target)
             {
@@ -82,14 +82,18 @@ public void MyCoolChallengeUpdate()
         {
             if(challengeConditions)
             {
-                // you need GetExpeditionChallengeID so that the host can locate the current challenge index in challengeList
+                // you can use GetExpeditionChallengeID to get the challenge's own index
                 RainMeadow.RainMeadow.GetExpeditionChallengeID(this, out int id);
                 OnlineManager.lobby.owner.InvokeRPC(MyCoolChallengeRPC, id);
             }
         }
     }
 }
+```
+> [!CAUTION]
+> `GetExpeditionChallengeID` will only return the correct index if called in `Update()` or `RespondToCreatureKill()`
 
+```cs
 [RPCMethod]
 public static void MyCoolChallengeRPC(int index)
 {
@@ -108,8 +112,8 @@ public static void MyCoolChallengeRPC(int index)
 }
 
 ```
-> [!CAUTION]
-> `GetExpeditionChallengeID` will only return the correct index if called in `Update()` or `RespondToCreatureKill()`
+> [!NOTE]
+> Always pass the challenge index. With that, you can retrieve it from `ExpeditionData.challengeList` on the host
 
 
 
