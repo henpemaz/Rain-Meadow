@@ -18,7 +18,7 @@ public class MyCoolChallengeState : ChallengeState
     public MyCoolChallengeState(Challenge challenge) : base(challenge)
     {
         MyCoolChallenge mcc = (MyCoolChallenge)challenge;
-        score = mcc.amount;        
+        score = mcc.score;        
         target = mcc.target;
     }
 
@@ -26,7 +26,7 @@ public class MyCoolChallengeState : ChallengeState
     {
         base.ReadTo(ref challenge);
         MyCoolChallenge mcc = (MyCoolChallenge)challenge;
-        mcc.amount = amount;
+        mcc.score = score;
         mcc.current = taget;
     }    
 }
@@ -114,7 +114,3 @@ public static void MyCoolChallengeRPC(int index)
 ```
 > [!NOTE]
 > Always pass the challenge index. With that, you can retrieve it from `ExpeditionData.challengeList` on the host
-
-
-
-
