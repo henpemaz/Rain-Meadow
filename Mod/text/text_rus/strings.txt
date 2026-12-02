@@ -313,6 +313,12 @@ Wait for others to shelter or rescue you, press |Жди, пока другие �
 READY|ГОТОВ
 Press on the button to open/close the slugcat selection list|Нажми на кнопку, чтобы открыть/закрыть список выбора слизнекота.
 
+///Экспедиция
+RETRY<LINE>EXPEDITION|ПОВТОРИТЬ<LINE>ЭКСПЕДИЦИЮ
+ABANDON|ЗАБРОСИТЬ
+Expedition mod needs to be enabled on remix|Экспедиция должна быть включена в Ремиксе
+Story lobby is null! Exiting...|Режим Истории пуст! Выхожу...
+
 ///Режим Арены
 ME|Я
 Got All<LINE>ScugSlots!!|Получил все<LINE>СлизнеСлоты!!
