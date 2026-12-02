@@ -20,6 +20,7 @@
 - Added ??? during the Anniversary event
 
 ## Story
+- Significantly cut network bandwidth, especially when playing on larger save files
 - Fixed a bug that cause pups to break gates
 - Fixed pups sending players though the walls when players find them in shelters
 - Fixed pups blocking shelters to close when appearing inside them
