@@ -304,6 +304,8 @@ namespace RainMeadow
 
             if (leavingPlayer.isMe) return;
             if (!OnlineManager.players.Contains(leavingPlayer)) { return; }
+            // Already being removed: forgetting its peer, or leaving the lobby while its events abort, lands here again
+            if (leavingPlayer.hasLeft) return;
             HandleDisconnect(leavingPlayer);
             if (OnlineManager.lobby is not null)
                 if (OnlineManager.lobby.isOwner)
