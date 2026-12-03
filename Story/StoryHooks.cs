@@ -335,7 +335,7 @@ namespace RainMeadow
                         { // make sure they're at the same room
                             RainWorld.roomIndexToName.TryGetValue(rooms.First(), out var gateRoom);
                             RainMeadow.Debug($"ready for warp {gateRoom}!");
-                            storyGameMode.readyForTransition = StoryGameMode.ReadyForTransition.MeetRequirement;
+                            storyGameMode.MeetTransitionRequirement(regionGate: false);
                         }
                         else
                         {
