@@ -321,8 +321,9 @@ namespace RainMeadow
 
         private void VultureGrub_AttemptCallVulture(On.VultureGrub.orig_AttemptCallVulture orig, VultureGrub self)
         {
-            if (OnlineManager.lobby != null && self.abstractPhysicalObject.GetOnlineObject(out var opo) && opo.isMine)
+            if (OnlineManager.lobby != null && self.abstractPhysicalObject.GetOnlineObject(out var opo))
             {
+                if (!opo.isMine) return;
                 orig(self);
                 opo.BroadcastRPCInRoomExceptOwners(opo.GrubResultSync, (byte)self.callingMode);
                 return;
