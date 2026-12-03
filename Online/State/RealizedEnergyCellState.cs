@@ -1,9 +1,13 @@
 using MoreSlugcats;
+using System.Runtime.CompilerServices;
 
 namespace RainMeadow
 {
     public class RealizedEnergyCellState : RealizedPhysicalObjectState
     {
+        private static readonly ConditionalWeakTable<EnergyCell, object> initializedCells = new();
+        private static readonly object initialized = new();
+
         [OnlineFieldHalf]
         private float usingTime;
         [OnlineFieldHalf]
@@ -22,7 +26,9 @@ namespace RainMeadow
         {
             base.ReadTo(onlineEntity);
             var cell = (EnergyCell)((OnlinePhysicalObject)onlineEntity).apo.realizedObject;
-            if (cell.room != null && cell.usingTime > 0f && usingTime == 0f) cell.KeepOff();
+            // After the first snapshot, pickup input drives activation and chained cells on this copy.
+            if (initializedCells.TryGetValue(cell, out _)) return;
+            initializedCells.Add(cell, initialized);
             cell.usingTime = usingTime;
             cell.recharging = recharging;
         }
