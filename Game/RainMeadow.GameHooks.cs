@@ -100,7 +100,7 @@ namespace RainMeadow
             c.Emit(OpCodes.Ldloca, 0);
             c.EmitDelegate((MultiplayerDJ self, ref string[] array) =>
             {
-                if (array.Length == 1)
+                if (array.Length == 1 && !string.IsNullOrWhiteSpace(array[0]))
                 {
                     array = [array[0], array[0]];
                 }
