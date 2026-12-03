@@ -228,6 +228,7 @@ namespace RainMeadow
         }
         public void HandleDisconnect(OnlinePlayer player)
         {
+            if (player.hasLeft) return;
             RainMeadow.Debug($"Handling player disconnect:{player}");
             player.hasLeft = true;
             OnlineManager.lobby?.OnPlayerDisconnect(player);
