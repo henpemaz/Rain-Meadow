@@ -263,6 +263,8 @@ namespace RainMeadow
 
                 ExtEnumSync.ApplyHooks();
 
+                Moderation.ReloadAll();
+
                 CosmeticManager.FetchCosmetics();
                 CosmeticManager.ParseAvailableCosmetics();
 
