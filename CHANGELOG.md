@@ -6,6 +6,7 @@
 - Fixed the Arena cosmetic toggle not disabling all Meadow cosmetics
 - Added the Arena cosmetic toggle from Remix into the Arena lobby menu instead for easier management
 - Fixed the scarf not falling off Watcher while activating camo
+- Fixed Meadow tracks not getting announed
 - The countdown timer now displays the current round number and total number of rounds
 
 ## Chat
