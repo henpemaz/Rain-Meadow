@@ -18,6 +18,8 @@ namespace RainMeadow
         public RealizedEnergyCellState(OnlinePhysicalObject onlineEntity) : base(onlineEntity)
         {
             var cell = (EnergyCell)onlineEntity.apo.realizedObject;
+            // A former owner already has a running simulation when it receives its first remote snapshot.
+            if (onlineEntity.isMine) initializedCells.GetValue(cell, _ => initialized);
             usingTime = cell.usingTime;
             recharging = cell.recharging;
         }
