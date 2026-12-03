@@ -28,6 +28,7 @@
 - Fixed pups blocking shelters to close when appearing inside them
 - Pups no longer duplicate per player
 - Synced pup's foodbar 
+- Fixed karma, food and cycle resetting for players still in the cycle while the host waits in a menu
 
 ## Engine
 - Fixed synced ExtEnum added mid-game making Rain Meadow throw
