@@ -9,7 +9,6 @@ using Watcher;
 using System.Runtime.Remoting.Messaging;
 using UnityEngine;
 using static RainMeadow.MeadowProgression;
-using Music;
 
 namespace RainMeadow
 {
@@ -96,9 +95,8 @@ namespace RainMeadow
                 x => x.MatchLdcI4(1),
                 x => x.MatchBle(out _));
 
-            c.Emit(OpCodes.Ldarg_0);
             c.Emit(OpCodes.Ldloca, 0);
-            c.EmitDelegate((MultiplayerDJ self, ref string[] array) =>
+            c.EmitDelegate((ref string[] array) =>
             {
                 if (array.Length == 1 && !string.IsNullOrWhiteSpace(array[0]))
                 {
