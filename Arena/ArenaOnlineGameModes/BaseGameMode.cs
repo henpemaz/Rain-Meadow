@@ -376,6 +376,10 @@ namespace RainMeadow
         {
             return "";
         }
+        public virtual string RoundText(ArenaOnlineGameMode arenaOnline)
+        {
+            return Utils.Translate("Round ") + (arenaOnline.currentLevel + 1) + "/" + arenaOnline.totalLevelCount;
+        }
 
         public virtual int SetTimer(ArenaOnlineGameMode arenaOnline)
         {
