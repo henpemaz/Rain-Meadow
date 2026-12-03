@@ -7,6 +7,7 @@
 - Added the Arena cosmetic toggle from Remix into the Arena lobby menu instead for easier management
 - Fixed the scarf not falling off Watcher while activating camo
 - Fixed Meadow tracks not getting announed
+- The countdown timer now displays the current round number and total number of rounds
 
 ## Chat
 - Added the ability to clear chat manually. When chat is open, hold CTRL+D
@@ -67,6 +68,15 @@
 - Fixed a bug where spears created unexpected latency
 
 # Release 1.16.0
+
+## General
+- Improved name tag positioning
+  - Fixed name tag position being behind by an extra tick
+  - Fixed name tag being offset incorrectly when pointing at a player in a neighboring room
+  - Fixed incorrect lerping logic
+  - Fixed an edge case in positioning logic that would sometimes cause it to go closer to the edge of the screen than intended
+  - Fixed positioning logic for far away players
+  - Improved positioning for players really close to edges of the screen
 
 ## Story
 - Fixed gates starting region transitions before all players are ready and closing the middle door before all players have crossed
