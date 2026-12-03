@@ -14,7 +14,6 @@
 - Fixed Firebugs, they now switch to their aggressive state correctly
 - Fixed FireEgg visuals
 - Fixed Jellyfish sometimes stunning the thrower on other player's screens causing it to appear deactivated.
-- Cut the cost of logging an object that is added to a room twice
 
 ## Expedition
 - Added Expedition! Thanks @r3nsen!
