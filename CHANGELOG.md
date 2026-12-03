@@ -22,6 +22,7 @@
 - Added ??? during the Anniversary event
 
 ## Story
+- Fixed an extra food pip being awarded when a guest fills a pip with fractional food
 - Significantly cut network bandwidth, especially when playing on larger save files
 - Fixed a bug that cause pups to break gates
 - Fixed pups sending players though the walls when players find them in shelters
