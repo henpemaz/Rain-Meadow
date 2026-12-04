@@ -24,7 +24,8 @@ namespace RainMeadow
             System.Action? onComplete
         )
         {
-            float startTime = UnityEngine.Time.time;
+            // realtime
+            float startTime = UnityEngine.Time.realtimeSinceStartup;
             float timeoutSeconds = 8f;
 
             session.transitionInProgress = true;
@@ -33,7 +34,7 @@ namespace RainMeadow
             while (true)
             {
                 var participants = session.participants.ToList();
-                float elapsed = UnityEngine.Time.time - startTime;
+                float elapsed = UnityEngine.Time.realtimeSinceStartup - startTime;
                 bool conditionMet = extraWaitCondition == null || !extraWaitCondition();
 
                 // In Meadow, we only care about the extra condition.

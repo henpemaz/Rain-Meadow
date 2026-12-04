@@ -4,6 +4,7 @@ using System.Linq;
 using HUD;
 using Menu;
 using RainMeadow.Arena.ArenaOnlineGameModes.TeamBattle;
+using RainMeadow.UI;
 using RWCustom;
 using UnityEngine;
 
@@ -319,6 +320,33 @@ namespace RainMeadow
                 }
                 game.manager.RequestMainProcessSwitch(ProcessManager.ProcessID.MultiplayerResults);
             }
+        }
+
+        /// <summary>
+        /// Host dropped us from the sitting because we didn't leave the old world in time during a level
+        /// transition because we suck
+        /// </summary>
+        [RPCMethod]
+        public static void Arena_ReturnToLobbyAfterTimeout(RPCEvent rpc)
+        {
+            if (!RainMeadow.isArenaMode(out var arena) || rpc.from != arena.lobby?.owner) return;
+
+            var manager = RWCustom.Custom.rainWorld.processManager;
+            if (manager.currentMainLoop is ArenaOnlineLobbyMenu)
+            {
+                RainMeadow.Debug("Arena: dropped for timing out, but already in the lobby");
+                return;
+            }
+
+            RainMeadow.Debug("Arena: dropped for timing out during level transition, returning to lobby");
+            ChatLogManager.LogSystemMessage(
+                manager.rainWorld.inGameTranslator.Translate("You timed out loading the next round and were returned to the lobby."),
+                ChatLogManager.SystemMessageType.LogNotify
+            );
+
+            arena.clientWantsToLeaveGame = true; // keeps the lobby from pushing us straight back into the game
+            manager.rainWorld.options.DeleteArenaSitting();
+            manager.RequestMainProcessSwitch(RainMeadow.Ext_ProcessID.ArenaLobbyMenu);
         }
 
         [RPCMethod]

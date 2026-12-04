@@ -30,6 +30,17 @@ namespace RainMeadow
         /// </summary>
         public int PreviousFoodInStomach { get; set; }
 
+        /// <summary>
+        /// Set by <see cref="NextLevelWaitLoop"/> once its wait has finished (or timed out), so the
+        /// <see cref="On_ArenaSitting_NextLevel"/> re-entry proceeds instead of sending us into a doom loop.
+        /// </summary>
+        private bool proceedPastParticipantWait;
+
+        /// <summary>
+        /// Lobby ids the host dropped as unresponsive during this level transition.
+        /// </summary>
+        private readonly HashSet<ushort> droppedThisTransition = [];
+
         public List<ExternalArenaGameModeSetting> savedSettings =
         [
             new ExternalArenaGameModeFieldSetting(nameof(ArenaOnlineGameMode.survivalScore)),
@@ -171,6 +182,11 @@ namespace RainMeadow
             if (worldSession.transitionInProgress)
                 return;
 
+            bool proceedPastWait = proceedPastParticipantWait;
+            proceedPastParticipantWait = false;
+            if (!proceedPastWait)
+                droppedThisTransition.Clear(); // fresh transition
+
             for (int i = arenaOnline.arenaSittingOnlineOrder.Count - 1; i >= 0; i--)
             {
                 ushort lobbyId = arenaOnline.arenaSittingOnlineOrder[i];
@@ -195,7 +211,7 @@ namespace RainMeadow
                     roomSession.worldSession.Deactivate();
                 }
 
-                if (roomSession.worldSession.participants.Count > 0)
+                if (roomSession.worldSession.participants.Count > 0 && !proceedPastWait)
                 {
                     if (OnlineManager.lobby.isOwner)
                     {
@@ -253,8 +269,10 @@ namespace RainMeadow
                 [
                     .. OnlineManager.players.Where(x =>
                         ArenaHelpers.GetArenaClientSettings(x)?.ready == true && !x.isMe
+                        && !droppedThisTransition.Contains(x.inLobbyId)
                     ).OrderBy(x => x.inLobbyId),
                 ];
+                droppedThisTransition.Clear();
 
                 self.players.Clear();
                 for (int i = 0; i < arenaOnline.arenaSittingOnlineOrder.Count; i++)
@@ -333,8 +351,64 @@ namespace RainMeadow
             return WorldSession.WaitAndExecuteSession(
                 oldWorldSession,
                 null,
-                () => self.NextLevel(manager)
+                () =>
+                {
+                    if (oldWorldSession.participants.Any(p => !p.isMe))
+                        HandleNextLevelWaitTimeout(oldWorldSession);
+
+                    proceedPastParticipantWait = true;
+                    self.NextLevel(manager);
+                }
             );
+        }
+
+        /// <summary>
+        /// Wait timed out with players still in the old world session.
+        /// Host  evict them so its own release isn't blocked on their acks
+        /// Client can't do anything so we're just moving on.
+        /// </summary>
+        private void HandleNextLevelWaitTimeout(WorldSession oldWorldSession)
+        {
+            if (!OnlineManager.lobby.isOwner || !RainMeadow.isArenaMode(out var arenaOnline))
+            {
+                RainMeadow.Debug($"NextLevel wait timed out, proceeding. Remaining: {string.Join(", ", oldWorldSession.participants)}");
+                return;
+            }
+
+            // Decide who's unresponsive before evicting. Someone who's acked our latest state but just
+            // hasn't released yet is slow, not gone, which is NOT the same
+            var unresponsive = oldWorldSession.participants
+                .Where(p => !p.isMe && (p.hasLeft || !oldWorldSession.HasAckedLatestState(p)))
+                .ToList();
+
+            var evicted = oldWorldSession.EvictRemoteParticipants();
+            RainMeadow.Debug($"NextLevel wait timed out, evicted: {string.Join(", ", evicted)}; unresponsive: {string.Join(", ", unresponsive)}");
+
+            // Release the overworld too, stop black screens of doom
+            if (unresponsive.Count > 0 && OnlineManager.lobby.overworld is OverworldSession overworld)
+            {
+                var evictedFromOverworld = overworld.EvictRemoteParticipants(p => unresponsive.Contains(p));
+                RainMeadow.Debug($"Also evicted from overworld: {string.Join(", ", evictedFromOverworld)}");
+            }
+
+            foreach (var player in unresponsive)
+            {
+                droppedThisTransition.Add(player.inLobbyId);
+                if (arenaOnline.arenaSittingOnlineOrder.Contains(player.inLobbyId)
+                    && !arenaOnline.playersQuitMidRound.Contains(player.inLobbyId))
+                {
+                    arenaOnline.playersQuitMidRound.Add(player.inLobbyId);
+                }
+
+                if (!player.hasLeft)
+                {
+                    ChatLogManager.LogSystemMessage(
+                        $"{player.id.GetPersonaName()} {RWCustom.Custom.rainWorld.inGameTranslator.Translate("timed out and was returned to the lobby.")}",
+                        ChatLogManager.SystemMessageType.LogNotify
+                    );
+                    player.InvokeOnceRPC(ArenaRPCs.Arena_ReturnToLobbyAfterTimeout);
+                }
+            }
         }
 
         public virtual int On_ArenaSetup_GameTypeSetup_get_ScoreToEnterDen(
