@@ -38,6 +38,15 @@ namespace RainMeadow
                     return;
                 }
 
+                if (obj is Player player && player.room is null && !player.slatedForDeletetion
+                    && !player.abstractCreature.slatedForDeletion && player.abstractCreature.realizedCreature == player
+                    && player.abstractCreature.Room == self.abstractRoom)
+                {
+                    // Bitter Aerie places the player again before the room processes its pending removal.
+                    obj.room = self;
+                    return;
+                }
+
                 Debug($"Object {obj} - {(obj is PhysicalObject po ? po.abstractPhysicalObject.ID : obj)} already in the update list! Skipping...");
                 var stackTrace = Environment.StackTrace;
                 if (!stackTrace.Contains("AbstractSpaceVisualizer")) // We know about this
