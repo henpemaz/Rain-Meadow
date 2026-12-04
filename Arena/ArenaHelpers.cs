@@ -411,7 +411,9 @@ namespace RainMeadow
 
                 rawColor = teamColor ?? GetArenaClientSettings(owner)?.slugcatColor ?? RainWorld.RippleColor;
             }
-            HSLColor hSLColor = rawColor.ToHSL();
+            HSLColor hSLColor = SpecialEvents.EventsActiveInLobby
+                ? new HSLColor(Time.time * 0.1f % 1f, 1f, 0.5f)
+                : rawColor.ToHSL();
             hSLColor.lightness = inOtherRipple ? RainWorld.RippleGold.ToHSL().lightness / 2 : RainWorld.RippleColor.ToHSL().lightness;
             return hSLColor.rgb;
         }
