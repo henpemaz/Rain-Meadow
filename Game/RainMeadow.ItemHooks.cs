@@ -17,6 +17,7 @@ namespace RainMeadow
             // Seedcobs are cursed
             APOFS += SeedCob_APOFS;
             IL.SeedCob.PlaceInRoom += SeedCob_PlaceInRoom;
+            On.SeedCob.PlaceInRoom += PlaceRoomSeedCob;
 
             APOFS += FireSpriteLarva_APOFS;
             // save and restore EntityID.altSeed
@@ -54,6 +55,21 @@ namespace RainMeadow
                 entityID.altSeed = int.Parse(array[3], NumberStyles.Any, CultureInfo.InvariantCulture);
             }
             return entityID;
+        }
+
+        private void PlaceRoomSeedCob(On.SeedCob.orig_PlaceInRoom orig, SeedCob self, Room room)
+        {
+            var cob = self.AbstractCob;
+            if (OnlineManager.lobby != null && room.abstractRoom.firstTimeRealized &&
+                room.abstractRoom.realizedRoom != room && cob.originRoom == room.abstractRoom.index &&
+                RoomSession.map.TryGetValue(room.abstractRoom, out var session) && !session.isActive &&
+                !OnlinePhysicalObject.map.TryGetValue(cob, out _) && room.abstractRoom.entities.Remove(cob))
+            {
+                // Room.Loaded places new cobs before Meadow assigns the room owner.
+                (session.pendingSeedCobs ??= new()).Add(cob);
+                return;
+            }
+            orig(self, room);
         }
 
         private void SeedCob_PlaceInRoom(ILContext il)
