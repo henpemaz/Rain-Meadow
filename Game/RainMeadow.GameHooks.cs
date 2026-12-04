@@ -5,6 +5,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Reflection;
+using Kittehface.Framework20;
 using Watcher;
 using System.Runtime.Remoting.Messaging;
 using UnityEngine;
@@ -32,6 +34,10 @@ namespace RainMeadow
 
             On.PlayerProgression.CopySaveFile += PlayerProgression_CopySaveFile;
             On.Menu.BackupManager.RestoreSaveFile += BackupManager_RestoreSaveFile;
+            var writeFile = typeof(UserData).GetNestedType("OperableFile", BindingFlags.Public | BindingFlags.NonPublic)
+                ?.GetMethod("Write_Default", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
+            if (writeFile != null)
+                new Hook(writeFile, WriteOnlineSaveSlot);
 
             On.RegionState.AdaptWorldToRegionState += RegionState_AdaptWorldToRegionState;
             On.RegionState.InfectRegionRoomWithSentientRot += RegionState_InfectRegionRoomWithSentientRot;
@@ -543,6 +549,42 @@ namespace RainMeadow
             orig(self);
         }
 
+
+        private static void WriteOnlineSaveSlot(Action<UserData.File, byte[], string> orig, UserData.File file, byte[] data, string platformDir)
+        {
+            if (file.filename is not ("online_sav" or "online_sav2" or "online_sav3"))
+            {
+                orig(file, data, platformDir);
+                return;
+            }
+
+            var directory = file.overrideBaseDir ?? Path.Combine(Path.GetFullPath(UserData.GetPersistentDataPath()), platformDir);
+            var path = Path.Combine(directory, file.filename);
+            var replace = File.Exists(path);
+            // A failed read can leave an empty in-memory slot even when the file is recoverable.
+            if (replace && file.executeReadError != null)
+                throw new IOException($"Cannot overwrite {file.filename} after a failed read: {file.executeReadError}");
+
+            Directory.CreateDirectory(directory);
+            var pending = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+            var stream = new FileStream(pending, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+            try
+            {
+                using (stream)
+                {
+                    stream.Write(data, 0, data.Length);
+                    stream.Flush(true);
+                }
+                if (replace)
+                    File.Replace(pending, path, null);
+                else
+                    File.Move(pending, path);
+            }
+            finally
+            {
+                File.Delete(pending);
+            }
+        }
 
         private void PlayerProgression_CopySaveFile(On.PlayerProgression.orig_CopySaveFile orig, PlayerProgression self, string sourceName, string destinationDirectory)
         {
