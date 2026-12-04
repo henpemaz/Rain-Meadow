@@ -567,6 +567,7 @@ namespace RainMeadow
 
             Directory.CreateDirectory(directory);
             var pending = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+            bool replacing = false;
             var stream = new FileStream(pending, FileMode.CreateNew, FileAccess.Write, FileShare.None);
             try
             {
@@ -576,13 +577,23 @@ namespace RainMeadow
                     stream.Flush(true);
                 }
                 if (replace)
+                {
+                    replacing = true;
                     File.Replace(pending, path, null);
+                }
                 else
                     File.Move(pending, path);
             }
             catch
             {
-                try { File.Delete(pending); }
+                try
+                {
+                    // Windows can remove the destination before a replacement fails.
+                    if (replacing && !File.Exists(path))
+                        File.Move(pending, path);
+                    else
+                        File.Delete(pending);
+                }
                 catch (Exception cleanupError) when (cleanupError is IOException or UnauthorizedAccessException)
                 {
                     Debug(cleanupError);
