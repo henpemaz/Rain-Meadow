@@ -580,9 +580,14 @@ namespace RainMeadow
                 else
                     File.Move(pending, path);
             }
-            finally
+            catch
             {
-                File.Delete(pending);
+                try { File.Delete(pending); }
+                catch (Exception cleanupError) when (cleanupError is IOException or UnauthorizedAccessException)
+                {
+                    Debug(cleanupError);
+                }
+                throw;
             }
         }
 
