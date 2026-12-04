@@ -1677,5 +1677,189 @@ namespace RainMeadow
 #endif
         }
 
+        public void SerializeEvenlyCut8Bits(ref float data, float min, float max)
+        {
+#if TRACING
+            long wasPos = this.Position;
+#endif
+            if (IsWriting) writer.Write(Utils.FloatToEvenlyCut8Bits(data, min, max));
+            if (IsReading) data = Utils.EvenCutToFloat(reader.ReadByte(), min, max);
+#if TRACING
+            if (IsWriting) RainMeadow.Trace(this.Position - wasPos);
+#endif
+        }
+        public void SerializeEvenlyCut16Bits(ref float data, float min, float max)
+        {
+#if TRACING
+            long wasPos = this.Position;
+#endif
+            if (IsWriting) writer.Write(Utils.FloatToEvenlyCut16Bits(data, min, max));
+            if (IsReading) data = Utils.EvenCutToFloat(reader.ReadUInt16(), min, max);
+#if TRACING
+            if (IsWriting) RainMeadow.Trace(this.Position - wasPos);
+#endif
+        }
+
+        public void SerializeEvenlyCut8Bits(ref Vector2 data)
+        {
+#if TRACING
+            long wasPos = this.Position;
+#endif
+            if (IsWriting) writer.Write(Utils.UnitVectorTo8BitsAngle(data));
+            if (IsReading) data = Utils.EvenCutToUnitVector(reader.ReadByte());
+#if TRACING
+            if (IsWriting) RainMeadow.Trace(this.Position - wasPos);
+#endif
+        }
+        public void SerializeEvenlyCut16Bits(ref Vector2 data)
+        {
+#if TRACING
+            long wasPos = this.Position;
+#endif
+            if (IsWriting) writer.Write(Utils.UnitVectorTo16BitsAngle(data));
+            if (IsReading) data = Utils.EvenCutToUnitVector(reader.ReadUInt16());
+#if TRACING
+            if (IsWriting) RainMeadow.Trace(this.Position - wasPos);
+#endif
+        }
+        public void SerializeEvenlyCut32Bits(ref Vector2 data)
+        {
+#if TRACING
+            long wasPos = this.Position;
+#endif
+            if (IsWriting) writer.Write(Utils.UnitVectorTo32BitsAngle(data));
+            if (IsReading) data = Utils.EvenCutToUnitVector(reader.ReadUInt32());
+#if TRACING
+            if (IsWriting) RainMeadow.Trace(this.Position - wasPos);
+#endif
+        }
+
+        public void SerializeEvenlyCut8BitsNullable(ref Vector2? data)
+        {
+#if TRACING
+            long wasPos = this.Position;
+#endif
+            if (IsWriting)
+            {
+                writer.Write(data.HasValue);
+                if (data.HasValue)
+                {
+                    writer.Write(Utils.UnitVectorTo8BitsAngle(data.Value));
+                }
+            }
+            if (IsReading)
+            {
+                if (reader.ReadBoolean())
+                {
+                    data = Utils.EvenCutToUnitVector(reader.ReadByte());
+                }
+            }
+#if TRACING
+            if (IsWriting) RainMeadow.Trace(this.Position - wasPos);
+#endif
+        }
+        public void SerializeEvenlyCut16BitsNullable(ref Vector2? data)
+        {
+#if TRACING
+            long wasPos = this.Position;
+#endif
+            if (IsWriting)
+            {
+                writer.Write(data.HasValue);
+                if (data.HasValue)
+                {
+                    writer.Write(Utils.UnitVectorTo16BitsAngle(data.Value));
+                }
+            }
+            if (IsReading)
+            {
+                if (reader.ReadBoolean())
+                {
+                    data = Utils.EvenCutToUnitVector(reader.ReadUInt16());
+                }
+            }
+#if TRACING
+            if (IsWriting) RainMeadow.Trace(this.Position - wasPos);
+#endif
+        }
+        public void SerializeEvenlyCut32BitsNullable(ref Vector2? data)
+        {
+#if TRACING
+            long wasPos = this.Position;
+#endif
+            if (IsWriting)
+            {
+                writer.Write(data.HasValue);
+                if (data.HasValue)
+                {
+                    writer.Write(Utils.UnitVectorTo32BitsAngle(data.Value));
+                }
+            }
+            if (IsReading)
+            {
+                if (reader.ReadBoolean())
+                {
+                    data = Utils.EvenCutToUnitVector(reader.ReadUInt32());
+                }
+            }
+#if TRACING
+            if (IsWriting) RainMeadow.Trace(this.Position - wasPos);
+#endif
+        }
+
+        
+        public void SerializeByteVector(ref Vector2 data, float normOffset = 0)
+        {
+#if TRACING
+            long wasPos = this.Position;
+#endif
+            if (IsWriting)
+            {
+                var (norm, angle, inverted) = Utils.Vector2ToByteVector(data, normOffset);
+                writer.Write(norm);
+                writer.Write(angle);
+                writer.Write(inverted);
+            }
+            if (IsReading)
+            {
+                byte norm = reader.ReadByte();
+                byte angle = reader.ReadByte();
+                bool inverted = reader.ReadBoolean();
+                data = Utils.ByteVectorVector2(norm, angle, inverted, normOffset);
+            }
+#if TRACING
+            if (IsWriting) RainMeadow.Trace(this.Position - wasPos);
+#endif
+        }
+        public void SerializeByteVectorNullable(ref Vector2? data, float normOffset = 0)
+        {
+#if TRACING
+            long wasPos = this.Position;
+#endif
+            if (IsWriting)
+            {
+                writer.Write(data.HasValue);
+                if (data.HasValue)
+                {
+                    var (norm, angle, inverted) = Utils.Vector2ToByteVector(data.Value, normOffset);
+                    writer.Write(norm);
+                    writer.Write(angle);
+                    writer.Write(inverted);
+                }
+            }
+            if (IsReading)
+            {
+                if (reader.ReadBoolean())
+                {
+                    byte norm = reader.ReadByte();
+                    byte angle = reader.ReadByte();
+                    bool inverted = reader.ReadBoolean();
+                    data = Utils.ByteVectorVector2(norm, angle, inverted, normOffset);
+                }
+            }
+#if TRACING
+            if (IsWriting) RainMeadow.Trace(this.Position - wasPos);
+#endif
+        }
     }
 }

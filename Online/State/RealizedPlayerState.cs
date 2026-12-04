@@ -129,9 +129,9 @@ namespace RainMeadow
         // private Player? slugcatOnBackTemp; // need this for clients to fix their overlap when slugpup is dropped
         [OnlineField(group = "inputs")]
         private ushort inputs;
-        [OnlineFieldHalf(group = "inputs")]
+        [OnlineFieldBoundedFloat(-1, 1, group = "inputs")]
         private float analogInputX;
-        [OnlineFieldHalf(group = "inputs")]
+        [OnlineFieldBoundedFloat(-1, 1, group = "inputs")]
         private float analogInputY;
 
         [OnlineField(group = "gourmand")]
@@ -155,9 +155,9 @@ namespace RainMeadow
 
         [OnlineFieldHalf(nullable = true)]
         private Vector2? pointingDir;
-        [OnlineFieldHalf]
+        [OnlineFieldBoundedFloat(0, 1, group = "counters")]
         public float rippleDeathIntensity;
-        [OnlineFieldHalf]
+        [OnlineFieldBoundedFloat(0, 1, group = "counters")]
         public float aerobicLevel;
 
         public RealizedPlayerState() { }
