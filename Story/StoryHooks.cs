@@ -124,6 +124,12 @@ namespace RainMeadow
             On.VoidSea.PlayerGhosts.AddGhost += PlayerGhosts_AddGhost;
             On.VoidSea.VoidSeaScene.Update += VoidSeaScene_Update;
 
+            On.MoreSlugcats.MSCRoomSpecificScript.HR_C01RegionIntro.Update += (orig, self, eu) =>
+            {
+                // The intro selects camera position 1, which may not exist in the room the camera is leaving.
+                if (!isStoryMode(out _) || self.room.game.cameras[0].room == self.room) orig(self, eu);
+            };
+
             On.Watcher.WarpPoint.NewWorldLoaded_Room += WarpPoint_NewWorldLoaded_Room; // creature moving between WORLDS
             On.Watcher.WarpPoint.Update += Watcher_WarpPoint_Update;
             On.Watcher.WarpPoint.WarpPrecast += Watcher_WarpPoint_WarpPrecast;
