@@ -23,7 +23,7 @@ public class LobbySelectMenu : SmartMenu
     private int TimeoutTicks = RainMeadow.rainMeadowOptions.JoiningTimeout.Value * 40;
     private const string ERROR_Unexpected = "Something went wrong...";
     private const string ERROR_Cancelled = "Cancelled";
-    public const string ALBUM_URL = "https://google.com";
+    public const string ALBUM_URL = "https://intik.us/music/rwmeadow";
     private readonly string albumFile = $"meadow_album{UnityEngine.Random.Range(1, 3)}";
 
     private bool HasAlbum =>
