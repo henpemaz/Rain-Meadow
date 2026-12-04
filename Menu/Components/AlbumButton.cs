@@ -31,6 +31,7 @@ namespace RainMeadow.UI.Components
         public override void GrafUpdate(float timeStacker)
         {
             base.GrafUpdate(timeStacker);
+            if (ring == null) return;
             float bump = (buttonBehav.sizeBump + 0.5f * Mathf.Sin(buttonBehav.extraSizeBump * Mathf.PI)) * (buttonBehav.clicked ? 0f : 1f);
             float radius = size.x / 2f + 2f + 3f * bump;
             ring.SetPosition(DrawPos(timeStacker) + size / 2f);
