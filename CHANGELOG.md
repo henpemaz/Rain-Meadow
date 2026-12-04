@@ -2,7 +2,7 @@
 ## The Expedition Update!
 
 ## Arena
-- Fixed a thrown frog missing its attachment cord on the other player's screen and preventing later frogs from attaching to a fed player
+- Fixed thrown frogs losing their attachment, feeding twice or missing a meal when their owner changes
 - Fixed Watcher's Amoeba applying damage while it was fading away
 - Fixed the Arena cosmetic toggle not disabling all Meadow cosmetics
 - Added the Arena cosmetic toggle from Remix into the Arena lobby menu instead for easier management
