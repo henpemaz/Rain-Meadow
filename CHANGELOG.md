@@ -13,6 +13,7 @@
 - Added the ability to clear chat manually. When chat is open, hold CTRL+D
 
 ## Engine
+- Slugpups can move while the spectate menu is open with Stop Inputs While Spectating enabled
 - Fixed Firebugs, they now switch to their aggressive state correctly
 - Fixed FireEgg visuals
 - Fixed Jellyfish sometimes stunning the thrower on other player's screens causing it to appear deactivated.
