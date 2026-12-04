@@ -21,6 +21,9 @@
 - Added Expedition! Thanks @r3nsen!
 - Added ??? during the Anniversary event
 
+## General
+- Added the rainbow for capes and scarves during the Anniversary event
+
 ## Story
 - Fixed players losing control when swimming from Moon's heart to Bitter Aerie
 - Fixed an extra food pip being awarded when a guest fills a pip with fractional food
