@@ -21,6 +21,9 @@
 - Added Expedition! Thanks @r3nsen!
 - Added ??? during the Anniversary event
 
+## General
+- Added the rainbow for capes and scarves during the Anniversary event
+
 ## Story
 - Fixed an extra food pip being awarded when a guest fills a pip with fractional food
 - Significantly cut network bandwidth, especially when playing on larger save files
