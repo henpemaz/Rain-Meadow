@@ -19,6 +19,8 @@ namespace RainMeadow
         public string[] whitelistmods = [];
         public DynamicOrderedPlayerIDs bannedUsers = new();
 
+        private readonly (Dictionary<string, bool> bools, Dictionary<string, float> floats, Dictionary<string, int> ints) localRemixSettings;
+        private bool receivedRemixSettings;
         public bool modsChecked;
         public bool enumsChecked = false;
         public bool bannedUsersChecked = false;
@@ -72,6 +74,7 @@ namespace RainMeadow
             if (gameMode == null) throw new Exception($"Invalid game mode {mode}");
 
             if (owner == null) throw new Exception("No lobby owner");
+            localRemixSettings = OnlineGameMode.GetHostRemixSettings(gameMode);
             isNeeded = true;
             NewOwner(owner);
 
@@ -91,7 +94,7 @@ namespace RainMeadow
                 bannedmods = RainMeadowModManager.GetBannedMods();
                 whitelistmods = RainMeadowModManager.GetWhitelistedMods().ToArray();
                 this.password = password;
-                (configurableBools, configurableFloats, configurableInts) = OnlineGameMode.GetHostRemixSettings(this.gameMode);
+                (configurableBools, configurableFloats, configurableInts) = localRemixSettings;
 
                 if (whitelistmods.Length > 0)
                 {
@@ -106,6 +109,21 @@ namespace RainMeadow
                 enumSyncAttempts = 0;
                 RequestCompressedEnums();
             }
+        }
+
+        internal void TransferOwnership(OnlinePlayer newOwner)
+        {
+            receivedRemixSettings = false;
+            if (newOwner?.isMe == true)
+            {
+                (configurableBools, configurableFloats, configurableInts) = localRemixSettings;
+                if (ModManager.MMF && gameMode.nonGameplayRemixSettings != null)
+                {
+                    OnlineGameMode.SetClientRemixSettings(configurableBools, configurableFloats, configurableInts);
+                }
+                latestState = null; // The previous owner's cached state can have the same tick as our first update.
+            }
+            NewOwner(newOwner);
         }
 
         public void RequestCompressedEnums()
@@ -386,6 +404,11 @@ namespace RainMeadow
                     lobby.requiredmods = requiredmods;
                     lobby.bannedmods = bannedmods;
                     lobby.whitelistmods = whitelistmods;
+                    lobby.modsChecked = true;
+                }
+
+                if (!lobby.receivedRemixSettings)
+                {
                     if (ModManager.MMF && lobby.gameMode.nonGameplayRemixSettings != null)
                     {
                         OnlineGameMode.SetClientRemixSettings(onlineBoolRemixSettings, onlineFloatRemixSettings, onlineIntRemixSettings);
@@ -394,8 +417,7 @@ namespace RainMeadow
                     lobby.configurableBools = onlineBoolRemixSettings.ToDictionary();
                     lobby.configurableFloats = onlineFloatRemixSettings.ToDictionary();
                     lobby.configurableInts = onlineIntRemixSettings.ToDictionary();
-
-                    lobby.modsChecked = true;
+                    lobby.receivedRemixSettings = true;
                 }
 
                 lobby.eventGags = eventGags;
