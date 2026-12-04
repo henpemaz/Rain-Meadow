@@ -391,12 +391,21 @@ namespace RainMeadow
                 if (ws.isActive && ws.isOwner)
                 {
                     var regionData = ws.GetData<MeadowWorldData>();
-                    var newRoom = RandomIndexFromWeightedList(regionData.roomWeights);
-                    var r = regionData.validRooms[newRoom];
-                    if (type == RainMeadow.Ext_PhysicalObjectType.MeadowTokenRed || type == RainMeadow.Ext_PhysicalObjectType.MeadowTokenBlue || type == RainMeadow.Ext_PhysicalObjectType.MeadowTokenGold)
+                    AbstractRoom? r = null;
+                    for (int i = 0; i < 50 && r == null; i++)
                     {
-                        new AbstractMeadowCollectible(r.world, type, new WorldCoordinate(r.index, -1, -1, 0), r.world.game.GetNewID());
+                        var candidate = regionData.validRooms[RandomIndexFromWeightedList(regionData.roomWeights)];
+                        if (candidate.realizedRoom == null && (candidate.GetResource()?.participants.Count ?? 0) == 0) r = candidate;
                     }
+                    if (r == null)
+                    {
+                        RainMeadow.Debug($"No empty room to respawn {type} in {ws}");
+                        return;
+                    }
+                    var pos = new WorldCoordinate(r.index, -1, -1, 0);
+                    r.AddEntity(type == RainMeadow.Ext_PhysicalObjectType.MeadowGhost
+                        ? new AbstractMeadowGhost(r.world, type, pos, r.world.game.GetNewID())
+                        : new AbstractMeadowCollectible(r.world, type, pos, r.world.game.GetNewID()));
                 }
             }
         }
