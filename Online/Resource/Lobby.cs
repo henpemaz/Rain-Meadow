@@ -407,7 +407,7 @@ namespace RainMeadow
                     lobby.modsChecked = true;
                 }
 
-                if (!lobby.receivedRemixSettings)
+                if (!lobby.receivedRemixSettings && from == lobby.owner)
                 {
                     if (ModManager.MMF && lobby.gameMode.nonGameplayRemixSettings != null)
                     {
