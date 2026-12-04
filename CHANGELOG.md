@@ -15,6 +15,7 @@
 ## Engine
 - Slugpups can move while the spectate menu is open with Stop Inputs While Spectating enabled
 - Fixed a LAN player being removed again and again while it was already being removed, after the host dropped
+- Fixed a box worm larva staying invisible and requiring two hands after a guest pulled it free
 - Fixed Firebugs, they now switch to their aggressive state correctly
 - Fixed FireEgg visuals
 - Fixed Jellyfish sometimes stunning the thrower on other player's screens causing it to appear deactivated.

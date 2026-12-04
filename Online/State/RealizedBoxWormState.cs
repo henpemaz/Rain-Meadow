@@ -82,7 +82,7 @@ namespace RainMeadow
         {
             holder.timeToDislodge.SetClamped(timeToDislodge);
 
-            if (onlineLarvaID?.FindEntity() is not OnlinePhysicalObject onlineLarva || onlineLarva.apo?.realizedObject is not Watcher.BoxWorm.Larva)
+            if (onlineLarvaID?.FindEntity() is not OnlinePhysicalObject onlineLarva || onlineLarva.apo?.realizedObject is not Watcher.BoxWorm.Larva larva)
             {
                 holder.hasLarva = false;
                 return;
@@ -90,7 +90,10 @@ namespace RainMeadow
             
             if (holder.abstractLarva != onlineLarva.apo) holder.abstractLarva = (BoxWorm.Larva.AbstractLarva)onlineLarva.apo;
             
-            holder.hasLarva = hasLarva;                        
+            // The player pulling the larva can own it while another player owns the worm.
+            bool needsLocalRelease = onlineLarva.isMine && holder.timeToDislodge.isFinished &&
+                !larva.edible && larva.room != null && larva.room == holder.room;
+            holder.hasLarva = hasLarva || needsLocalRelease;
         }
     }
 }
