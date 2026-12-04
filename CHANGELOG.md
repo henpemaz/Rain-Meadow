@@ -1,11 +1,39 @@
 # Release 1.17.0
+## The Expedition Update!
+
+## Arena
+- Fixed Watcher's Amoeba applying damage while it was fading away
+- Fixed the Arena cosmetic toggle not disabling all Meadow cosmetics
+- Added the Arena cosmetic toggle from Remix into the Arena lobby menu instead for easier management
+- Fixed the scarf not falling off Watcher while activating camo
+- Fixed Meadow tracks not getting announed
+- The countdown timer now displays the current round number and total number of rounds
+
+## Chat
+- Added the ability to clear chat manually. When chat is open, hold CTRL+D
+
+## Engine
+- Fixed Firebugs, they now switch to their aggressive state correctly
+- Fixed FireEgg visuals
+- Fixed Jellyfish sometimes stunning the thrower on other player's screens causing it to appear deactivated.
+
+## Expedition
+- Added Expedition! Thanks @r3nsen!
+- Added ??? during the Anniversary event
 
 ## Story
+- Fixed players losing control when swimming from Moon's heart to Bitter Aerie
+- Fixed an extra food pip being awarded when a guest fills a pip with fractional food
+- Significantly cut network bandwidth, especially when playing on larger save files
 - Fixed a bug that cause pups to break gates
 - Fixed pups sending players though the walls when players find them in shelters
 - Fixed pups blocking shelters to close when appearing inside them
 - Pups no longer duplicate per player
 - Synced pup's foodbar 
+- Fixed karma, food and cycle resetting for players still in the cycle while the host waits in a menu
+
+## Engine
+- Fixed synced ExtEnum added mid-game making Rain Meadow throw
 
 # Release 1.16.3
 ## General
@@ -43,6 +71,15 @@
 - Fixed a bug where spears created unexpected latency
 
 # Release 1.16.0
+
+## General
+- Improved name tag positioning
+  - Fixed name tag position being behind by an extra tick
+  - Fixed name tag being offset incorrectly when pointing at a player in a neighboring room
+  - Fixed incorrect lerping logic
+  - Fixed an edge case in positioning logic that would sometimes cause it to go closer to the edge of the screen than intended
+  - Fixed positioning logic for far away players
+  - Improved positioning for players really close to edges of the screen
 
 ## Story
 - Fixed gates starting region transitions before all players are ready and closing the middle door before all players have crossed

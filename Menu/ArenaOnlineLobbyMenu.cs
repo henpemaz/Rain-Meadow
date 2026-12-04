@@ -110,6 +110,7 @@ public class ArenaOnlineLobbyMenu : SmartMenu
         RMOverlayHUD.GetOverlay()?.DestroyChatHUD();
 
         ChatLogManager.MessageLogged += arenaMainLobbyPage.chatMenuBox.OnMessageLogged;
+        ChatLogManager.MessagesCleared += arenaMainLobbyPage.chatMenuBox.OnMessagesCleared;
         mainPage.SafeAddSubobjects(competitiveShadow, competitiveTitle, arenaMainLobbyPage);
         slugcatSelectPage.SafeAddSubobjects(arenaSlugcatSelectPage);
         Arena.ResetOnReturnMenu(manager);
@@ -117,7 +118,7 @@ public class ArenaOnlineLobbyMenu : SmartMenu
         initiateStartGameAfterCountDown = false;
         lastCountdownSoundPlayed = -1;
         if (RainMeadow.isArenaMode(out var arena))
-            arena.arenaClientSettings.gotSlugcat = RainMeadow.rainMeadowOptions.ArenaFlairActive.Value == 1 && arena.enableMeadowCosmetics;
+            arena.arenaClientSettings.gotSlugcat = RainMeadow.rainMeadowOptions.ArenaFlairActive.Value == 1;
         Arena.AddToPostGameStatsDialog();
         // Arena.DisableMeadowCosmetics(); 
     }
@@ -247,7 +248,7 @@ public class ArenaOnlineLobbyMenu : SmartMenu
                     slugcats[UnityEngine.Random.Range(0, slugcats.Length)]
                 );
                 if (RainMeadow.isArenaMode(out _))
-                    Arena.arenaClientSettings.gotSlugcat = RainMeadow.rainMeadowOptions.ArenaFlairActive.Value == 1 && Arena.enableMeadowCosmetics;
+                    Arena.arenaClientSettings.gotSlugcat = RainMeadow.rainMeadowOptions.ArenaFlairActive.Value == 1;
             }
         );
         manager.ShowDialog(selector);
@@ -358,6 +359,7 @@ public class ArenaOnlineLobbyMenu : SmartMenu
             Arena.externalArenaGameMode?.OnUIShutDown(this);
         arenaMainLobbyPage.chatMenuBox.chatTypingBox.DelayedUnload(0.1f);
         ChatLogManager.MessageLogged -= arenaMainLobbyPage.chatMenuBox.OnMessageLogged;
+        ChatLogManager.MessagesCleared -= arenaMainLobbyPage.chatMenuBox.OnMessagesCleared;
 
         bool owner = OnlineManager.lobby?.isOwner == true;
         if (owner)

@@ -61,6 +61,9 @@ namespace RainMeadow
         private SimpleSegment[,] dangleBigSegments;
         private SimpleSegment[,] dangleSmallSegments;
 
+        // Like the cape, the scarf comes loose from a camouflaged Watcher so it doesn't give away their position
+        public bool Detached => ModManager.Watcher && baseModule is PlayerGraphics { player.isCamo: true };
+
         public Vector2 HeadDir(float timeStacker) {
             switch (baseModule)
             {
@@ -246,8 +249,11 @@ namespace RainMeadow
             UpdateSegmentVelocity(room, ref dangleBigSegments, bigDanglelength, bigDanglewidth);
             UpdateSegmentVelocity(room, ref dangleSmallSegments, smallDanglelength, smallDanglewidth, gravity: 0.25f, elasticity:0.20f, spacingElasticity: 1.35f);
 
-            ConnectToNeck(ref dangleBigSegments, 0.15f);
-            ConnectToNeck(ref dangleSmallSegments, 0.35f);
+            if (!Detached)
+            {
+                ConnectToNeck(ref dangleBigSegments, 0.15f);
+                ConnectToNeck(ref dangleSmallSegments, 0.35f);
+            }
             
             UpdateSegmentPosition(room, ref dangleBigSegments, bigDanglelength);
             UpdateSegmentPosition(room, ref dangleSmallSegments, smallDanglelength);
@@ -290,6 +296,7 @@ namespace RainMeadow
             TriangleMesh dangle = (TriangleMesh)sLeaser.sprites[DangleSprite];
             TriangleMesh dangleSmall = (TriangleMesh)sLeaser.sprites[DangleSpriteSub];
             TriangleMesh neck = (TriangleMesh)sLeaser.sprites[NeckSprite];
+            neck.isVisible = !Detached;
 
             int dangle_index = 0;
             for (int i = 0; i < sizeDangle; i++)

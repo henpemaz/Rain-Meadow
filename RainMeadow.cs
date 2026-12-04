@@ -262,6 +262,10 @@ namespace RainMeadow
                 ExpeditionHooks();
                 SpecialEventsHooks();
 
+                ExtEnumSync.ApplyHooks();
+
+                Moderation.ReloadAll();
+
                 CosmeticManager.FetchCosmetics();
                 CosmeticManager.ParseAvailableCosmetics();
 

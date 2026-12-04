@@ -1352,19 +1352,6 @@ namespace RainMeadow
             return Custom.rainWorld.processManager.arenaSitting?.gameTypeSetup.fliesSpawn == true;
         }
 
-        // needs new implementation which doesn't disable capes for other gamemodes.
-        // public void DisableMeadowCosmetics()
-        // {
-        //     if (enableMeadowCosmetics == false)
-        //     {
-        //         RainMeadow.rainMeadowOptions.ArenaFlairActive.Value = 0;
-        //         RainMeadow.rainMeadowOptions.WearingCape.Value = false;
-        //         RainMeadow.rainMeadowOptions.currentlyActiveCapeColor.Value = Color.red;
-        //         RainMeadow.rainMeadowOptions.wantsDefaultCapeColor.Value = true;
-        //         avatarSettings.wearingCape = false;
-        //         avatarSettings.eventCape = null;
-        //     }
-        // }
         public record struct ArenaPersistentStats(int wins, int death, int totscore, int kills);
     }
 }

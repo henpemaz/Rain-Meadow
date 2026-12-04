@@ -51,7 +51,7 @@ namespace RainMeadow
             public int quarterfood;
             [OnlineField]
             public int mushroomCounter;
-            [OnlineField(nullable = true)]
+            [OnlineField(group = "savestate", nullable = true)]
             public string? saveStateString;
             [OnlineField]
             public bool lastMalnourished;
@@ -108,7 +108,8 @@ namespace RainMeadow
                     storyGameMode.maximumRippleLevel = storySession.saveState.deathPersistentSaveData.maximumRippleLevel;
                     foreach (int encounter in storySession.saveState.deathPersistentSaveData.spinningTopEncounters)
                     {
-                        if (!storyGameMode.spinningTopEncounters.Contains(encounter)) storyGameMode.spinningTopEncounters.Add(encounter);
+                        if (!storyGameMode.spinningTopEncounters.Contains(encounter)) storyGameMode.spinningTopEncounters = [.. storyGameMode.spinningTopEncounters, encounter];
+                        
                     }
                     theGlow = storySession.saveState.theGlow;
                     reinforcedKarma = storySession.saveState.deathPersistentSaveData.reinforcedKarma;
@@ -124,15 +125,15 @@ namespace RainMeadow
                 rippleLevel = storyGameMode.rippleLevel;
                 minimumRippleLevel = storyGameMode.minimumRippleLevel;
                 maximumRippleLevel = storyGameMode.maximumRippleLevel;
-                spinningTopEncounters = new(storyGameMode.spinningTopEncounters); // copy, the state outlives this tick
+                spinningTopEncounters = storyGameMode.spinningTopEncounters; // recreated and sended when an encounter is added
                 campaignGeneration = storyGameMode.campaignGeneration;
 
                 food = (currentGameState?.Players[0].state as PlayerState)?.foodInStomach ?? 0;
                 quarterfood = (currentGameState?.Players[0].state as PlayerState)?.quarterFoodPoints ?? 0;
                 mushroomCounter = (currentGameState?.Players[0].realizedCreature as Player)?.mushroomCounter ?? 0;
 
-                pups = storyGameMode.pups;
-                
+                pups = storyGameMode.pups; // recreated and sended when a pup is added
+
                 friendlyFire = storyGameMode.friendlyFire;
                 region = storyGameMode.region;
             }
@@ -152,7 +153,8 @@ namespace RainMeadow
                 story.spinningTopEncounters = new(spinningTopEncounters);
                 story.campaignGeneration = campaignGeneration;
 
-                if (currentGameState is not null)
+                // the host only fills food, karma, cycle and glow while it is in a game, in a menu they are defaults
+                if (currentGameState is not null && isInGame)
                 {
                     for (int i = 0; i < currentGameState.StoryPlayerCount; i++)
                     {
@@ -185,9 +187,21 @@ namespace RainMeadow
 
                 if (currentGameState?.session is StoryGameSession storySession)
                 {
-                    storySession.saveState.cycleNumber = cycleNumber;
-                    storySession.saveState.deathPersistentSaveData.karma = karma;
-                    storySession.saveState.deathPersistentSaveData.karmaCap = karmaCap;
+                    if (isInGame)
+                    {
+                        storySession.saveState.cycleNumber = cycleNumber;
+                        storySession.saveState.deathPersistentSaveData.karma = karma;
+                        storySession.saveState.deathPersistentSaveData.karmaCap = karmaCap;
+                        storySession.saveState.deathPersistentSaveData.reinforcedKarma = reinforcedKarma;
+                        storySession.saveState.theGlow = theGlow;
+                        storySession.saveState.lastMalnourished = lastMalnourished;
+                        storySession.saveState.malnourished = malnourished;
+                        for (int i = 0; i < currentGameState.StoryPlayerCount; i++)
+                        {
+                            if (currentGameState.Players[i].realizedCreature != null)
+                                (currentGameState.Players[i].realizedCreature as Player).glowing = theGlow;
+                        }
+                    }
                     storySession.saveState.deathPersistentSaveData.rippleLevel = rippleLevel;
 
                     storySession.saveState.deathPersistentSaveData.minimumRippleLevel = minimumRippleLevel;
@@ -212,15 +226,6 @@ namespace RainMeadow
                         }
                     }
 
-                    storySession.saveState.deathPersistentSaveData.reinforcedKarma = reinforcedKarma;
-                    storySession.saveState.theGlow = theGlow;
-                    storySession.saveState.lastMalnourished = lastMalnourished;
-                    storySession.saveState.malnourished = malnourished;
-                    for (int i = 0; i < currentGameState.StoryPlayerCount; i++)
-                    {
-                        if (currentGameState.Players[i].realizedCreature != null)
-                            (currentGameState.Players[i].realizedCreature as Player).glowing = theGlow;
-                    }
                 }
                 story.currentCampaign = currentCampaign;
 

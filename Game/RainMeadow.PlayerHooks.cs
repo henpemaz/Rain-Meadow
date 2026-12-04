@@ -1814,6 +1814,7 @@ public partial class RainMeadow
     }
 
     public static bool sUpdateFood = true;
+    private Player? addingQuarterFood;
 
     private void Player_AddQuarterFood(On.Player.orig_AddQuarterFood orig, Player self)
     {
@@ -1835,7 +1836,17 @@ public partial class RainMeadow
         var state = (isStoryMode(out _) && !self.isNPC) ? (PlayerState)self.abstractCreature.world.game.Players[0].state : (PlayerState)self.State;
         var origFood = state.foodInStomach * 4 + state.quarterFoodPoints;
 
-        orig(self);
+        // The fourth quarter calls AddFood(1). Report the combined change from this hook.
+        var previousPlayer = addingQuarterFood;
+        addingQuarterFood = self;
+        try
+        {
+            orig(self);
+        }
+        finally
+        {
+            addingQuarterFood = previousPlayer;
+        }
 
         if (self.isNPC) return;
         if (!OnlineManager.lobby.isOwner && OnlineManager.lobby.gameMode is StoryGameMode)
@@ -1886,7 +1897,7 @@ public partial class RainMeadow
         orig(self, add);
 
         if (self.isNPC) return;
-        if (!OnlineManager.lobby.isOwner && OnlineManager.lobby.gameMode is StoryGameMode)
+        if (addingQuarterFood != self && !OnlineManager.lobby.isOwner && OnlineManager.lobby.gameMode is StoryGameMode)
         {
             var newFood = state.foodInStomach * 4 + state.quarterFoodPoints;
             if (newFood != origFood) OnlineManager.lobby.owner.InvokeRPC(StoryRPCs.ChangeFood, (short)(newFood - origFood));

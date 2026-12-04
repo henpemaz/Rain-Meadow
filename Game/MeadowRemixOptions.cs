@@ -50,7 +50,6 @@ public class RainMeadowOptions : OptionInterface
     public readonly Configurable<bool> ArtificerParryLeniency;
     public readonly Configurable<bool> BlockMaul;
     public readonly Configurable<bool> ArenaAllowMidJoin;
-    public readonly Configurable<bool> WearingCape;
     public readonly Configurable<bool> SlugpupHellBackground;
     public readonly Configurable<bool> StoryItemSteal;
     public readonly Configurable<bool> ArenaItemSteal;
@@ -265,7 +264,6 @@ public class RainMeadowOptions : OptionInterface
         ShowPing = config.Bind("ShowPing", false);
         ShowPingLocation = config.Bind("ShowPingLocation", 0);
         ScrollSpeed = config.Bind("ScrollSpeed", 10f);
-        WearingCape = config.Bind("WearingCape", true);
 
         StoryItemSteal = config.Bind("StoryItemSteal", false);
         ArenaItemSteal = config.Bind("ArenaItemSteal", false);
@@ -492,9 +490,6 @@ public class RainMeadowOptions : OptionInterface
                 editWhitelistModsButton = new OpSimpleButton(new Vector2(360f, 450f), new Vector2(150f, 30f), Translate("Edit Whitelist")),
 
 
-                new OpLabel(10, 420, Translate("Playtesting Gift")),
-                new OpCheckBox(WearingCape, new Vector2(10, 390f)),
-
                 new OpLabel(10, 370, Translate("Introroll")),
                 introroll = new OpComboBox2(PickedIntroRoll, new Vector2(10, 340f), 160f, OpResourceSelector.GetEnumNames(null, typeof(IntroRoll)).Select(li => { li.displayName = Translate(li.displayName); return li; }).ToList()) { colorEdge = Menu.MenuColorEffect.rgbWhite },
                 downpourWarning = new OpLabel(introroll.pos.x + 170, 340, Translate("Downpour DLC is not activated, vanilla intro will be used instead")),
@@ -676,11 +671,8 @@ public class RainMeadowOptions : OptionInterface
                     colorEdge = Menu.MenuColorEffect.rgbWhite
                 },
 
-                new OpLabel(10f, 340, Translate("Enable Meadow Cosmetics")),
-                new OpCheckBox(EnableMeadowCosmetics, new Vector2(10f, 315f)),
-
-                new OpLabel(210f, 340, Translate("Toggle Show Score")),
-                new OpKeyBinder(ArenaToggleShowScoreKey, new Vector2(210f, 310f), new Vector2(150f, 30f), false),
+                new OpLabel(10f, 340, Translate("Toggle Show Score")),
+                new OpKeyBinder(ArenaToggleShowScoreKey, new Vector2(10f, 310f), new Vector2(150f, 30f), false),
 
                 new OpLabel(10f, 280, Translate("Countdown Safety Time (ticks)")),
                 new OpTextBox(CountdownSafetyCatchTimer, new Vector2(10f, 250), 160f)

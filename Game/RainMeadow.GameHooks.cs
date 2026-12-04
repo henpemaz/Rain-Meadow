@@ -79,6 +79,30 @@ namespace RainMeadow
             On.GlobalRain.InitDeathRain += GlobalRain_InitDeathRain;
 
             On.GameSession.ctor += GameSession_ctor_ClearChatOnNewSession;
+
+            IL.Music.MultiplayerDJ.PlayNext += MultiplayerDJ_PlayNext;
+        }
+
+        // HACK but much easier than messing with the existing if statement
+        private void MultiplayerDJ_PlayNext(ILContext il)
+        {
+            var c = new ILCursor(il);
+
+            c.GotoNext(MoveType.Before,
+                x => x.MatchLdloc(0),
+                x => x.MatchLdlen(),
+                x => x.MatchConvI4(),
+                x => x.MatchLdcI4(1),
+                x => x.MatchBle(out _));
+
+            c.Emit(OpCodes.Ldloca, 0);
+            c.EmitDelegate((ref string[] array) =>
+            {
+                if (array.Length == 1 && !string.IsNullOrWhiteSpace(array[0]))
+                {
+                    array = [array[0], array[0]];
+                }
+            });
         }
 
         private void GameSession_ctor_ClearChatOnNewSession(On.GameSession.orig_ctor orig, GameSession self, RainWorldGame game)

@@ -18,7 +18,7 @@ namespace RainMeadow
             bool added = false;
             if (!story.spinningTopEncounters.Contains(spinningTopID))
             {
-                story.spinningTopEncounters.Add(spinningTopID);
+                story.spinningTopEncounters = [.. story.spinningTopEncounters, spinningTopID];                
                 added = true;
             }
 

@@ -193,7 +193,8 @@ namespace RainMeadow
             "3aA5+Ga/lMY848/EcCZLBnO93TS1RhPfSMgAGtf7MQY=",
             "5eD7MQy+i6B6862JCgkjFXRevE7UFU+kvvBGPXJ4hGQ=",
             "iJFBCXhwwaHxbJ5uXfmZsK7Ad9a7vZgT1ZwiofO0aMg=",
-            "M3smpDDQz/tATCx0pV4fdW1GDsSWgdbCaAxPhT46cH0="
+            "M3smpDDQz/tATCx0pV4fdW1GDsSWgdbCaAxPhT46cH0=",
+            "wlW3h3jY4lahvP9jHw3CfIB5eegicBr3OVmEu+ZTp2U="
         };
 
         public override bool IsDev(MeadowPlayerId player)
@@ -325,6 +326,7 @@ namespace RainMeadow
                     RainMeadow.Debug("success");
                     lobbyID = new CSteamID(param.m_ulSteamIDLobby);
                     UpdatePlayersList();
+                    Moderation.AddLobbyList(OnlineManager.players.ToArray());
                     var mode = new OnlineGameMode.OnlineGameModeType(SteamMatchmaking.GetLobbyData(lobbyID, MODE_KEY));
                     var owner = GetLobbyOwner();
                     if (owner == OnlineManager.mePlayer)
@@ -414,6 +416,7 @@ namespace RainMeadow
             OnlineManager.players.Add(player);
 
             HandleJoin(player);
+            Moderation.AddRecent(new RecentPlayer(player, null));
         }
 
         private void PlayerLeft(CSteamID p)
