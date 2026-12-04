@@ -38,7 +38,9 @@ namespace RainMeadow
                     return;
                 }
 
-                if (obj is Player && obj.room is null)
+                if (obj is Player player && player.room is null && !player.slatedForDeletetion
+                    && !player.abstractCreature.slatedForDeletion && player.abstractCreature.realizedCreature == player
+                    && player.abstractCreature.Room == self.abstractRoom)
                 {
                     // Bitter Aerie places the player again before the room processes its pending removal.
                     obj.room = self;
