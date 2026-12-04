@@ -14,6 +14,7 @@
 
 ## Engine
 - Slugpups can move while the spectate menu is open with Stop Inputs While Spectating enabled
+- Fixed a LAN player being removed again and again while it was already being removed, after the host dropped
 - Fixed Firebugs, they now switch to their aggressive state correctly
 - Fixed FireEgg visuals
 - Fixed Jellyfish sometimes stunning the thrower on other player's screens causing it to appear deactivated.
@@ -22,7 +23,11 @@
 - Added Expedition! Thanks @r3nsen!
 - Added ??? during the Anniversary event
 
+## General
+- Added the rainbow for capes and scarves during the Anniversary event
+
 ## Story
+- Fixed players losing control when swimming from Moon's heart to Bitter Aerie
 - Fixed an extra food pip being awarded when a guest fills a pip with fractional food
 - Significantly cut network bandwidth, especially when playing on larger save files
 - Fixed a bug that cause pups to break gates
