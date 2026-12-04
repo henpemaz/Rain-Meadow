@@ -30,6 +30,7 @@
 - Pups no longer duplicate per player
 - Synced pup's foodbar 
 - Fixed karma, food and cycle resetting for players still in the cycle while the host waits in a menu
+- Fixed Rivulet's heart restoration starting only for the player who used the cell, which left the other players' heart powered off on their screens
 
 ## Engine
 - Fixed synced ExtEnum added mid-game making Rain Meadow throw
