@@ -18,6 +18,7 @@
 - Fixed Firebugs, they now switch to their aggressive state correctly
 - Fixed FireEgg visuals
 - Fixed Jellyfish sometimes stunning the thrower on other player's screens causing it to appear deactivated.
+- Fixed synced ExtEnum added mid-game leading to crashes
 
 ## Expedition
 - Added Expedition! Thanks @r3nsen!
@@ -37,8 +38,8 @@
 - Synced pup's foodbar 
 - Fixed karma, food and cycle resetting for players still in the cycle while the host waits in a menu
 
-## Engine
-- Fixed synced ExtEnum added mid-game making Rain Meadow throw
+## Meadow
+- Fixed collectibles not respawning when re-entering a region occupied by other users
 
 # Release 1.16.3
 ## General
