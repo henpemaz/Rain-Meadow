@@ -785,6 +785,8 @@ namespace RainMeadow
         }
 
 
+        private Lizard? forwardedSpearHitTarget;
+
         void HookWeaponHitSomething<T>() where T : Weapon => new Hook(typeof(T).GetMethod("HitSomething"), Weapon_HitSomething<T>);
         delegate bool Weapon_orig_HitSomething<T>(T self, SharedPhysics.CollisionResult result, bool eu);
         private bool Weapon_HitSomething<WeaponT>(Weapon_orig_HitSomething<WeaponT> orig, WeaponT self, SharedPhysics.CollisionResult result, bool eu)
@@ -850,6 +852,19 @@ namespace RainMeadow
                         onlineHit.owner.InvokeRPC(WeaponOnline.WeaponHitSomething, realizedstate, new OnlinePhysicalObject.OnlineCollisionResult(
                             onlineHit.id, chunk, appendageRef, result.hitSomething, result.collisionPoint
                         ));
+                        if (self is Spear && result.obj is Lizard lizard)
+                        {
+                            var previousTarget = forwardedSpearHitTarget;
+                            forwardedSpearHitTarget = lizard;
+                            try
+                            {
+                                return orig(self, result, eu);
+                            }
+                            finally
+                            {
+                                forwardedSpearHitTarget = previousTarget;
+                            }
+                        }
                     }
 
                     return orig(self, result, eu);
@@ -1219,6 +1234,8 @@ namespace RainMeadow
         // copypaste of above for now
         private void Lizard_Violence(On.Lizard.orig_Violence orig, Lizard self, BodyChunk source, Vector2? directionAndMomentum, BodyChunk hitChunk, PhysicalObject.Appendage.Pos hitAppendage, Creature.DamageType type, float damage, float stunBonus)
         {
+            // The target owner applies this stab when it replays the spear collision.
+            if (self == forwardedSpearHitTarget && type == Creature.DamageType.Stab) return;
             if (OnlineManager.lobby == null)
             {
                 orig(self, source, directionAndMomentum, hitChunk, hitAppendage, type, damage, stunBonus);
