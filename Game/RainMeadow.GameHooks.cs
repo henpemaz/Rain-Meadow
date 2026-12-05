@@ -164,7 +164,24 @@ namespace RainMeadow
         private void SpearmasterEnding_Update(On.MoreSlugcats.MSCRoomSpecificScript.SpearmasterEnding.orig_Update orig, MoreSlugcats.MSCRoomSpecificScript.SpearmasterEnding self, bool eu)
         {
             if (OnlineManager.lobby != null && OnlineManager.lobby.gameMode is MeadowGameMode meadow) return;
+            var phase = self.SMEndingPhase;
             orig(self, eu);
+            if (isStoryMode(out _) && phase == MoreSlugcats.MSCRoomSpecificScript.SpearmasterEnding.SMEndingState.PEARLDATA
+                && self.SMEndingPhase == MoreSlugcats.MSCRoomSpecificScript.SpearmasterEnding.SMEndingState.SCROLL)
+            {
+                // The broadcast just finished and BeatGameMode recorded the ending on this player only.
+                if (OnlineManager.lobby.isOwner)
+                {
+                    foreach (var player in OnlineManager.players)
+                    {
+                        if (!player.isMe) player.InvokeOnceRPC(StoryRPCs.GoToSpearmasterEnding);
+                    }
+                }
+                else
+                {
+                    OnlineManager.lobby.owner.InvokeOnceRPC(StoryRPCs.GoToSpearmasterEnding);
+                }
+            }
         }
 
         // Disable OE ending trigger in Meadow Mode.
