@@ -59,6 +59,15 @@ namespace RainMeadow
             originallyDisconnected = onlinePomegranate.AbstractPomegranate.disconnected;
             originallyStabbed = onlinePomegranate.AbstractPomegranate.spearmasterStabbed;
         }
+
+        public override string MakeSerializedObject(AbstractPhysicalObjectState initialState)
+        {
+            // Rain World writes smashed and disconnected but expects the Spearmaster flag before any custom data.
+            var fields = base.MakeSerializedObject(initialState).Split(new[] { "<oA>" }, StringSplitOptions.None).ToList();
+            fields.Insert(7, originallyStabbed ? "1" : "0");
+            return string.Join("<oA>", fields);
+        }
+
         public override OnlineEntity MakeEntity(OnlineResource inResource, EntityState initialState)
         {
             return new OnlinePomegranate(this, inResource, (OnlinePomegranateState)initialState);
