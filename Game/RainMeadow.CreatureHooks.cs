@@ -41,6 +41,9 @@ namespace RainMeadow
             On.BigSpider.BabyPuff += BigSpider_BabyPuff;
             On.VultureGrub.AttemptCallVulture += VultureGrub_AttemptCallVulture;
 
+            On.Watcher.Frog.Attach += Frog_Attach;
+            On.Watcher.Frog.SuckFood += Frog_SuckFood;
+
             On.Watcher.SandGrubAI.PickNewBurrow += SandGrubAI_PickNewBurrow;
 
             On.Watcher.BoxWorm.RecieveHelp += BoxWorm_RecieveHelp;            
@@ -58,6 +61,40 @@ namespace RainMeadow
             IL.MoreSlugcats.StowawayBug.Update += StowawayBug_Update; // non owners will not bite on their own
             IL.MoreSlugcats.StowawayBug.bodySetup += StowawayBug_bodySetup; // calling homepos instead of bodyChunk.pos because bodyChunk.pos will be different for non owners due to sync
             IL.MoreSlugcats.StowawayBug.Act += StowawayBug_Act; // non owners will not attack on their own 
+        }
+
+        private void Frog_Attach(On.Watcher.Frog.orig_Attach orig, Frog frog, BodyChunk chunk, bool suckFood)
+        {
+            if (!suckFood || chunk.owner is not Player player || OnlineManager.lobby == null ||
+                frog.abstractCreature.GetOnlineCreature() is not { isTransferable: true } onlineFrog)
+            {
+                orig(frog, chunk, suckFood);
+                return;
+            }
+
+            if (!onlineFrog.isMine) return;
+            orig(frog, chunk, suckFood);
+            if (frog.attachedObject == player) frog.currentTargetFood = player.CurrentFood;
+        }
+
+        private bool Frog_SuckFood(On.Watcher.Frog.orig_SuckFood orig, Frog frog)
+        {
+            if (OnlineManager.lobby != null && frog.attachedObject is Player player &&
+                frog.abstractCreature.GetOnlineObject() is OnlineCreature onlineFrog && onlineFrog.isTransferable)
+            {
+                // The victim's owner applies food loss and stun together after taking the attached frog.
+                if (!player.IsLocal())
+                {
+                    frog.feedCD = 0;
+                    return false;
+                }
+                if (!onlineFrog.isMine)
+                {
+                    if (!onlineFrog.isPending) onlineFrog.Request();
+                    return false;
+                }
+            }
+            return orig(frog);
         }
 
         private void StowawayBug_Act(ILContext il)

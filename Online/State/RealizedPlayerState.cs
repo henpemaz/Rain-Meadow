@@ -368,11 +368,10 @@ namespace RainMeadow
                 }
             }
 
-            byte curmalstate = GetMalnourishedState(p.slugcatStats.malnourished, p.slugcatStats.malnourishedByCreature);
-            if (curmalstate != malnourishedState)
-            {
-                p.SetMalnourished((malnourishedState & MALNOURISHED) != 0, (malnourishedState & MALNOURISHED_BY_CREATURE) != 0);
-            }
+            bool starving = (malnourishedState & MALNOURISHED) != 0;
+            bool drained = (malnourishedState & MALNOURISHED_BY_CREATURE) != 0;
+            if (p.slugcatStats.malnourished != starving) p.SetMalnourished(starving);
+            if (p.slugcatStats.malnourishedByCreature != drained) p.SetMalnourished(drained, true);
         }
     }
 }
