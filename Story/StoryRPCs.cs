@@ -377,7 +377,7 @@ namespace RainMeadow
             {
                 if (OnlineManager.lobby.isOwner)
                 {
-                    storyGameMode.readyForTransition = StoryGameMode.ReadyForTransition.MeetRequirement;
+                    storyGameMode.MeetTransitionRequirement(regionGate: true);
                 }
                 else
                 {
