@@ -171,6 +171,19 @@ namespace RainMeadow
         }
 
         [RPCMethod]
+        public static void SpearmasterMetPebbles()
+        {
+            if (!(RWCustom.Custom.rainWorld.processManager.currentMainLoop is RainWorldGame game && game.manager.upcomingProcess is null)) return;
+            if (game.session is not StoryGameSession session) return;
+
+            var saveData = session.saveState.miscWorldSaveData;
+            if (saveData.SSaiConversationsHad < 1) saveData.SSaiConversationsHad = 1;
+            // Pebbles kills the guide overseer before sending Spearmaster away, which sets these in SSOracleMeetPurple.Update.
+            saveData.playerGuideState.InfluenceLike(-6000f, print: false);
+            saveData.playerGuideState.increaseLikeOnSave = false;
+        }
+
+        [RPCMethod]
         public static void GoToSpearmasterEnding(RPCEvent rpc)
         {
             if (rpc != null && OnlineManager.lobby.owner != rpc.from) return;
