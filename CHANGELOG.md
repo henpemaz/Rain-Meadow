@@ -37,6 +37,7 @@
 - Pups no longer duplicate per player
 - Synced pup's foodbar 
 - Fixed karma, food and cycle resetting for players still in the cycle while the host waits in a menu
+- Fixed Moon's mark and her message on the Spearmaster pearl reaching only the player who met her, and being lost after the next sleep
 
 ## Meadow
 - Fixed collectibles not respawning when re-entering a region occupied by other users
