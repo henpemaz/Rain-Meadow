@@ -391,10 +391,15 @@ namespace RainMeadow
             RainMeadow.Error(v);
             if (lobby != null && instance.manager.upcomingProcess != ProcessManager.ProcessID.MainMenu)
             {
-                instance.manager.upcomingProcess = null;
-                instance.manager.RequestMainProcessSwitch(ProcessManager.ProcessID.MainMenu);
-                instance.manager.ShowDialog(new Menu.DialogNotify(v, Utils.Translate("Leaving Lobby"), new Vector2(240, 320), instance.manager, () => { }));
+                var manager = instance.manager;
+                manager.upcomingProcess = null;
+                manager.ShowDialog(new Menu.DialogNotify(v, Utils.Translate("Leaving Lobby"), new Vector2(240, 320), manager, () => { }));
                 LeaveLobby();
+                // A failed process constructor is retried with processAfterModFinalization on the next update.
+                if (manager.processAfterModFinalization != null)
+                    manager.processAfterModFinalization = ProcessManager.ProcessID.MainMenu;
+                else
+                    manager.RequestMainProcessSwitch(ProcessManager.ProcessID.MainMenu);
                 throw new Exception(v);
             }
         }
