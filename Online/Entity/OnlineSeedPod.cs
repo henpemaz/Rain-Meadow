@@ -39,9 +39,13 @@
             var apo = base.ApoFromDef(newObjectEvent, inResource, initialState);
             RoomSettings roomsetting = new RoomSettings(apo.Room.name, apo.world.region, false, false, OnlineManager.lobby.gameMode.LoadWorldIn(apo.world.game), apo.world.game);
 
+            var placedObject = roomsetting.placedObjects[consumableDef.placedObjectIndex];
             var asc = new SeedCob.AbstractSeedCob(apo.world, apo.realizedObject, apo.pos, apo.ID, consumableDef.originRoom, consumableDef.placedObjectIndex, consumableDef.originallyDead,
-                roomsetting.placedObjects[consumableDef.placedObjectIndex].data as PlacedObject.ConsumableObjectData)
-            { isConsumed = (initialState as OnlineConsumableState).isConsumed };
+                placedObject.data as PlacedObject.ConsumableObjectData)
+            {
+                isConsumed = ((OnlineConsumableState)initialState).isConsumed,
+                rotted = ModManager.Watcher && placedObject.type == Watcher.WatcherEnums.PlacedObjectType.RottenSeedCob
+            };
             return asc;
         }
 

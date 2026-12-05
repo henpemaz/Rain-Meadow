@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using UnityEngine;
@@ -10,6 +11,7 @@ namespace RainMeadow
     public partial class RoomSession : OnlineResource
     {
         public AbstractRoom absroom;
+        internal List<SeedCob.AbstractSeedCob>? pendingSeedCobs;
         public static ConditionalWeakTable<AbstractRoom, RoomSession> map = new();
 
         public WorldSession worldSession => super as WorldSession;
@@ -48,6 +50,13 @@ namespace RainMeadow
 
         protected override void ActivateImpl()
         {
+            if (pendingSeedCobs != null)
+            {
+                if (OnlineManager.lobby.gameMode.ShouldSpawnRoomItems(World.game, this))
+                    absroom.entities.AddRange(pendingSeedCobs);
+                pendingSeedCobs = null;
+            }
+
             foreach (var ent in absroom.entities.Concat(absroom.entitiesInDens))
             {
                 if (ent is AbstractPhysicalObject apo)
