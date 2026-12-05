@@ -75,6 +75,7 @@ namespace RainMeadow
             new Hook(typeof(RegionGate).GetProperty("MeetRequirement").GetGetMethod(), this.RegionGate_MeetRequirement_StorySync);
 
             On.GhostHunch.Update += GhostHunch_Update;
+            On.Player.ProcessChatLog += Player_ProcessChatLog;
 
             On.RainWorldGame.Win += RainWorldGame_Win;
             On.RainWorldGame.GoToStarveScreen += RainWorldGame_GoToStarveScreen;
@@ -2377,6 +2378,21 @@ namespace RainMeadow
             {
                 if (self.ghostNumber != null)
                     OnlineManager.lobby.owner.InvokeOnceRPC(StoryRPCs.TriggerGhostHunch, self.ghostNumber.value);
+            }
+        }
+
+        private void Player_ProcessChatLog(On.Player.orig_ProcessChatLog orig, Player self)
+        {
+            var chatlogsRead = self.room?.game?.session is StoryGameSession session ? session.saveState.deathPersistentSaveData.chatlogsRead : null;
+            int readBefore = chatlogsRead?.Count ?? 0;
+            orig(self);
+            if (chatlogsRead is null || chatlogsRead.Count <= readBefore || !isStoryMode(out _)) return;
+            foreach (var chatlog in chatlogsRead.Skip(readBefore).ToList())
+            {
+                foreach (var player in OnlineManager.players)
+                {
+                    if (!player.isMe) player.InvokeOnceRPC(StoryRPCs.AddChatlogRead, chatlog.value);
+                }
             }
         }
 
