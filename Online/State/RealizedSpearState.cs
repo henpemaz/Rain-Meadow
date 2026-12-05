@@ -20,6 +20,8 @@ namespace RainMeadow
         private sbyte stuckInWallCycles;
         [OnlineField(group = "spear")]
         private bool needleActive = true;
+        [OnlineField(group = "spear")]
+        private byte needleType;
         [OnlineFieldHalf(group = "spear")]
         private float spearDamageBonus;
 
@@ -33,6 +35,7 @@ namespace RainMeadow
             stuckInWall = spear.stuckInWall;
             stuckInWallCycles = (sbyte)spear.abstractSpear.stuckInWallCycles;
             needleActive = spear.spearmasterNeedle_hasConnection;
+            needleType = (byte)spear.spearmasterNeedleType;
             spearDamageBonus = spear.spearDamageBonus;
 
             if (spear is ExplosiveSpear explosive)
@@ -78,6 +81,9 @@ namespace RainMeadow
             // spear.addPoles = stuckInWall.HasValue && !spear.hasHorizontalBeamState && !(spear is ExplosiveSpear);
 
             spear.spearmasterNeedle_hasConnection = needleActive;
+            spear.spearmasterNeedleType = needleType;
+            // realizing a needle locally zeroes its fade counter, and the owner's stays full while connected
+            if (needleActive) spear.spearmasterNeedle_fadecounter = spear.spearmasterNeedle_fadecounter_max;
         
             if (!onlineEntity.IsLocked("parry") && stuckInChunk is not null)
             {
