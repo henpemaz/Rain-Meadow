@@ -173,8 +173,29 @@ namespace RainMeadow
         [RPCMethod]
         public static void GoToSpearmasterEnding(RPCEvent rpc)
         {
-            if (rpc != null && OnlineManager.lobby.owner != rpc.from) return;
+            if (rpc != null && !OnlineManager.lobby.isOwner && OnlineManager.lobby.owner != rpc.from) return;
+            if (rpc != null && OnlineManager.lobby.isOwner)
+            {
+                foreach (var player in OnlineManager.players)
+                {
+                    if (!player.isMe && player != rpc.from) player.InvokeOnceRPC(GoToSpearmasterEnding);
+                }
+            }
             if (!(RWCustom.Custom.rainWorld.processManager.currentMainLoop is RainWorldGame game && game.manager.upcomingProcess is null)) return;
+            if (RainMeadow.isStoryMode(out var story) && game.StoryCharacter == MoreSlugcats.MoreSlugcatsEnums.SlugcatStatsName.Spear
+                && !game.GetStorySession.saveState.deathPersistentSaveData.altEnding)
+            {
+                bool wasApplying = story.applyingRemoteDenLocation;
+                story.applyingRemoteDenLocation = true;
+                try
+                {
+                    RainWorldGame.BeatGameMode(game, false);
+                }
+                finally
+                {
+                    story.applyingRemoteDenLocation = wasApplying;
+                }
+            }
             game.manager.statsAfterCredits = true;
             game.manager.desiredCreditsSong = "NA_11 - Digital Sundown";
             game.manager.RequestMainProcessSwitch(ProcessManager.ProcessID.Credits);
