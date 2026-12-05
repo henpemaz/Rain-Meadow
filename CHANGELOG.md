@@ -19,6 +19,7 @@
 - Fixed FireEgg visuals
 - Fixed Jellyfish sometimes stunning the thrower on other player's screens causing it to appear deactivated.
 - Fixed synced ExtEnum added mid-game leading to crashes
+- Fixed Spearmaster needles having a different shape on other players' screens and turning dark at once instead of fading after a throw
 
 ## Expedition
 - Added Expedition! Thanks @r3nsen!
