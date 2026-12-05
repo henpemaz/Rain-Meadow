@@ -348,6 +348,22 @@ namespace RainMeadow
         }
 
         [RPCMethod]
+        public static void MoonSpearmasterProgress(bool theMark, bool smPearlTagged, int moonEncounters)
+        {
+            if (!(RWCustom.Custom.rainWorld.processManager.currentMainLoop is RainWorldGame game && game.manager.upcomingProcess is null && game.session is StoryGameSession session)) return;
+            var saveState = session.saveState;
+            if (theMark && !saveState.deathPersistentSaveData.theMark)
+            {
+                saveState.deathPersistentSaveData.theMark = true;
+                saveState.deathPersistentSaveData.karma = saveState.deathPersistentSaveData.karmaCap;
+                game.cameras[0].hud?.karmaMeter?.UpdateGraphic();
+            }
+            if (smPearlTagged) saveState.miscWorldSaveData.smPearlTagged = true;
+            var moonState = saveState.miscWorldSaveData.SLOracleState;
+            moonState.playerEncounters = Math.Max(moonState.playerEncounters, moonEncounters);
+        }
+
+        [RPCMethod]
         public static void TriggerGhostHunch(string ghostID)
         {
             if (!(RWCustom.Custom.rainWorld.processManager.currentMainLoop is RainWorldGame game && game.manager.upcomingProcess is null)) return;
