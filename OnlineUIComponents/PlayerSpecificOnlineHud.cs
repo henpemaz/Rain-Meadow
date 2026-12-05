@@ -37,6 +37,8 @@ namespace RainMeadow
         public Vector2 drawpos;
         private PositionState? _targetState;
         private PositionState? _prevTargetState;
+
+        private Player? _trackedPlayer;
         internal bool needed;
         private Vector2 _cameraRoomWorldPosInPixels;
         private Vector2 _targetRoomWorldPosInPixels;
@@ -141,6 +143,7 @@ namespace RainMeadow
         {
             _prevTargetState = _targetState;
             _targetState = null;
+            _trackedPlayer = null;
 
             if (camera.room == null || !camera.room.shortCutsReady) return;
             if (!clientSettings.inGame) return;
@@ -209,16 +212,26 @@ namespace RainMeadow
                 Vector2? pos = null;
 
                 Player? player = (Player?)abstractPlayer.realizedCreature;
-                if (player is not null && (isTargetInSameRoom || DoesPlayerPosMatchPlayerACPos(player)))
+                // The realized player must actually be in the abstract player's room, otherwise its
+                // coordinates belong to another room and get offset by the wrong room's world position.
+             
+                if (player is not null
+                    && IsRealizedPlayerInRoom(player, abstractPlayer.Room)
+                    && (isTargetInSameRoom || DoesPlayerPosMatchPlayerACPos(player)))
                 {
-                    if (player is { inShortcut: true, inShortcutVessel: not null }
-                        && player.inShortcutVessel.pos != outsideArenaDenPos) // avoiding that 0,0 shortcut
+                    if (player.inShortcut)
                     {
-                        pos = _targetRoomWorldPosInPixels + camera.room.MiddleOfTile(player.inShortcutVessel.pos);
+                        if (player.inShortcutVessel is not null
+                            && player.inShortcutVessel.pos != outsideArenaDenPos) // avoiding that 0,0 shortcut
+                        {
+                            pos = _targetRoomWorldPosInPixels + camera.room.MiddleOfTile(player.inShortcutVessel.pos);
+                        }
+                        // else: body chunks are stale while in a shortcut, use the abstract position below
                     }
-                    else {
-                        BodyChunk[] chunks = player.bodyChunks;
-                        pos = _targetRoomWorldPosInPixels + Vector2.Lerp(chunks[0].pos, chunks[1].pos, 1f / 3f);
+                    else
+                    {
+                        _trackedPlayer = player;
+                        pos = _targetRoomWorldPosInPixels + GetPlayerIconAnchor(player, 1f);
                     }
                 }
 
@@ -315,6 +328,19 @@ namespace RainMeadow
                 return null;
             PositionState state = currentState.Value;
 
+            // The HUD updates before the rooms do so the body position captured in UpdatePlayer is a tick old by draw time.
+            // Interpolate the live chunks instead
+            if (_trackedPlayer is not null && _targetState.HasValue)
+            {
+                state = new PositionState(
+                    Position: _targetRoomWorldPosInPixels + GetPlayerIconAnchor(_trackedPlayer, timeStacker),
+                    Direction: state.Direction,
+                    VisibilityOffset: state.VisibilityOffset,
+                    InvertArrow: state.InvertArrow,
+                    PointTowardsDirection: state.PointTowardsDirection
+                );
+            }
+
             Vector2 cameraPos = Vector2.Lerp(camera.lastPos, camera.pos, timeStacker);
             Vector2 cameraWorldPos = GetAbstractRoomWorldPosInPixels(camera.room.abstractRoom) + cameraPos;
 
@@ -368,6 +394,24 @@ namespace RainMeadow
             {
                 this.parts[i].ClearSprites();
             }
+        }
+
+        private static bool IsRealizedPlayerInRoom(Player player, AbstractRoom? room)
+        {
+            if (room is null)
+                return false;
+            if (player.inShortcut)
+                return player.inShortcutVessel?.room == room;
+            return player.room?.abstractRoom == room;
+        }
+
+        /// <returns>The point the icon tracks.</returns>
+        private static Vector2 GetPlayerIconAnchor(Player player, float timeStacker)
+        {
+            BodyChunk[] chunks = player.bodyChunks;
+            Vector2 head = Vector2.Lerp(chunks[0].lastPos, chunks[0].pos, timeStacker);
+            Vector2 body = Vector2.Lerp(chunks[1].lastPos, chunks[1].pos, timeStacker);
+            return Vector2.Lerp(head, body, 1f / 3f);
         }
 
         private static bool DoesPlayerPosMatchPlayerACPos(Player player)
