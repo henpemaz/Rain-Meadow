@@ -27,6 +27,10 @@
 ## General
 - Added the rainbow for capes and scarves during the Anniversary event
 
+## General
+- Improved startup time
+  - Optimized registering RPCs (up to ~2700% faster) and online states (up to ~100% faster)
+  - Total Rain Meadow load time up to ~20% faster
 ## Story
 - Fixed players losing control when swimming from Moon's heart to Bitter Aerie
 - Fixed an extra food pip being awarded when a guest fills a pip with fractional food
