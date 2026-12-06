@@ -431,12 +431,11 @@ namespace RainMeadow
                             self.rippleDeathIntensity -= 0.008f;
                             return true;
                         }
-                        if (isArenaMode(out _) && AmoebaSummonBehavior.IsSafeFromAmoeba(self))
-                        {
-                            self.rippleDeathIntensity -= 0.008f;
-                            self.rippleDeathTime = 0;
-                            return true;
-                        }
+                if (isArenaMode(out _) && AmoebaSummonBehavior.IsSafeFromAmoeba(self))
+                {
+                    self.rippleDeathTime = Mathf.Min(self.rippleDeathTime, 79);
+                    return true;
+                }
                         return false;
                     });
                     cursor.Emit(OpCodes.Brtrue, skipDeathEffect);
