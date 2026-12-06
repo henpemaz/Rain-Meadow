@@ -479,7 +479,7 @@ namespace RainMeadow
                 {
                     if (isExpeditionMode(out var ex))
                     {
-                        getChallengeID(self, out var id);
+                        GetExpeditionChallengeID(self, out var id);
 
                         var stuckInSpear = (Creature)self.spearList[index].stuckInObject;
 
@@ -613,7 +613,7 @@ namespace RainMeadow
                 if (!self.completed)
                 {
                     RainMeadow.Debug($"Complete challenge");
-                    var getcid = getChallengeID(self, out var id);
+                    var getcid = GetExpeditionChallengeID(self, out var id);
                     RainMeadow.Info($" - getChallengeID: {id}");
                     if (!OnlineManager.lobby.isOwner && getcid && !em.isChallengeCompleted[id])
                     {
@@ -626,7 +626,7 @@ namespace RainMeadow
             orig(self);
         }
 
-        bool getChallengeID(Challenge self, out int id)
+        public static bool GetExpeditionChallengeID(Challenge self, out int id)
         {
             id = -1;
             if (isExpeditionMode(out var em))
@@ -672,7 +672,7 @@ namespace RainMeadow
                     return;
                 }
 
-                getChallengeID(self, out var id);
+                GetExpeditionChallengeID(self, out var id);
 
                 CreatureTemplate.Type type = crit.abstractCreature.creatureTemplate.type;
                 if (self.target == type || (self.target == CreatureTemplate.Type.DaddyLongLegs && type == CreatureTemplate.Type.BrotherLongLegs && (crit as DaddyLongLegs).colorClass))
@@ -701,7 +701,7 @@ namespace RainMeadow
                     return;
                 }
 
-                getChallengeID(self, out var id);
+                GetExpeditionChallengeID(self, out var id);
                 CreatureTemplate.Type type = crit.abstractCreature.creatureTemplate.type;
                     
                 if (type != null && ChallengeTools.creatureSpawns[ExpeditionData.slugcatPlayer.value].Find((ChallengeTools.ExpeditionCreature f) => f.creature == type) is ChallengeTools.ExpeditionCreature globalExpeditionCrit)
@@ -730,7 +730,7 @@ namespace RainMeadow
                     return;
                 }
 
-                getChallengeID(self, out var id);
+                GetExpeditionChallengeID(self, out var id);
                 CreatureTemplate.Type type = crit.abstractCreature.creatureTemplate.type;
 
                 if (type != null && ChallengeTools.creatureSpawns[ExpeditionData.slugcatPlayer.value].Find((ChallengeTools.ExpeditionCreature f) => f.creature == type) is ChallengeTools.ExpeditionCreature globalExpeditionCrit)
