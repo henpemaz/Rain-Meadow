@@ -785,8 +785,6 @@ namespace RainMeadow
         }
 
 
-        private Lizard? forwardedSpearHitTarget;
-
         void HookWeaponHitSomething<T>() where T : Weapon => new Hook(typeof(T).GetMethod("HitSomething"), Weapon_HitSomething<T>);
         delegate bool Weapon_orig_HitSomething<T>(T self, SharedPhysics.CollisionResult result, bool eu);
         private bool Weapon_HitSomething<WeaponT>(Weapon_orig_HitSomething<WeaponT> orig, WeaponT self, SharedPhysics.CollisionResult result, bool eu)
@@ -852,19 +850,6 @@ namespace RainMeadow
                         onlineHit.owner.InvokeRPC(WeaponOnline.WeaponHitSomething, realizedstate, new OnlinePhysicalObject.OnlineCollisionResult(
                             onlineHit.id, chunk, appendageRef, result.hitSomething, result.collisionPoint
                         ));
-                        if (self is Spear && result.obj is Lizard lizard)
-                        {
-                            var previousTarget = forwardedSpearHitTarget;
-                            forwardedSpearHitTarget = lizard;
-                            try
-                            {
-                                return orig(self, result, eu);
-                            }
-                            finally
-                            {
-                                forwardedSpearHitTarget = previousTarget;
-                            }
-                        }
                     }
 
                     return orig(self, result, eu);
@@ -1234,8 +1219,6 @@ namespace RainMeadow
         // copypaste of above for now
         private void Lizard_Violence(On.Lizard.orig_Violence orig, Lizard self, BodyChunk source, Vector2? directionAndMomentum, BodyChunk hitChunk, PhysicalObject.Appendage.Pos hitAppendage, Creature.DamageType type, float damage, float stunBonus)
         {
-            // The target owner applies this stab when it replays the spear collision.
-            if (self == forwardedSpearHitTarget && type == Creature.DamageType.Stab) return;
             if (OnlineManager.lobby == null)
             {
                 orig(self, source, directionAndMomentum, hitChunk, hitAppendage, type, damage, stunBonus);
@@ -1275,20 +1258,23 @@ namespace RainMeadow
                         orig(self, source, directionAndMomentum, hitChunk, hitAppendage, type, damage, stunBonus);
                         return;
                     }
-                    if ((onlineTrueVillain.owner.isMe || onlineTrueVillain.isPending) && !onlineApo.owner.isMe) // I'm violencing a remote entity
+                    if (!(trueVillain is Weapon)) // handled Weapon_HitSomething
                     {
-                        OnlinePhysicalObject onlineVillain = null;
-                        if (source != null && !OnlinePhysicalObject.map.TryGetValue(source.owner.abstractPhysicalObject, out onlineVillain))
+                        if ((onlineTrueVillain.owner.isMe || onlineTrueVillain.isPending) && !onlineApo.owner.isMe) // I'm violencing a remote entity
                         {
-                            Error($"Source {source.owner} - {source.owner.abstractPhysicalObject.ID} doesn't exist in online space!");
-                            orig(self, source, directionAndMomentum, hitChunk, hitAppendage, type, damage, stunBonus);
-                            return;
+                            OnlinePhysicalObject onlineVillain = null;
+                            if (source != null && !OnlinePhysicalObject.map.TryGetValue(source.owner.abstractPhysicalObject, out onlineVillain))
+                            {
+                                Error($"Source {source.owner} - {source.owner.abstractPhysicalObject.ID} doesn't exist in online space!");
+                                orig(self, source, directionAndMomentum, hitChunk, hitAppendage, type, damage, stunBonus);
+                                return;
+                            }
+                            // Notify entity owner of violence
+                            onlineCreature.RPCCreatureViolence(onlineVillain, hitChunk?.index, hitAppendage, directionAndMomentum, type, damage, stunBonus);
+                            return; // Remote is gonna handle this
                         }
-                        // Notify entity owner of violence
-                        onlineCreature.RPCCreatureViolence(onlineVillain, hitChunk?.index, hitAppendage, directionAndMomentum, type, damage, stunBonus);
-                        return; // Remote is gonna handle this
+                        if (!onlineTrueVillain.owner.isMe) return; // Remote entity will send an event
                     }
-                    if (!onlineTrueVillain.owner.isMe) return; // Remote entity will send an event
                 }
             }
             orig(self, source, directionAndMomentum, hitChunk, hitAppendage, type, damage, stunBonus);
