@@ -20,9 +20,12 @@ public class AmoebaSummonBehavior(VoidSpawn owner) : VoidSpawn.Behavior(owner)
 {
     public static bool IsSafeFromAmoeba(Player p)
     {
-        return p.inShortcut
-            || p.enteringShortCut.HasValue
-            || p.room?.game?.GetArenaGameSession?.exitManager?.IsPlayerInDen(p.abstractCreature) == true;
+        var exits = p.room?.game?.GetArenaGameSession?.exitManager;
+        if (exits == null) return false;
+        if (exits.IsPlayerInDen(p.abstractCreature)) return true;
+        return p.enteringShortCut.HasValue
+            && exits.ExitsOpen()
+            && p.room.shortcutData(p.enteringShortCut.Value).shortCutType == ShortcutData.Type.RoomExit;
     }
 
     public static int GetPriority(ArenaOnlineGameMode arena, VoidSpawn voidSpawn, Player? player)
