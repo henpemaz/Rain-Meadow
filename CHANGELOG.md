@@ -13,14 +13,24 @@
 - Added the ability to clear chat manually. When chat is open, hold CTRL+D
 
 ## Engine
+- Slugpups can move while the spectate menu is open with Stop Inputs While Spectating enabled
+- Fixed a LAN player being removed again and again while it was already being removed, after the host dropped
 - Fixed Firebugs, they now switch to their aggressive state correctly
 - Fixed FireEgg visuals
 - Fixed Jellyfish sometimes stunning the thrower on other player's screens causing it to appear deactivated.
+- Fixed synced ExtEnum added mid-game leading to crashes
 
 ## Expedition
 - Added Expedition! Thanks @r3nsen!
 - Added ??? during the Anniversary event
 
+## General
+- Added the rainbow for capes and scarves during the Anniversary event
+
+## General
+- Improved startup time
+  - Optimized registering RPCs (up to ~2700% faster) and online states (up to ~100% faster)
+  - Total Rain Meadow load time up to ~20% faster
 ## Story
 - Fixed players losing control when swimming from Moon's heart to Bitter Aerie
 - Fixed an extra food pip being awarded when a guest fills a pip with fractional food
@@ -32,8 +42,8 @@
 - Synced pup's foodbar 
 - Fixed karma, food and cycle resetting for players still in the cycle while the host waits in a menu
 
-## Engine
-- Fixed synced ExtEnum added mid-game making Rain Meadow throw
+## Meadow
+- Fixed collectibles not respawning when re-entering a region occupied by other users
 
 # Release 1.16.3
 ## General
