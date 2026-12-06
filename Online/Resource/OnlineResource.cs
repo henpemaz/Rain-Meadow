@@ -31,7 +31,7 @@ namespace RainMeadow
 
         public bool canRelease => !isPending // no ongoing transaction
             && (!isActive || !subresources.Any(s => s.isAvailable || s.isPending)) // no subresource available or pending
-            && (!isOwner || participants.All(p => p.isMe || p.recentlyAckdTicks.Any(rt => EventMath.IsNewer(rt, lastModified)))); // state broadcasted
+            && (!isOwner || participants.All(HasAckedLatestState)); // state broadcasted
 
         public uint lastModified; // local tick used locally by owner only to ensure state is broadcasted
 
@@ -397,6 +397,32 @@ namespace RainMeadow
             {
                 Release();
             }
+        }
+
+        /// <summary>
+        /// Supervisor: drops every remote participant still holding this resource.
+        /// For when a wait for participants to leave has timed out amd not sent release. NO DOOM LOOPs
+        /// </summary>
+        /// <param name="filter">Optional: only evict participants matching this.</param>
+        /// <returns>The players that were removed.</returns>
+        public List<OnlinePlayer> EvictRemoteParticipants(Func<OnlinePlayer, bool>? filter = null)
+        {
+            if (!isSupervisor) return new();
+            var stragglers = participants.Where(p => !p.isMe && (filter == null || filter(p))).ToList();
+            foreach (var p in stragglers)
+            {
+                RainMeadow.Debug($"Evicting straggler {p} from {this}");
+                ParticipantLeft(p);
+            }
+            return stragglers;
+        }
+
+        /// <summary>
+        /// Whether a player has acknowledged this resource's latest state
+        /// </summary>
+        public bool HasAckedLatestState(OnlinePlayer player)
+        {
+            return player.isMe || player.recentlyAckdTicks.Any(rt => EventMath.IsNewer(rt, lastModified));
         }
 
         protected void SanitizeSubresources()
