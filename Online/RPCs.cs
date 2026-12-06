@@ -201,70 +201,58 @@ namespace RainMeadow
         }
 
         [RPCMethod]
-        public static void KillFeedEnvironment(OnlinePhysicalObject opo, int index, OnlinePhysicalObject? blame)
+        public static void KillFeedEnvironment(OnlinePhysicalObject opo, int index, string blameName)
         {
             if (!(RWCustom.Custom.rainWorld.processManager.currentMainLoop is RainWorldGame game && game.manager.upcomingProcess is null)) return;
-            OnlinePhysicalObject myKiller = null;
             OnlinePhysicalObject myTarget = null;
             foreach (var playerAvatar in OnlineManager.lobby.playerAvatars.Select(kv => kv.Value))
             {
                 if (playerAvatar.type == (byte)OnlineEntity.EntityId.IdType.none) continue; // not in game
                 if (playerAvatar.FindEntity(true) is OnlinePhysicalObject opo1 && opo1.apo is AbstractCreature ac)
                 {
-                    if (blame != null && opo1.id == blame.id)
-                    {
-                        myKiller = opo1;
-                    }
                     if (opo1.id == opo.id)
                     {
                         myTarget = opo1;
-                        if (blame == null) break;
+                        break;
                     }
                 }
             }
             if (myTarget != null)
             {
                 DeathMessage.DeathType type = (DeathMessage.DeathType)index;
-                DeathMessage.EnvironmentalDeathMessage(opo, type, blame);
+                DeathMessage.EnvironmentalDeathMessage(opo, type, blameName);
             }
         }
 
         [RPCMethod]
-        public static void KillFeedPvP(OnlinePhysicalObject killer, OnlinePhysicalObject target, int context)
+        public static void KillFeedPvP(OnlinePlayer killer, OnlinePhysicalObject target, int context)
         {
             if (!(RWCustom.Custom.rainWorld.processManager.currentMainLoop is RainWorldGame game && game.manager.upcomingProcess is null)) return;
-            OnlinePhysicalObject myKiller = null;
             OnlinePhysicalObject myTarget = null;
             foreach (var playerAvatar in OnlineManager.lobby.playerAvatars.Select(kv => kv.Value))
             {
                 if (playerAvatar.type == (byte)OnlineEntity.EntityId.IdType.none) continue; // not in game
                 if (playerAvatar.FindEntity(true) is OnlinePhysicalObject opo1 && opo1.apo is AbstractCreature ac)
                 {
-                    if (opo1.id == killer.id)
-                    {
-                        myKiller = opo1;
-                    }
                     if (opo1.id == target.id)
                     {
                         myTarget = opo1;
                     }
                 }
             }
-            if (myKiller != null)
+            if (myTarget == null && target.id.FindEntity(true) is OnlinePhysicalObject opo2 && opo2.apo is AbstractCreature ac2)
             {
-                if (myTarget == null && target.id.FindEntity(true) is OnlinePhysicalObject opo1 && opo1.apo is AbstractCreature ac)
-                {
-                    myTarget = opo1;
-                }
-                DeathMessage.PvPContext pvpContext = Enum.IsDefined(typeof(DeathMessage.PvPContext), context) ? (DeathMessage.PvPContext)context : DeathMessage.PvPContext.Default;
-                if ((target.apo as AbstractCreature).creatureTemplate.type == CreatureTemplate.Type.Slugcat)
-                {
-                    DeathMessage.PlayerKillPlayer(myKiller, myTarget, pvpContext);
-                }
-                else
-                {
-                    DeathMessage.PlayerKillCreature(myKiller, myTarget, pvpContext);
-                }
+                myTarget = opo2;
+            }
+            if (myTarget == null) return;
+            DeathMessage.PvPContext pvpContext = Enum.IsDefined(typeof(DeathMessage.PvPContext), context) ? (DeathMessage.PvPContext)context : DeathMessage.PvPContext.Default;
+            if ((target.apo as AbstractCreature).creatureTemplate.type == CreatureTemplate.Type.Slugcat)
+            {
+                DeathMessage.PlayerKillPlayer(killer, myTarget, pvpContext);
+            }
+            else
+            {
+                DeathMessage.PlayerKillCreature(killer, myTarget, pvpContext);
             }
         }
         [RPCMethod]

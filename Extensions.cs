@@ -48,6 +48,9 @@ namespace RainMeadow
         public static OnlineCreature? GetOnlineCreature(this AbstractCreature ac) => GetOnlineObject(ac) as OnlineCreature;
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static OnlinePlayer? GetAvatarOwner(this AbstractCreature ac) => GetOnlineCreature(ac) is OnlineCreature { isAvatar: true } oc ? oc.owner : OnlineCreature.avatarOwners.TryGetValue(ac, out var p) ? p : null;
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool GetOnlineCreature(this AbstractCreature apo, out OnlineCreature? oc) => (oc = GetOnlineCreature(apo)) is not null;
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
