@@ -10,7 +10,7 @@ public static class SantaDialogue
 
     public const string PebblesPearlPaid = "<paid> of <owed>. Adequate.";
 
-    public const string PebblesChristmasBegins = "Fine. It is Christmas. Go and look at the snow, and leave me be.";
+    public const string PebblesChristmasBegins = "Fine. It's Christmas. Go and look at the snow, and leave me be.";
 
     public const string MoonNotPaid = "Have you been to see Pebbles yet? He says nothing starts until he gets paid.";
 
@@ -49,7 +49,7 @@ public static class SantaDialogue
         new[]
         {
             "...",
-            "*The spirit of Christmas Yet to Come does not speak. It only turns its face toward the Moon.*",
+            "*The spirit of Christmas Yet to Come gazes at you in silence, then slowly looks to the Moon*",
         },
     };
 

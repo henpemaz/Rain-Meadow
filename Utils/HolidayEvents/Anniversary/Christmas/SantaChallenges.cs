@@ -53,25 +53,7 @@ public class SantaPayChallenge : SantaChallenge
             return;
         }
 
-        GiveDebugPearls();
         DetectPayment();
-    }
-
-    void GiveDebugPearls()
-    {
-        if (!DebugStartNearPebbles || debugPearlsGiven) return;
-        var players = LocalPlayers().ToList();
-        if (players.Count == 0) return;
-        debugPearlsGiven = true;
-        foreach (var player in players)
-        {
-            for (int i = 0; i < DebugPearlsPerPlayer; i++)
-            {
-                var pearl = new DataPearl.AbstractDataPearl(game.world, AbstractPhysicalObject.AbstractObjectType.DataPearl, null, player.abstractCreature.pos, game.GetNewID(), -1, -1, null, DataPearl.AbstractDataPearl.DataPearlType.Misc);
-                player.room.abstractRoom.AddEntity(pearl);
-                pearl.RealizeInRoom();
-            }
-        }
     }
 
     void DetectPayment()
@@ -107,6 +89,7 @@ public class SantaPayChallenge : SantaChallenge
         }
     }
 
+    // 5p absorbs coins
     static void AbsorbPearl(Room room, DataPearl pearl)
     {
         Vector2 pos = pearl.firstChunk.pos;
@@ -272,7 +255,7 @@ public class SantaNaughtyNiceChallenge : SantaChallenge
 
     public override void UpdateDescription()
     {
-        description = "Naughty or Nice: don't kill anything";
+        description = "Naughty or Nice: don't kill enemies";
         base.UpdateDescription();
     }
 
@@ -291,7 +274,7 @@ public class SantaNaughtyNiceChallenge : SantaChallenge
     public override void CreatureKilled(Creature crit, int playerNumber)
     {
         if (completed || crit == null || OnlineManager.lobby == null) return;
-        if (crit.abstractCreature.GetOnlineCreature() is not OnlineCreature victim || !victim.isMine) return;
+        if (crit.abstractCreature.GetOnlineCreature() is not OnlineCreature victim || !victim.isMine) return; // we shouldn't be punished for the sins of our friends
         if (!reportedKills.Add(crit.abstractCreature)) return;
 
         var killer = crit.killTag?.GetOnlineCreature();

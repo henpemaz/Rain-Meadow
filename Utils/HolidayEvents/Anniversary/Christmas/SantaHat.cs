@@ -45,13 +45,13 @@ namespace RainMeadow
             Vector2 head = Vector2.Lerp(graphics.head.lastPos, graphics.head.pos, timeStacker);
             Vector2 hips = Vector2.Lerp(player.bodyChunks[1].lastPos, player.bodyChunks[1].pos, timeStacker);
             Vector2 up = Custom.DirVec(hips, head);
-            Vector2 side = Custom.PerpendicularVector(up);
-            float flop = player.flipDirection == 0 ? 1f : -player.flipDirection;
+            Vector2 right = new(up.y, -up.x);
+            int facing = player.flipDirection == 0 ? 1 : player.flipDirection;
 
             Vector2 brim = head + up * 5f;
-            Vector2 baseLeft = brim + up * 1f - side * 6f;
-            Vector2 baseRight = brim + up * 1f + side * 6f;
-            Vector2 tip = brim + up * 11f + side * 5f * flop;
+            Vector2 baseLeft = brim + up * 1f - right * 6f;
+            Vector2 baseRight = brim + up * 1f + right * 6f;
+            Vector2 tip = brim + up * 11f - right * 5f * facing;
 
             sLeaser.sprites[0].SetPosition(brim - camPos);
             sLeaser.sprites[0].rotation = Custom.VecToDeg(up);

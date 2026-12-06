@@ -6,12 +6,13 @@ using Expedition;
 
 namespace RainMeadow;
 
+// expedition is 5% logic and 95% string conversions
 public abstract class SantaChallenge : Challenge
 {
     public const string PebblesRoom = "SS_AI";
     public const string MoonRoom = "SL_AI";
     public const string RudolphRegion = "LF";
-    public const int RudolphSeed = 25122026;
+    public const int RudolphSeed = 25122026; // need to hardset this
     public const int SpiritsNeeded = 3;
     public const int SleighTicksNeeded = 400;
     public const int PebblesGraceTicks = 400;
@@ -30,6 +31,7 @@ public abstract class SantaChallenge : Challenge
     };
 
     static RainWorldGame? cycleGame;
+    // nobody needs to touch these 
     protected static readonly HashSet<AbstractPhysicalObject> paidPearls = new();
     protected static readonly HashSet<string> reportedSpirits = new();
     protected static readonly HashSet<AbstractCreature> reportedKills = new();
@@ -172,6 +174,8 @@ public abstract class SantaChallenge : Challenge
 
     protected abstract void SantaUpdate();
 
+
+    // expedition is cursed
     protected string Pack(params string[] fields)
     {
         var all = fields.Concat(new[] { completed ? "1" : "0", hidden ? "1" : "0", revealed ? "1" : "0" });

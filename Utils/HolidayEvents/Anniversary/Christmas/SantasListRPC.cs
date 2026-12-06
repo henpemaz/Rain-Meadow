@@ -6,9 +6,7 @@ public static class SantasListRPC
 {
     static bool HostInGame()
     {
-        return RWCustom.Custom.rainWorld.processManager.currentMainLoop is RainWorldGame
-            && OnlineManager.lobby != null
-            && OnlineManager.lobby.isOwner;
+        return RainMeadow.isExpeditionMode(out var e) && e.isInGame && OnlineManager.lobby.isOwner;
     }
 
     public static void Report(Action hostAction, Delegate rpc, params object[] args)
@@ -24,6 +22,7 @@ public static class SantasListRPC
         }
     }
 
+    // the pearl of fine price
     public static void PearlPaid()
     {
         var pay = SantaChallenge.Find<SantaPayChallenge>();
