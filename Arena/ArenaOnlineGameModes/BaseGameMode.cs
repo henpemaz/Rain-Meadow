@@ -413,9 +413,11 @@ namespace RainMeadow
                 RainMeadow.Debug("No points given on SD! Returning early.");
                 return;
             }
-            if (attacker.abstractCreature.GetOnlineCreature() is not OnlineCreature attackerOCreature)
+            OnlinePlayer? attackerOwner = attacker.abstractCreature.GetAvatarOwner();
+            OnlineCreature? attackerOCreature = attacker.abstractCreature.GetOnlineCreature();
+            if (attackerOwner is null)
             {
-                RainMeadow.Error("Unable to find attacker's online creature.");
+                RainMeadow.Debug("Attacker is not an avatar. Returning early.");
                 return;
             }
             if (target.abstractCreature.GetOnlineCreature() is not OnlineCreature targetOCreature)
@@ -423,10 +425,10 @@ namespace RainMeadow
                 RainMeadow.Error("Unable to find target's online creature.");
                 return;
             }
-            if (ArenaHelpers.FindArenaPlayerByOnlinePlayer(arenaOnline, self.arenaSitting, attackerOCreature.owner)
+            if (ArenaHelpers.FindArenaPlayerByOnlinePlayer(arenaOnline, self.arenaSitting, attackerOwner)
                 is not ArenaSitting.ArenaPlayer attackerArenaPlayer)
             {
-                RainMeadow.Error($"Unable to find {attackerOCreature.owner}'s arena player.");
+                RainMeadow.Error($"Unable to find {attackerOwner}'s arena player.");
                 return;
             }
             if (self.arenaSitting.gameTypeSetup.wildLifeSetting == ArenaSetup.GameTypeSetup.WildLifeSetting.Off
@@ -434,13 +436,8 @@ namespace RainMeadow
             {
                 RainMeadow.Warn(
                     $"A non-avatar creature ({target}) was killed by "
-                    + $"{attackerOCreature.owner} despite wildlife being off."
+                    + $"{attackerOwner} despite wildlife being off."
                 );
-                return;
-            }
-            if (!attackerOCreature.isAvatar)
-            {
-                RainMeadow.Debug("Attacker is not an avatar. Returning early.");
                 return;
             }
             if (!targetOCreature.isMine)
@@ -477,7 +474,7 @@ namespace RainMeadow
                     scoreChange
                 );
 
-                attackerOCreature.BroadcastRPCInRoom(
+                targetOCreature.BroadcastRPCInRoom(
                     ArenaRPCs.ModifyArenaPlayerScore,
                     attackerArenaPlayer.playerNumber,
                     scoreChange
@@ -490,7 +487,7 @@ namespace RainMeadow
             {
                 ArenaRPCs.AddArenaPlayerRoundKills(attackerArenaPlayer.playerNumber, [trophy.ToString()]);
 
-                attackerOCreature.BroadcastRPCInRoom(
+                targetOCreature.BroadcastRPCInRoom(
                     ArenaRPCs.AddArenaPlayerRoundKills,
                     attackerArenaPlayer.playerNumber,
                     new List<string> { trophy.ToString() }
@@ -502,17 +499,18 @@ namespace RainMeadow
             if (target.Template.type == CreatureTemplate.Type.Slugcat)
             {
                 RainMeadow.Info(
-                    $"RMEL;{attackerOCreature.owner.id.DisplayName};KILLED;"
+                    $"RMEL;{attackerOwner.id.DisplayName};KILLED;"
                     + $"{targetOCreature.owner.id.DisplayName};SCORE;{attackerArenaPlayer.score}"
                 );
 
                 // Cash Money Slugs
-                if (ArenaHelpers.ShowSlugSlotsFlair(attackerOCreature.owner))
+                if (ArenaHelpers.ShowSlugSlotsFlair(attackerOwner))
                 {
-                    attackerOCreature.BroadcastRPCInRoom(ArenaRPCs.ShowMeTheMoney, attackerOCreature, targetOCreature);
+                    if (attackerOCreature is not null)
+                        attackerOCreature.BroadcastRPCInRoom(ArenaRPCs.ShowMeTheMoney, attackerOCreature, targetOCreature);
 
                     SpecialEvents.PlayMeadowCoinSound(room: self.room);
-                    if (attackerOCreature.isMine)
+                    if (attackerOCreature is { isMine: true })
                         SpecialEvents.GainedMeadowCoin(1);
 
                     for (int x = 0; x < 20; x++)
@@ -1236,7 +1234,13 @@ namespace RainMeadow
                 return;
             }
 
-            if (self.killTag is null || self.killTag == self.abstractCreature)
+            bool creditedToPlayer = self.killTag?.realizedCreature is Player killer
+                && killer != self
+                && killer.AI is null
+                && self.killTag.GetAvatarOwner() is not null;
+            RainMeadow.Debug($"{onlineCreature.owner} died. killTag: {self.killTag?.creatureTemplate.type}, realized: {self.killTag?.realizedCreature != null}, credited to player: {creditedToPlayer}");
+
+            if (!creditedToPlayer)
             {
                 int scoreChange = -arenaSitting.gameTypeSetup.EmptyDeathScore;
 
