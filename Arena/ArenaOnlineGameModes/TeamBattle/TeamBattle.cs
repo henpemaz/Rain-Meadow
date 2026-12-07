@@ -482,6 +482,10 @@ namespace RainMeadow.Arena.ArenaOnlineGameModes.TeamBattle
             ArenaSitting.ArenaPlayer a,
             ArenaSitting.ArenaPlayer b)
         {
+            if (a.playerClass == RainMeadow.Ext_SlugcatStatsName.OnlineOverseerSpectator)
+                return false;
+            if (b.playerClass == RainMeadow.Ext_SlugcatStatsName.OnlineOverseerSpectator)
+                return true;
             if (ArenaHelpers.FindOnlinePlayerByFakePlayerNumber(arenaOnline, a.playerNumber) is not OnlinePlayer onlinePlayerA)
             {
                 RainMeadow.Warn($"Unable to find arena player A's online player. Player number: {a.playerNumber}");
@@ -550,6 +554,10 @@ namespace RainMeadow.Arena.ArenaOnlineGameModes.TeamBattle
             ArenaSitting.ArenaPlayer a,
             ArenaSitting.ArenaPlayer b)
         {
+            if (a.playerClass == RainMeadow.Ext_SlugcatStatsName.OnlineOverseerSpectator)
+                return false;
+            if (b.playerClass == RainMeadow.Ext_SlugcatStatsName.OnlineOverseerSpectator)
+                return true;
             if (ArenaHelpers.FindOnlinePlayerByFakePlayerNumber(arenaOnline, a.playerNumber) is not OnlinePlayer onlinePlayerA)
             {
                 RainMeadow.Warn($"Unable to find arena player A's online player. Player number: {a.playerNumber}");
