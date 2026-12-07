@@ -262,9 +262,10 @@ namespace RainMeadow.Arena.ArenaOnlineGameModes.TeamBattle
             if (self.sessionEnded || ModManager.MSC && attacker.AI is not null)
                 return;
 
-            if (attacker.abstractCreature.GetOnlineCreature() is not OnlineCreature attackerOCreature)
+            OnlinePlayer? attackerOwner = attacker.abstractCreature.GetAvatarOwner();
+            if (attackerOwner is null)
             {
-                RainMeadow.Error("Unable to find attacker's online creature.");
+                base.On_ArenaGameSession_Killing(arenaOnline, orig, self, attacker, target);
                 return;
             }
             if (target.abstractCreature.GetOnlineCreature() is not OnlineCreature targetOCreature)
@@ -272,16 +273,16 @@ namespace RainMeadow.Arena.ArenaOnlineGameModes.TeamBattle
                 RainMeadow.Error("Unable to find target's online creature.");
                 return;
             }
-            if (ArenaHelpers.FindArenaPlayerByOnlinePlayer(arenaOnline, self.arenaSitting, attackerOCreature.owner)
+            if (ArenaHelpers.FindArenaPlayerByOnlinePlayer(arenaOnline, self.arenaSitting, attackerOwner)
                 is not ArenaSitting.ArenaPlayer attackerArenaPlayer)
             {
-                RainMeadow.Error($"Unable to find {attackerOCreature.owner}'s arena player.");
+                RainMeadow.Error($"Unable to find {attackerOwner}'s arena player.");
                 return;
             }
 
 
-            bool isTeamKill = attackerOCreature.isAvatar && targetOCreature.isAvatar &&
-                ArenaHelpers.CheckSameTeam(attackerOCreature.owner, targetOCreature.owner);
+            bool isTeamKill = targetOCreature.isAvatar &&
+                ArenaHelpers.CheckSameTeam(attackerOwner, targetOCreature.owner);
 
             if (isTeamKill)
             {
@@ -294,7 +295,7 @@ namespace RainMeadow.Arena.ArenaOnlineGameModes.TeamBattle
                         scoreChange
                     );
 
-                    attackerOCreature.BroadcastRPCInRoom(
+                    targetOCreature.BroadcastRPCInRoom(
                         ArenaRPCs.ModifyArenaPlayerScore,
                         attackerArenaPlayer.playerNumber,
                         scoreChange
@@ -481,6 +482,10 @@ namespace RainMeadow.Arena.ArenaOnlineGameModes.TeamBattle
             ArenaSitting.ArenaPlayer a,
             ArenaSitting.ArenaPlayer b)
         {
+            if (a.playerClass == RainMeadow.Ext_SlugcatStatsName.OnlineOverseerSpectator)
+                return false;
+            if (b.playerClass == RainMeadow.Ext_SlugcatStatsName.OnlineOverseerSpectator)
+                return true;
             if (ArenaHelpers.FindOnlinePlayerByFakePlayerNumber(arenaOnline, a.playerNumber) is not OnlinePlayer onlinePlayerA)
             {
                 RainMeadow.Warn($"Unable to find arena player A's online player. Player number: {a.playerNumber}");
@@ -549,6 +554,10 @@ namespace RainMeadow.Arena.ArenaOnlineGameModes.TeamBattle
             ArenaSitting.ArenaPlayer a,
             ArenaSitting.ArenaPlayer b)
         {
+            if (a.playerClass == RainMeadow.Ext_SlugcatStatsName.OnlineOverseerSpectator)
+                return false;
+            if (b.playerClass == RainMeadow.Ext_SlugcatStatsName.OnlineOverseerSpectator)
+                return true;
             if (ArenaHelpers.FindOnlinePlayerByFakePlayerNumber(arenaOnline, a.playerNumber) is not OnlinePlayer onlinePlayerA)
             {
                 RainMeadow.Warn($"Unable to find arena player A's online player. Player number: {a.playerNumber}");

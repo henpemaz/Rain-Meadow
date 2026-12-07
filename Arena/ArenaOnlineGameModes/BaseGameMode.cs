@@ -30,6 +30,17 @@ namespace RainMeadow
         /// </summary>
         public int PreviousFoodInStomach { get; set; }
 
+        /// <summary>
+        /// Set by <see cref="NextLevelWaitLoop"/> once its wait has finished (or timed out), so the
+        /// <see cref="On_ArenaSitting_NextLevel"/> re-entry proceeds instead of sending us into a doom loop.
+        /// </summary>
+        private bool proceedPastParticipantWait;
+
+        /// <summary>
+        /// Lobby ids the host dropped as unresponsive during this level transition.
+        /// </summary>
+        private readonly HashSet<ushort> droppedThisTransition = [];
+
         public List<ExternalArenaGameModeSetting> savedSettings =
         [
             new ExternalArenaGameModeFieldSetting(nameof(ArenaOnlineGameMode.survivalScore)),
@@ -171,6 +182,11 @@ namespace RainMeadow
             if (worldSession.transitionInProgress)
                 return;
 
+            bool proceedPastWait = proceedPastParticipantWait;
+            proceedPastParticipantWait = false;
+            if (!proceedPastWait)
+                droppedThisTransition.Clear(); // fresh transition
+
             for (int i = arenaOnline.arenaSittingOnlineOrder.Count - 1; i >= 0; i--)
             {
                 ushort lobbyId = arenaOnline.arenaSittingOnlineOrder[i];
@@ -195,7 +211,7 @@ namespace RainMeadow
                     roomSession.worldSession.Deactivate();
                 }
 
-                if (roomSession.worldSession.participants.Count > 0)
+                if (roomSession.worldSession.participants.Count > 0 && !proceedPastWait)
                 {
                     if (OnlineManager.lobby.isOwner)
                     {
@@ -253,8 +269,10 @@ namespace RainMeadow
                 [
                     .. OnlineManager.players.Where(x =>
                         ArenaHelpers.GetArenaClientSettings(x)?.ready == true && !x.isMe
+                        && !droppedThisTransition.Contains(x.inLobbyId)
                     ).OrderBy(x => x.inLobbyId),
                 ];
+                droppedThisTransition.Clear();
 
                 self.players.Clear();
                 for (int i = 0; i < arenaOnline.arenaSittingOnlineOrder.Count; i++)
@@ -333,8 +351,64 @@ namespace RainMeadow
             return WorldSession.WaitAndExecuteSession(
                 oldWorldSession,
                 null,
-                () => self.NextLevel(manager)
+                () =>
+                {
+                    if (oldWorldSession.participants.Any(p => !p.isMe))
+                        HandleNextLevelWaitTimeout(oldWorldSession);
+
+                    proceedPastParticipantWait = true;
+                    self.NextLevel(manager);
+                }
             );
+        }
+
+        /// <summary>
+        /// Wait timed out with players still in the old world session.
+        /// Host  evict them so its own release isn't blocked on their acks
+        /// Client can't do anything so we're just moving on.
+        /// </summary>
+        private void HandleNextLevelWaitTimeout(WorldSession oldWorldSession)
+        {
+            if (!OnlineManager.lobby.isOwner || !RainMeadow.isArenaMode(out var arenaOnline))
+            {
+                RainMeadow.Debug($"NextLevel wait timed out, proceeding. Remaining: {string.Join(", ", oldWorldSession.participants)}");
+                return;
+            }
+
+            // Decide who's unresponsive before evicting. Someone who's acked our latest state but just
+            // hasn't released yet is slow, not gone, which is NOT the same
+            var unresponsive = oldWorldSession.participants
+                .Where(p => !p.isMe && (p.hasLeft || !oldWorldSession.HasAckedLatestState(p)))
+                .ToList();
+
+            var evicted = oldWorldSession.EvictRemoteParticipants();
+            RainMeadow.Debug($"NextLevel wait timed out, evicted: {string.Join(", ", evicted)}; unresponsive: {string.Join(", ", unresponsive)}");
+
+            // Release the overworld too, stop black screens of doom
+            if (unresponsive.Count > 0 && OnlineManager.lobby.overworld is OverworldSession overworld)
+            {
+                var evictedFromOverworld = overworld.EvictRemoteParticipants(p => unresponsive.Contains(p));
+                RainMeadow.Debug($"Also evicted from overworld: {string.Join(", ", evictedFromOverworld)}");
+            }
+
+            foreach (var player in unresponsive)
+            {
+                droppedThisTransition.Add(player.inLobbyId);
+                if (arenaOnline.arenaSittingOnlineOrder.Contains(player.inLobbyId)
+                    && !arenaOnline.playersQuitMidRound.Contains(player.inLobbyId))
+                {
+                    arenaOnline.playersQuitMidRound.Add(player.inLobbyId);
+                }
+
+                if (!player.hasLeft)
+                {
+                    ChatLogManager.LogSystemMessage(
+                        $"{player.id.GetPersonaName()} {RWCustom.Custom.rainWorld.inGameTranslator.Translate("timed out and was returned to the lobby.")}",
+                        ChatLogManager.SystemMessageType.LogNotify
+                    );
+                    player.InvokeOnceRPC(ArenaRPCs.Arena_ReturnToLobbyAfterTimeout);
+                }
+            }
         }
 
         public virtual int On_ArenaSetup_GameTypeSetup_get_ScoreToEnterDen(
@@ -413,9 +487,11 @@ namespace RainMeadow
                 RainMeadow.Debug("No points given on SD! Returning early.");
                 return;
             }
-            if (attacker.abstractCreature.GetOnlineCreature() is not OnlineCreature attackerOCreature)
+            OnlinePlayer? attackerOwner = attacker.abstractCreature.GetAvatarOwner();
+            OnlineCreature? attackerOCreature = attacker.abstractCreature.GetOnlineCreature();
+            if (attackerOwner is null)
             {
-                RainMeadow.Error("Unable to find attacker's online creature.");
+                RainMeadow.Debug("Attacker is not an avatar. Returning early.");
                 return;
             }
             if (target.abstractCreature.GetOnlineCreature() is not OnlineCreature targetOCreature)
@@ -423,10 +499,10 @@ namespace RainMeadow
                 RainMeadow.Error("Unable to find target's online creature.");
                 return;
             }
-            if (ArenaHelpers.FindArenaPlayerByOnlinePlayer(arenaOnline, self.arenaSitting, attackerOCreature.owner)
+            if (ArenaHelpers.FindArenaPlayerByOnlinePlayer(arenaOnline, self.arenaSitting, attackerOwner)
                 is not ArenaSitting.ArenaPlayer attackerArenaPlayer)
             {
-                RainMeadow.Error($"Unable to find {attackerOCreature.owner}'s arena player.");
+                RainMeadow.Error($"Unable to find {attackerOwner}'s arena player.");
                 return;
             }
             if (self.arenaSitting.gameTypeSetup.wildLifeSetting == ArenaSetup.GameTypeSetup.WildLifeSetting.Off
@@ -434,13 +510,8 @@ namespace RainMeadow
             {
                 RainMeadow.Warn(
                     $"A non-avatar creature ({target}) was killed by "
-                    + $"{attackerOCreature.owner} despite wildlife being off."
+                    + $"{attackerOwner} despite wildlife being off."
                 );
-                return;
-            }
-            if (!attackerOCreature.isAvatar)
-            {
-                RainMeadow.Debug("Attacker is not an avatar. Returning early.");
                 return;
             }
             if (!targetOCreature.isMine)
@@ -477,7 +548,7 @@ namespace RainMeadow
                     scoreChange
                 );
 
-                attackerOCreature.BroadcastRPCInRoom(
+                targetOCreature.BroadcastRPCInRoom(
                     ArenaRPCs.ModifyArenaPlayerScore,
                     attackerArenaPlayer.playerNumber,
                     scoreChange
@@ -490,7 +561,7 @@ namespace RainMeadow
             {
                 ArenaRPCs.AddArenaPlayerRoundKills(attackerArenaPlayer.playerNumber, [trophy.ToString()]);
 
-                attackerOCreature.BroadcastRPCInRoom(
+                targetOCreature.BroadcastRPCInRoom(
                     ArenaRPCs.AddArenaPlayerRoundKills,
                     attackerArenaPlayer.playerNumber,
                     new List<string> { trophy.ToString() }
@@ -502,17 +573,18 @@ namespace RainMeadow
             if (target.Template.type == CreatureTemplate.Type.Slugcat)
             {
                 RainMeadow.Info(
-                    $"RMEL;{attackerOCreature.owner.id.DisplayName};KILLED;"
+                    $"RMEL;{attackerOwner.id.DisplayName};KILLED;"
                     + $"{targetOCreature.owner.id.DisplayName};SCORE;{attackerArenaPlayer.score}"
                 );
 
                 // Cash Money Slugs
-                if (ArenaHelpers.ShowSlugSlotsFlair(attackerOCreature.owner))
+                if (ArenaHelpers.ShowSlugSlotsFlair(attackerOwner))
                 {
-                    attackerOCreature.BroadcastRPCInRoom(ArenaRPCs.ShowMeTheMoney, attackerOCreature, targetOCreature);
+                    if (attackerOCreature is not null)
+                        attackerOCreature.BroadcastRPCInRoom(ArenaRPCs.ShowMeTheMoney, attackerOCreature, targetOCreature);
 
                     SpecialEvents.PlayMeadowCoinSound(room: self.room);
-                    if (attackerOCreature.isMine)
+                    if (attackerOCreature is { isMine: true })
                         SpecialEvents.GainedMeadowCoin(1);
 
                     for (int x = 0; x < 20; x++)
@@ -1236,7 +1308,13 @@ namespace RainMeadow
                 return;
             }
 
-            if (self.killTag is null || self.killTag == self.abstractCreature)
+            bool creditedToPlayer = self.killTag?.realizedCreature is Player killer
+                && killer != self
+                && killer.AI is null
+                && self.killTag.GetAvatarOwner() is not null;
+            RainMeadow.Debug($"{onlineCreature.owner} died. killTag: {self.killTag?.creatureTemplate.type}, realized: {self.killTag?.realizedCreature != null}, credited to player: {creditedToPlayer}");
+
+            if (!creditedToPlayer)
             {
                 int scoreChange = -arenaSitting.gameTypeSetup.EmptyDeathScore;
 

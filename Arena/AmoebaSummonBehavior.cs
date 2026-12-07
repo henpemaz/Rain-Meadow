@@ -18,9 +18,19 @@ namespace RainMeadow;
 
 public class AmoebaSummonBehavior(VoidSpawn owner) : VoidSpawn.Behavior(owner)
 {
+    public static bool IsSafeFromAmoeba(Player p)
+    {
+        var exits = p.room?.game?.GetArenaGameSession?.exitManager;
+        if (exits == null) return false;
+        if (exits.IsPlayerInDen(p.abstractCreature)) return true;
+        return p.enteringShortCut.HasValue
+            && exits.ExitsOpen()
+            && p.room.shortcutData(p.enteringShortCut.Value).shortCutType == ShortcutData.Type.RoomExit;
+    }
+
     public static int GetPriority(ArenaOnlineGameMode arena, VoidSpawn voidSpawn, Player? player)
     {
-        if (player == null || player.dead)
+        if (player == null || player.dead || IsSafeFromAmoeba(player))
             return 0;
         if (player.abstractCreature.rippleLayer != voidSpawn.abstractPhysicalObject.rippleLayer)
             return 1;
@@ -99,6 +109,8 @@ public class AmoebaSummonBehavior(VoidSpawn owner) : VoidSpawn.Behavior(owner)
                     ownerPlayer = player.realizedCreature as Player;
                     continue;
                 }
+                if (IsSafeFromAmoeba(realizedPlayer))
+                    continue;
                 if (!voidSpawn.room.game.GetArenaGameSession.arenaSitting.gameTypeSetup.spearsHitPlayers)
                     continue;
                 

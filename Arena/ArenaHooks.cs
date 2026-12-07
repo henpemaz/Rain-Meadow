@@ -387,6 +387,7 @@ namespace RainMeadow
                 cursor.EmitDelegate(delegate (Player self, int i)
                 {
                     if (!isArenaMode(out var arena)) return true;
+                    if (AmoebaSummonBehavior.IsSafeFromAmoeba(self)) return false;
 
                     VoidSpawn spawn = self.room.voidSpawns[i];
                     if (spawn.startFadeOut)
@@ -430,6 +431,11 @@ namespace RainMeadow
                             self.rippleDeathIntensity -= 0.008f;
                             return true;
                         }
+                if (isArenaMode(out _) && AmoebaSummonBehavior.IsSafeFromAmoeba(self))
+                {
+                    self.rippleDeathTime = Mathf.Min(self.rippleDeathTime, 79);
+                    return true;
+                }
                         return false;
                     });
                     cursor.Emit(OpCodes.Brtrue, skipDeathEffect);

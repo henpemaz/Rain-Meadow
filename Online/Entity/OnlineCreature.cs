@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
 using UnityEngine;
 
@@ -91,6 +92,7 @@ namespace RainMeadow
             }
         }
 
+        public static readonly ConditionalWeakTable<AbstractCreature, OnlinePlayer> avatarOwners = new();
         public bool enteringShortCut;
         public bool isAvatar { get; private set; }
         public AbstractCreature creature => apo as AbstractCreature;
@@ -100,11 +102,13 @@ namespace RainMeadow
         public OnlineCreature(AbstractCreature ac, EntityId id, OnlinePlayer owner, bool isTransferable) : base(ac, id, owner, isTransferable)
         {
             if (RainMeadow.sSpawningAvatar) isAvatar = true;
+            if (isAvatar) { avatarOwners.Remove(abstractCreature); avatarOwners.Add(abstractCreature, owner); }
         }
 
         public OnlineCreature(OnlineCreatureDefinition onlineCreatureDefinition, OnlineResource inResource, AbstractCreatureState initialState) : base(onlineCreatureDefinition, inResource, initialState)
         {
             isAvatar = onlineCreatureDefinition.isAvatar;
+            if (isAvatar) { avatarOwners.Remove(abstractCreature); avatarOwners.Add(abstractCreature, owner); }
         }
 
         public override EntityDefinition MakeDefinition(OnlineResource onlineResource)
