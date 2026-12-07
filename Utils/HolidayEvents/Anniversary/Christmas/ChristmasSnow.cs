@@ -2,6 +2,8 @@ using UnityEngine;
 
 namespace RainMeadow
 {
+
+    // it's so jank but we're here for it
     public class ChristmasSnow : UpdatableAndDeletable
     {
         const int MaxFlakes = 160;
