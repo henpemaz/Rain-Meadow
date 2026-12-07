@@ -14,6 +14,7 @@ namespace RainMeadow
     {
         //private CheckBox clientWantsToOverwriteSave;
         private CheckBox friendlyFire;
+        private CheckBox shareFood;
         private CheckBox reqCampaignSlug;
         private MenuLabel? lobbyLabel, slugcatLabel;
         private ButtonScroller? playerScrollBox;
@@ -681,13 +682,18 @@ namespace RainMeadow
             bool leffBoxesNeedMoreSpace = InGameTranslator.LanguageID.UsesLargeFont(CurrLang);
 
             friendlyFire = new CheckBox(this, pages[0], this, new Vector2(startButton.pos.x - sameSpotOtherSide + (leffBoxesNeedMoreSpace ? 30f : 0), restartCheckboxPos.y + 30), (friendlyFireNeedMoreSpace ? 150f : 70f) + (leffBoxesNeedMoreSpace ? 30f : 0), Regex.Replace(Translate("Friendly Fire"), "<LINE>", "\r\n"), "ONLINEFRIENDLYFIRE", false);
+            var shareFoodText = Regex.Replace(Translate("Share Food"), "<LINE>", "\r\n");
+            var shareFoodWidth = Mathf.Max(70f, (LabelTest.GetWidth(shareFoodText) + 6f) / 1.5f) + (leffBoxesNeedMoreSpace ? 30f : 0);
+            shareFood = new CheckBox(this, pages[0], this, new Vector2(startButton.pos.x - sameSpotOtherSide + (leffBoxesNeedMoreSpace ? 30f : 0), restartCheckboxPos.y + 60), shareFoodWidth, shareFoodText, "ONLINESHAREFOOD", false);
             reqCampaignSlug = new CheckBox(this, pages[0], this, new Vector2(startButton.pos.x - sameSpotOtherSide + (leffBoxesNeedMoreSpace ? 30f : 0), restartCheckboxPos.y), leffBoxesNeedMoreSpace ? 180f : 150f, Regex.Replace(Translate("Require Campaign Slugcat"), "<LINE>", "\r\n"), "CAMPAIGNSLUGONLY", false);
             if (!OnlineManager.lobby.isOwner)
             {
                 friendlyFire.buttonBehav.greyedOut = true;
+                shareFood.buttonBehav.greyedOut = true;
                 reqCampaignSlug.buttonBehav.greyedOut = true;
             }
             pages[0].subObjects.Add(friendlyFire);
+            pages[0].subObjects.Add(shareFood);
             pages[0].subObjects.Add(reqCampaignSlug);
         }
 
@@ -769,7 +775,7 @@ namespace RainMeadow
         public void OnMessagesCleared(Predicate<(string User, string Message)> match)
         {
             ChatLogManager.chatLog.RemoveAll(match);
-            foreach(var log in chatSubObjects)
+            foreach (var log in chatSubObjects)
             {
                 log.RemoveSprites();
             }

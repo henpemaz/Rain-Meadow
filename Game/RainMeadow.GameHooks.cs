@@ -474,7 +474,7 @@ namespace RainMeadow
                 // synchronize food between all local avatars
                 PlayerState? first_state = story.avatars[0]?.abstractCreature?.state as PlayerState;
                 Player? first_player = story.avatars[0]?.abstractCreature?.realizedCreature as Player;
-                if (story.lobby.isOwner)
+                if (story.lobby.isOwner || story.individualFood)
                 {
                     foreach (OnlineCreature avatar in story.avatars)
                     {

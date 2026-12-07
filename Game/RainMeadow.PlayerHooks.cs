@@ -1370,7 +1370,10 @@ public partial class RainMeadow
         if (OnlineManager.lobby != null && self.objectInStomach != null)
             self.objectInStomach.pos = self.abstractCreature.pos;
         if (isStoryMode(out var gameMode) && self.abstractCreature.IsLocal() && !self.isNPC)
+        {
             gameMode.storyClientData.readyForWin = false;
+            gameMode.storyClientData.starving = false;
+        }
         float wasSleepCurlUp = self.sleepCurlUp;
 
         orig(self, eu);
@@ -1849,7 +1852,7 @@ public partial class RainMeadow
         }
 
         if (self.isNPC) return;
-        if (!OnlineManager.lobby.isOwner && OnlineManager.lobby.gameMode is StoryGameMode)
+        if (!OnlineManager.lobby.isOwner && OnlineManager.lobby.gameMode is StoryGameMode { individualFood: false })
         {
             var newFood = state.foodInStomach * 4 + state.quarterFoodPoints;
             if (newFood != origFood) OnlineManager.lobby.owner.InvokeRPC(StoryRPCs.ChangeFood, (short)(newFood - origFood));
@@ -1897,7 +1900,7 @@ public partial class RainMeadow
         orig(self, add);
 
         if (self.isNPC) return;
-        if (addingQuarterFood != self && !OnlineManager.lobby.isOwner && OnlineManager.lobby.gameMode is StoryGameMode)
+        if (addingQuarterFood != self && !OnlineManager.lobby.isOwner && OnlineManager.lobby.gameMode is StoryGameMode { individualFood: false })
         {
             var newFood = state.foodInStomach * 4 + state.quarterFoodPoints;
             if (newFood != origFood) OnlineManager.lobby.owner.InvokeRPC(StoryRPCs.ChangeFood, (short)(newFood - origFood));
@@ -1945,7 +1948,7 @@ public partial class RainMeadow
         orig(self, add);
 
         if (self.isNPC) return;
-        if (!OnlineManager.lobby.isOwner && OnlineManager.lobby.gameMode is StoryGameMode)
+        if (!OnlineManager.lobby.isOwner && OnlineManager.lobby.gameMode is StoryGameMode { individualFood: false })
         {
             var newFood = state.foodInStomach * 4 + state.quarterFoodPoints;
             if (newFood != origFood) OnlineManager.lobby.owner.InvokeRPC(StoryRPCs.ChangeFood, (short)(newFood - origFood));

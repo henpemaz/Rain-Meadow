@@ -34,6 +34,8 @@ namespace RainMeadow
             [OnlineField]
             public bool friendlyFire;
             [OnlineField]
+            public bool individualFood;
+            [OnlineField]
             public SlugcatStats.Name currentCampaign;
             [OnlineField]
             public int cycleNumber;
@@ -135,6 +137,7 @@ namespace RainMeadow
                 pups = storyGameMode.pups; // recreated and sended when a pup is added
 
                 friendlyFire = storyGameMode.friendlyFire;
+                individualFood = storyGameMode.individualFood;
                 region = storyGameMode.region;
             }
 
@@ -162,7 +165,7 @@ namespace RainMeadow
                         var playerstate = (currentGameState?.Players[i].state as PlayerState);
 
 
-                        if (playerstate != null)
+                        if (playerstate != null && !individualFood)
                         {
                             playerstate.foodInStomach = food;
                             playerstate.quarterFoodPoints = quarterfood;
@@ -194,8 +197,11 @@ namespace RainMeadow
                         storySession.saveState.deathPersistentSaveData.karmaCap = karmaCap;
                         storySession.saveState.deathPersistentSaveData.reinforcedKarma = reinforcedKarma;
                         storySession.saveState.theGlow = theGlow;
-                        storySession.saveState.lastMalnourished = lastMalnourished;
-                        storySession.saveState.malnourished = malnourished;
+                        if (!individualFood)
+                        {
+                            storySession.saveState.lastMalnourished = lastMalnourished;
+                            storySession.saveState.malnourished = malnourished;
+                        }
                         for (int i = 0; i < currentGameState.StoryPlayerCount; i++)
                         {
                             if (currentGameState.Players[i].realizedCreature != null)
@@ -235,6 +241,7 @@ namespace RainMeadow
                 story.readyForWin = readyForWin;
                 story.readyForTransition = (StoryGameMode.ReadyForTransition)readyForTransition;
                 story.friendlyFire = friendlyFire;
+                story.individualFood = individualFood;
                 story.region = region;
 
                 story.saveStateString = saveStateString;

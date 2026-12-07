@@ -677,7 +677,8 @@ namespace RainMeadow
             orig(self, creature, world);
             if (isStoryMode(out var storyGameMode) && !self.isNPC)
             {
-                IntVector2 intVector = SlugcatStats.SlugcatFoodMeter(storyGameMode.currentCampaign);
+                if (storyGameMode.individualFood && !self.IsLocal(out _)) return;
+                IntVector2 intVector = SlugcatStats.SlugcatFoodMeter(storyGameMode.individualFood ? storyGameMode.MyFoodSlugcat : storyGameMode.currentCampaign);
                 self.slugcatStats.maxFood = intVector.x;
                 if (self.abstractCreature.world.game.GetStorySession.saveState.malnourished)
                 {
@@ -756,6 +757,10 @@ namespace RainMeadow
                 {
                     return storyGameMode.friendlyFire;
                 }
+                if (box.IDString == "ONLINESHAREFOOD")
+                {
+                    return !storyGameMode.individualFood;
+                }
                 if (box.IDString == "CAMPAIGNSLUGONLY")
                 {
                     return storyGameMode.requireCampaignSlugcat;
@@ -776,6 +781,11 @@ namespace RainMeadow
                 {
                     if (ModManager.JollyCoop) self.manager.rainWorld.options.friendlyFire = c;
                     storyGameMode.friendlyFire = c;
+                    return;
+                }
+                if (box.IDString == "ONLINESHAREFOOD")
+                {
+                    storyGameMode.individualFood = !c;
                     return;
                 }
                 if (box.IDString == "CAMPAIGNSLUGONLY")
@@ -1588,6 +1598,12 @@ namespace RainMeadow
                 string? lastWarpPoint = storyGameMode.myLastWarp?.ToString();
                 if (OnlineManager.lobby.isOwner)
                 {
+                    if (storyGameMode.individualFood && !fromWarpPoint && storyGameMode.AnyClientStarving())
+                    {
+                        RainMeadow.Debug("individual food: a player is starving, going to starve screen");
+                        self.GoToStarveScreen();
+                        return;
+                    }
                     foreach (var player in OnlineManager.players)
                     {
                         if (!player.isMe) player.InvokeOnceRPC(StoryRPCs.GoToWinScreen, malnourished, fromWarpPoint, storyGameMode.myLastDenPos, lastWarpPoint);
@@ -1603,6 +1619,10 @@ namespace RainMeadow
                 { // reset gate status
                     storyGameMode.changedRegions = false;
                     storyGameMode.readyForTransition = StoryGameMode.ReadyForTransition.Closed;
+                }
+                if (storyGameMode.individualFood && !fromWarpPoint)
+                {
+                    malnourished = storyGameMode.LocalWinMalnourished(self, malnourished);
                 }
             }
             orig(self, malnourished, fromWarpPoint);
@@ -1701,6 +1721,10 @@ namespace RainMeadow
         // never, ever have a reason to force grey our buttons. We need those to move on
         private void SleepAndDeathScreen_GetDataFromGame(On.Menu.SleepAndDeathScreen.orig_GetDataFromGame orig, Menu.SleepAndDeathScreen self, Menu.KarmaLadderScreen.SleepDeathScreenDataPackage package)
         {
+            if (isStoryMode(out var story) && story.individualFood && story.myCycleStats != null)
+            {
+                package.characterStats = story.myCycleStats;
+            }
             orig(self, package);
             if (isStoryMode(out _) && self.RippleLadderMode)
             {
@@ -1902,7 +1926,7 @@ namespace RainMeadow
             return null;
         }
 
-        private static SaveState ApplyClientSaveState(SaveState host, SaveState client)
+        private static SaveState ApplyClientSaveState(SaveState host, SaveState client, StoryGameMode storyGameMode)
         {
             // Loading host on-top of client causes duplication of some fields, so let's target exact fields
             host.deathPersistentSaveData.tutorialMessages = client.deathPersistentSaveData.tutorialMessages;
@@ -1910,6 +1934,12 @@ namespace RainMeadow
             host.deathPersistentSaveData.karmaFlowerPosition = client.deathPersistentSaveData.karmaFlowerPosition;
             host.swallowedItems = client.swallowedItems;
             host.unrecognizedSwallowedItems = client.unrecognizedSwallowedItems;
+            if (storyGameMode.individualFood && storyGameMode.myFood >= 0)
+            {
+                host.food = storyGameMode.myFood;
+                host.malnourished = storyGameMode.myMalnourished;
+                host.lastMalnourished = storyGameMode.myLastMalnourished;
+            }
             return host;
         }
 
@@ -1936,7 +1966,7 @@ namespace RainMeadow
                 // This already syncs the denpos
                 var hostSaveState = new SaveState(self.currentSaveState.saveStateNumber, self);
                 hostSaveState.LoadGame(InflateJoarXML(storyGameMode.saveStateString ?? ""), game);
-                self.currentSaveState = ApplyClientSaveState(hostSaveState, self.currentSaveState);
+                self.currentSaveState = ApplyClientSaveState(hostSaveState, self.currentSaveState, storyGameMode);
                 storyGameMode.appliedSaveStateString = storyGameMode.saveStateString;
             }
 
@@ -2089,6 +2119,31 @@ namespace RainMeadow
                 if (storyGameMode.myLastWarp is not null)
                 {
                     self.warpPointTargetAfterWarpPointSave = storyGameMode.myLastWarp; // I think we should clear this on session ended to reset so incoming players arent' dropped at a portal
+                }
+
+                if (storyGameMode.individualFood && game.session is StoryGameSession session)
+                {
+                    var saved = session.characterStats;
+                    storyGameMode.myCycleStats = new SlugcatStats(storyGameMode.MyFoodSlugcat, self.malnourished);
+                    session.characterStats = storyGameMode.myCycleStats;
+                    try
+                    {
+                        orig(self, game, survived, newMalnourished);
+                    }
+                    finally
+                    {
+                        session.characterStats = saved;
+                    }
+
+                    if (survived)
+                    {
+                        self.food = Math.Max(0, self.food);
+                        storyGameMode.myFood = self.food;
+                        storyGameMode.myMalnourished = self.malnourished;
+                        storyGameMode.myLastMalnourished = self.lastMalnourished;
+                        RainMeadow.Debug($"individual food captured: food {self.food}, malnourished {self.malnourished}, last {self.lastMalnourished}");
+                    }
+                    return;
                 }
             }
             orig(self, game, survived, newMalnourished);

@@ -105,6 +105,10 @@ namespace RainMeadow
                         ApplyRippleLevelToSaveState(game.GetStorySession, new UnityEngine.Vector2(1f, 1f));
                 }
             }
+            if (RainMeadow.isStoryMode(out var individualStory) && individualStory.individualFood && !fromWarpPoint)
+            {
+                malnourished = individualStory.LocalWinMalnourished(game, malnourished);
+            }
             game.Win(malnourished, fromWarpPoint);
         }
 

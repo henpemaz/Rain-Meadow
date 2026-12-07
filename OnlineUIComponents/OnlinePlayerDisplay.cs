@@ -14,6 +14,8 @@ namespace RainMeadow
         public List<FLabel> messageLabels = new();
         public FLabel pingLabel;
         public FLabel? scoreLabel;
+        public FoodPipRow? foodPips;
+        public bool mapHeld;
         public PlayerIcon playerIcon;
         public OnlinePlayer player;
         public class Message
@@ -160,6 +162,11 @@ namespace RainMeadow
                 this.scoreLabel.color = Color.white;
             }
 
+            if (RainMeadow.isStoryMode(out _) && FoodPipRow.Available)
+            {
+                this.foodPips = new FoodPipRow(owner.hud.fContainers[0]);
+            }
+
         }
 
         public override void Update()
@@ -171,6 +178,8 @@ namespace RainMeadow
             this.flashIcons = (RainMeadow.rainMeadowOptions.ShowFriends.Value || RainMeadow.rainMeadowOptions.ReadyToContinueToggle.Value) && (owner.PlayerInGate || owner.PlayerInShelter);
 
             bool show = RainMeadow.rainMeadowOptions.ShowFriends.Value || (owner.clientSettings.isMine && onlineTimeSinceSpawn < 120);
+            mapHeld = RainMeadow.isStoryMode(out var storyMode) && storyMode.individualFood && !player.isMe && owner.hud.showKarmaFoodRain;
+            if (mapHeld) show = true;
             int myRippleLayer = owner.abstractPlayer?.world?.game?.ActiveRippleLayer ?? 0;
             if (RainMeadow.isArenaMode(out var a) && (owner.RealizedPlayer?.isCamo == true || myRippleLayer == 1))
             {
@@ -315,7 +324,7 @@ namespace RainMeadow
             else
             {
                 this.username.text = OnlineManager.lobby.clientSettings.TryGetValue(player, out var cs) && cs.isInteracting ? SetTypingUsername() : UsernameGenerator.StreamerModeName(customization.nickname);
-                
+
                 if (RainMeadow.rainMeadowOptions.ShowPingLocation.Value == 0)
                 {
                     this.pingLabel.x = pos.x + (this.username._textRect.width / 2) + 20f; // Position after the username
@@ -367,6 +376,26 @@ namespace RainMeadow
                 }
             }
 
+            if (this.foodPips != null)
+            {
+                if (mapHeld && owner.clientSettings.TryGetData<StoryClientSettingsData>(out var foodData))
+                {
+                    var pipState = owner.abstractPlayer?.state as PlayerState;
+                    int food = pipState?.foodInStomach ?? 0;
+                    int quarters = pipState?.quarterFoodPoints ?? 0;
+                    var meter = SlugcatStats.SlugcatFoodMeter(customization.playingAs);
+                    int maxFood = meter.x;
+                    int need = foodData.malnourished ? meter.x : meter.y;
+                    Color pipColor = food >= need ? Color.white : (!foodData.malnourished && food >= 1 ? Color.yellow : new Color(1f, 0.25f, 0.25f));
+                    this.foodPips.Set(maxFood, need, food, quarters, pipColor);
+                    this.foodPips.Draw(this.username.x - this.username._textRect.width / 2f - 8f, this.username.y, num);
+                }
+                else
+                {
+                    this.foodPips.Draw(-1000f, -1000f, 0f);
+                }
+            }
+
             this.arrowSprite.alpha = num;
             playerIcon.Alpha = num;
             if (this.messageQueue.Count > 0 && (flashIcons || RainMeadow.rainMeadowOptions.ShowFriends.Value))
@@ -415,6 +444,10 @@ namespace RainMeadow
             if (this.scoreLabel != null)
             {
                 this.scoreLabel.RemoveFromContainer();
+            }
+            if (this.foodPips != null)
+            {
+                this.foodPips.Remove();
             }
         }
     }

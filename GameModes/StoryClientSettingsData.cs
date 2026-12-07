@@ -7,12 +7,16 @@ namespace RainMeadow
         public bool readyForWin;
         public bool readyForTransition;
         public bool isDead;
+        public bool malnourished;
+        public bool starving;
 
         public void Sanitize()
         {
             readyForWin = false;
             readyForTransition = false;
             isDead = false;
+            malnourished = false;
+            starving = false;
         }
 
         public override EntityDataState MakeState(OnlineEntity onlineEntity, OnlineResource inResource)
@@ -28,6 +32,10 @@ namespace RainMeadow
             public bool readyForTransition;
             [OnlineField(group = "game")]
             public bool isDead;
+            [OnlineField(group = "game")]
+            public bool malnourished;
+            [OnlineField(group = "game")]
+            public bool starving;
 
             public State() { }
             public State(StoryClientSettingsData storyClient) : base()
@@ -35,6 +43,8 @@ namespace RainMeadow
                 readyForWin = storyClient.readyForWin;
                 readyForTransition = storyClient.readyForTransition;
                 isDead = storyClient.isDead;
+                malnourished = storyClient.malnourished;
+                starving = storyClient.starving;
             }
 
             public override Type GetDataType()
@@ -48,6 +58,8 @@ namespace RainMeadow
                 storyClientData.readyForWin = readyForWin;
                 storyClientData.readyForTransition = readyForTransition;
                 storyClientData.isDead = isDead;
+                storyClientData.malnourished = malnourished;
+                storyClientData.starving = starving;
             }
         }
     }

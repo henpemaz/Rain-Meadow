@@ -23,6 +23,12 @@ namespace RainMeadow
         }
         public ReadyForTransition readyForTransition = ReadyForTransition.Closed;
         public bool friendlyFire = false;
+        public bool individualFood = false;
+        public int myFood = -1;
+        public bool myMalnourished;
+        public bool myLastMalnourished;
+        public SlugcatStats? myCycleStats;
+        public SlugcatStats.Name MyFoodSlugcat => avatarSettings[0].playingAs;
         public string? defaultDenPos;
         public string? region = null;
         public SlugcatStats.Name currentCampaign;
@@ -88,12 +94,50 @@ namespace RainMeadow
             maximumRippleLevel = 0.0f;
             spinningTopEncounters = new();
             appliedSaveStateString = null;
+            myFood = -1;
+            myMalnourished = false;
+            myLastMalnourished = false;
+            myCycleStats = null;
             hostRippleRaiser = new();
             this.ResetOverWorld();
 
         }
 
         public bool canJoinGame => isInGame && !changedRegions && readyForTransition == ReadyForTransition.Closed && !readyForWin;
+
+        public bool LocalWinMalnourished(RainWorldGame game, bool fallback)
+        {
+            bool foundPlayer = false;
+            foreach (var ac in game.Players)
+            {
+                if (ac?.realizedCreature is Player p && !p.dead && p.room != null)
+                {
+                    foundPlayer = true;
+                    if (p.FoodInRoom(p.room, false) < p.slugcatStats.foodToHibernate) return true;
+                }
+            }
+            return !foundPlayer && fallback;
+        }
+
+        public bool IsLocalStarving(Room room)
+        {
+            if (!individualFood || room.game.session is not StoryGameSession session) return false;
+            bool malnourished = session.saveState.malnourished;
+            foreach (var ac in room.game.Players)
+            {
+                if (ac?.realizedCreature is Player p && !p.dead && !p.playerState.permaDead && ac.Room == room.abstractRoom)
+                {
+                    if (p.FoodInRoom(room, false) < (malnourished ? p.slugcatStats.maxFood : 1)) return true;
+                }
+            }
+            return false;
+        }
+
+        public bool AnyClientStarving()
+        {
+            if (!individualFood) return false;
+            return lobby.clientSettings.Values.Where(cs => cs.inGame).Select(cs => cs.GetData<StoryClientSettingsData>()).Any(scs => scs.starving && !scs.isDead);
+        }
 
         public bool saveToDisk = false;
 
@@ -225,6 +269,10 @@ namespace RainMeadow
 
             // could switch this based on rules? any vs all
             storyClientData.isDead = avatars.All(a => a.abstractCreature.state is PlayerState state && (state.dead || state.permaDead));
+            if (RWCustom.Custom.rainWorld.processManager.currentMainLoop is RainWorldGame { session: StoryGameSession storySession })
+            {
+                storyClientData.malnourished = storySession.saveState.malnourished;
+            }
 
             if (lobby.isOwner && lobby.clientSettings.Values.Where(cs => cs.inGame) is var inGameClients && inGameClients.Any())
             {

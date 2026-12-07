@@ -870,6 +870,7 @@ namespace RainMeadow
             if (storyGameMode is not null && StoryRPCs.RPCcloseShelter)
             {
                 storyGameMode.storyClientData.readyForWin = true;
+                storyGameMode.storyClientData.starving = storyGameMode.IsLocalStarving(self.room);
             }
             else if (storyGameMode is not null && !self.Broken)
             {
@@ -954,6 +955,7 @@ namespace RainMeadow
                 if (ready_for_win)
                 {
                     storyGameMode.storyClientData.readyForWin = true;
+                    storyGameMode.storyClientData.starving = storyGameMode.IsLocalStarving(self.room);
                 }
 
                 if (!(ready_for_win && starving && OnlineManager.lobby.isOwner))
