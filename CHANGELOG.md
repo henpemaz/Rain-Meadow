@@ -8,13 +8,15 @@
 - Fixed the scarf not falling off Watcher while activating camo
 - Fixed Meadow tracks not getting announed
 - The countdown timer now displays the current round number and total number of rounds
+- Team Battle: Fixed the Overseer Spectator not being sorted to the bottom of the scoreboard
 
 ## Chat
 - Added the ability to clear chat manually. When chat is open, hold CTRL+D
+- Fixed an issue with death messages where the attributed kill was incorrect ("X was slain by Z")
 
 ## Engine
 - Fixes a few scenarios that could lead to a black screen of doom
-- Slugpups can move while the spectate menu is open with Stop Inputs While Spectating enabled
+- Fixed Slugpups staying still while spectate menu was open with Stop Inputs While Spectating enabled
 - Fixed a LAN player being removed again and again while it was already being removed, after the host dropped
 - Fixed Firebugs, they now switch to their aggressive state correctly
 - Fixed FireEgg visuals
@@ -26,12 +28,11 @@
 - Added ??? during the Anniversary event
 
 ## General
+- Improved startup time (thanks @Five Blue Moons!)
+  - Optimized registering RPCs (up to ~2700% faster) and online states (up to ~100% faster)
+  - Total Rain Meadow load time up to ~20% faster 
 - Added the rainbow for capes and scarves during the Anniversary event
 
-## General
-- Improved startup time
-  - Optimized registering RPCs (up to ~2700% faster) and online states (up to ~100% faster)
-  - Total Rain Meadow load time up to ~20% faster
 ## Story
 - Fixed players losing control when swimming from Moon's heart to Bitter Aerie
 - Fixed an extra food pip being awarded when a guest fills a pip with fractional food
@@ -45,6 +46,10 @@
 
 ## Meadow
 - Fixed collectibles not respawning when re-entering a region occupied by other users
+
+## Moderation
+- Added a new Moderation button on the Lobby Select Menu (next to Credits), and in Arena (near bottom right)
+  - You can now select players you've recently played with to ban/unban them from your future lobbies
 
 # Release 1.16.3
 ## General
