@@ -32,6 +32,7 @@
   - Optimized registering RPCs (up to ~2700% faster) and online states (up to ~100% faster)
   - Total Rain Meadow load time up to ~20% faster 
 - Added the rainbow for capes and scarves during the Anniversary event
+- Updated the Credits button to have artwork and a list of playtesters
 
 ## Story
 - Fixed players losing control when swimming from Moon's heart to Bitter Aerie
