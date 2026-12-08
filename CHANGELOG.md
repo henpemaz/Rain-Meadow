@@ -9,6 +9,12 @@
 - Fixed Meadow tracks not getting announed
 - The countdown timer now displays the current round number and total number of rounds
 - Team Battle: Fixed the Overseer Spectator not being sorted to the bottom of the scoreboard
+- Gourmand has been given 2 new arena settings :
+  - "Lethal Gourmand Roll", which if disabled makes roll hit apply heavy stun and great knockback instead of damage
+  - "Lethal Gourmand Impact", which if disabled makes impact apply heavy stun and great knockback instead of damage
+- Artificer's parry is not bypassed by state lag when "Arti Parry Leniency" is enabled
+- Watcher has an additional 5 seconds cooldown between summons
+- Watcher's camo summon tax has been increased to 0.65
 
 ## Chat
 - Added the ability to clear chat manually. When chat is open, hold CTRL+D
