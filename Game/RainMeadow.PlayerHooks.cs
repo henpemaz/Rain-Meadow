@@ -219,7 +219,7 @@ public partial class RainMeadow
                     || player.abstractCreature.GetOnlineCreature() is not OnlineCreature onlineCreature
                     || !onlineCreature.isMine) return; // We don't fire if the parry isn't from the client
 
-                RainMeadow.Debug($"ARTI PARRY !! {onlineCreature}, {onlineWeapon}, {onlineWeapon.owner}, Frame {Mathf.RoundToInt(ARTI_PARRY_MAX_COOLDOWN - player.pyroParryCooldown)}");
+                RainMeadow.Debug($"ARTI PARRY !! {onlineCreature}, {onlineWeapon}, {onlineWeapon.owner}, Frame {Mathf.RoundToInt(ARTI_PARRY_MAX_COOLDOWN - player.pyroParryCooldown + 1)}");
 
                 RealizedWeaponState? realizedWeaponState = GetAppropriateWeaponState(onlineWeapon);
                 if (realizedWeaponState is null)

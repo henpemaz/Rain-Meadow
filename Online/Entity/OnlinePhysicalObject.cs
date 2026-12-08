@@ -626,7 +626,7 @@ namespace RainMeadow
                         && !ArtiParryRPCExcept)
                     {
                         // Anti Arti parry bypass (with state lag weapon could bypass the parry range)
-                        RainMeadow.Debug($"ARTI PARRY (almost bypassed by RPC) !! {player.abstractCreature.GetOnlineCreature()}, {this}, {owner}, Frame {Mathf.RoundToInt(RainMeadow.ARTI_PARRY_MAX_COOLDOWN - player.pyroParryCooldown)}");
+                        RainMeadow.Debug($"ARTI PARRY (almost bypassed by RPC) !! {player.abstractCreature.GetOnlineCreature()}, {this}, {owner}, Frame {Mathf.RoundToInt(RainMeadow.ARTI_PARRY_MAX_COOLDOWN - player.pyroParryCooldown + 1)}");
                         weapon.ChangeMode(Weapon.Mode.Free);
                         weapon.firstChunk.vel = Custom.DegToVec(Custom.AimFromOneVectorToAnother(player.mainBodyChunk.pos, weapon.firstChunk.pos)) * 20f;
                         weapon.SetRandomSpin();
