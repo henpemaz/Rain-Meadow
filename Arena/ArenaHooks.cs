@@ -204,7 +204,60 @@ namespace RainMeadow
             IL.ShortcutHandler.Update += ShortcutHandler_Update_DontYouDareSkipTheWait;
             IL.ArenaBehaviors.StartBump.Update += StartBump_Update_StartTheBumpWhenEveryoneIsReady;
 
+            IL.Player.Collide += Player_Collide_GourmandNerf;
+
             DrownHooks();
+        }
+
+        private void Player_Collide_GourmandNerf(ILContext il)
+        {
+            ILCursor cursor = new(il);
+            try
+            {
+                // Lethal Gourmand Roll
+                if (cursor.TryGotoNext(MoveType.Before, i => i.MatchCallvirt<Creature>(nameof(Creature.Violence)))
+                    && cursor.TryGotoPrev(MoveType.After, i => i.MatchLdcR4(1f)))
+                {
+                    // Don't deal damage if it's against a slugcat
+                    cursor.Emit(OpCodes.Ldarg_1);
+                    cursor.EmitDelegate((float orig, PhysicalObject otherObject) =>
+                        {
+                            if (isArenaMode(out var arenaOnline)
+                                && !arenaOnline.gourmLethalRoll
+                                && otherObject is Player)
+                            {
+                                return 0f;
+                            }
+                            return orig;
+                        }
+                    );
+
+                    cursor.GotoNext(MoveType.After, i => i.MatchCallvirt<Creature>(nameof(Creature.Violence)));
+                }
+
+                // Lethal Gourmand Impact
+                if (cursor.TryGotoNext(MoveType.Before, i => i.MatchCallvirt<Creature>(nameof(Creature.Violence)))
+                    && cursor.TryGotoPrev(MoveType.After, i => i.MatchLdloc(7)))
+                {
+                    // Deal extra stun if it's against a slugcat
+                    cursor.Emit(OpCodes.Ldarg_1);
+                    cursor.EmitDelegate((float orig, PhysicalObject otherObject) =>
+                        {
+                            if (isArenaMode(out var arenaOnline)
+                                && !arenaOnline.gourmLethalRoll
+                                && otherObject is Player)
+                            {
+                                return 0f;
+                            }
+                            return orig;
+                        }
+                    );
+                }
+            }
+            catch (Exception ex)
+            {
+                Error("Could not find IL hook : "+ ex);
+            }
         }
 
         private void StartBump_Update_StartTheBumpWhenEveryoneIsReady(ILContext il)
@@ -666,14 +719,16 @@ namespace RainMeadow
         private const float VANILLA_ARTI_PARRY_RANGE = 300f;
         private const float VANILLA_ARTI_STUN_RANGE = 200f;
         private const float VANILLA_ARTI_STUNTHROUGH_RANGE = 60f;
-        private const float ARTI_PARRY_MAX_COOLDOWN = 40f;
-        private const int ARTI_PARRY_EXTRA_FRAMES = 4;
-        private bool IsArtiInExtraParryFrames(Player player) => isArenaMode(out var arenaOnline)
+        public const float ARTI_PARRY_MAX_COOLDOWN = 40f;
+        private const int ARTI_PARRY_LENIENT_FRAMES = 4;
+        public static bool IsArtiInExtraParryFrames(Player player) => IsArtiInLenientParryFrames(player)
+            && player.pyroParryCooldown != ARTI_PARRY_MAX_COOLDOWN;
+        public static bool IsArtiInLenientParryFrames(Player player) => isArenaMode(out var arenaOnline)
             && player.IsLocal()
             && arenaOnline.artiParryLeniency
             && arenaOnline.artiParryDistanceMult > 0
-            && player.pyroParryCooldown < ARTI_PARRY_MAX_COOLDOWN
-            && player.pyroParryCooldown > (ARTI_PARRY_MAX_COOLDOWN - ARTI_PARRY_EXTRA_FRAMES);
+            && player.pyroParryCooldown <= ARTI_PARRY_MAX_COOLDOWN
+            && player.pyroParryCooldown > (ARTI_PARRY_MAX_COOLDOWN - ARTI_PARRY_LENIENT_FRAMES);
         private void Player_ClassMechanicsArtificer_ArtificerConfiguration(ILContext il)
         {
             try

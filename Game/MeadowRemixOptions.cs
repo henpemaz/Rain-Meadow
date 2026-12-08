@@ -56,6 +56,9 @@ public class RainMeadowOptions : OptionInterface
     public readonly Configurable<bool> ArenaMonkShield;
     public readonly Configurable<bool> WeaponCollisionFix;
 
+    public readonly Configurable<bool> GourmandLethalRoll;
+    public readonly Configurable<bool> GourmandLethalImpact;
+
     public readonly Configurable<bool> EnableBombs;
     public readonly Configurable<bool> EnableCorpseGrab;
     public readonly Configurable<bool> EnableBees;
@@ -235,6 +238,9 @@ public class RainMeadowOptions : OptionInterface
         AmoebaDuration = config.Bind("AmoebaDuration", 7);
         AmoebaControl = config.Bind("AmoebaControl", false);
         FriendlyFire = config.Bind("FriendlyFire", false);
+
+        GourmandLethalRoll = config.Bind("GourmandLethalRoll", false);
+        GourmandLethalImpact = config.Bind("GourmandLethalImpact", true);
 
         ArenaWatcherRippleLevel = config.Bind("ArenaWatcherRippleLevel", 1);
         ArenaWatcherFullInvisibleInRippleSpace = config.Bind("ArenaWatcherFullInvisibleInRippleSpace", false);

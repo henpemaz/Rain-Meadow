@@ -201,6 +201,34 @@ namespace RainMeadow
             BodyChunk? hitChunk = victimChunkIndex < 255 ? creature.bodyChunks[victimChunkIndex] : null;
             creature.Violence(onlineVillain?.apo.realizedObject.firstChunk, directionAndMomentum, hitChunk, victimAppendage, damageType, damage, stunBonus);
             if (creature.State is HealthState hs2) RainMeadow.Debug($"health became {hs2.health}");
+
+            if (RainMeadow.isArenaMode(out var arenaOnline)
+                && ModManager.MSC
+                && creature is Player player
+                && onlineVillain?.apo.realizedObject is Player gourmand
+                && gourmand.SlugCatClass == MoreSlugcats.MoreSlugcatsEnums.SlugcatStatsName.Gourmand
+                && damageType == Creature.DamageType.Blunt)
+            {
+                if (stunBonus == 120f) // exactly 120f means it comes from a roll
+                {
+                    if (!arenaOnline.gourmLethalRoll)
+                    {
+                        // force heavy stun + extra vel
+                        player.LoseAllGrasps(); 
+                        player.mainBodyChunk.vel.y += UnityEngine.Random.Range(12.5f, 17.5f);
+                        player.mainBodyChunk.vel.x *= 1.25f;
+                    }
+                }
+                else
+                {
+                    if (!arenaOnline.gourmLethalRoll)
+                    {
+                        // force heavy stun + extra vel
+                        player.LoseAllGrasps();
+                        player.mainBodyChunk.vel *= 1.5f;
+                    }
+                }
+            }
         }
 
 

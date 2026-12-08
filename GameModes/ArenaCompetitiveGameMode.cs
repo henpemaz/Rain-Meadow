@@ -54,6 +54,8 @@ namespace RainMeadow
         public bool enableBees = RainMeadow.rainMeadowOptions.EnableBees.Value;
         public bool enableCorpseGrab = RainMeadow.rainMeadowOptions.EnableCorpseGrab.Value;
         public bool enableOverseer = RainMeadow.rainMeadowOptions.EnableOverseer.Value;
+        public bool gourmLethalRoll = RainMeadow.rainMeadowOptions.GourmandLethalRoll.Value;
+        public bool gourmLethalImpact = RainMeadow.rainMeadowOptions.GourmandLethalImpact.Value;
 
         public bool piggyBack = RainMeadow.rainMeadowOptions.EnablePiggyBack.Value;
         public bool amoebaControl = RainMeadow.rainMeadowOptions.AmoebaControl.Value;
