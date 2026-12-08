@@ -244,7 +244,7 @@ namespace RainMeadow
                     cursor.EmitDelegate((float orig, PhysicalObject otherObject) =>
                         {
                             if (isArenaMode(out var arenaOnline)
-                                && !arenaOnline.gourmLethalRoll
+                                && !arenaOnline.gourmLethalImpact
                                 && otherObject is Player)
                             {
                                 return 0f;
