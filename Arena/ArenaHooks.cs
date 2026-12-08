@@ -1082,6 +1082,7 @@ namespace RainMeadow
             if (slowDownCharge)
             {
                 self.camoCharge = Mathf.Min(self.camoCharge + 0.7f, self.usableCamoLimit);
+                self.dynamicWarpCooldown = dynamicWarpMaxCooldown; 
             }
         }
 
@@ -1733,7 +1734,7 @@ namespace RainMeadow
             }
         }
 
-        private const float voidSpawnTax = 0.5f; //change it when tax changes
+        private const float voidSpawnTax = 0.65f; //change it when tax changes
         private const int dynamicWarpMaxCooldown = 200;
         public void CamoMeter_Update(On.Watcher.CamoMeter.orig_Update orig, Watcher.CamoMeter self)
         {
@@ -1778,13 +1779,11 @@ namespace RainMeadow
                     if (arena.voidMasterEnabled)
                     {
                         VoidSpawn? voidSpawn = self.Player.room?.voidSpawns?.Find(x => x.IsLocal() && x.behavior != null);
-                        float summonCooldown = Mathf.Clamp01((dynamicWarpMaxCooldown - self.Player.dynamicWarpCooldown)/(float)dynamicWarpMaxCooldown);
-                        float amoebaCooldown = voidSpawn is not null
-                            ? Mathf.Clamp01((arena.amoebaDuration * 40f - voidSpawn.timeUntilFadeout)/(arena.amoebaDuration * 40f))
-                            : 1;
+                        float maxCooldown = dynamicWarpMaxCooldown + arena.amoebaDuration * 40f;
+                        float summonCooldown = Mathf.InverseLerp(maxCooldown, 0, self.Player.dynamicWarpCooldown + (voidSpawn?.timeUntilFadeout ?? 0));
                         float taxPaid = self.full > voidSpawnTax ? 1 : 0;
 
-                        float overhaulCooldown = Mathf.Min(summonCooldown, amoebaCooldown, taxPaid);
+                        float overhaulCooldown = Mathf.Min(summonCooldown, taxPaid);
 
                         self.percentLimited = Mathf.Lerp(self.percentLimited, self.full * overhaulCooldown, 0.25f);
                         self.animSpeed = Mathf.Lerp(
