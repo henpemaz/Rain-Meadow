@@ -213,17 +213,17 @@ namespace RainMeadow
                 {
                     if (!arenaOnline.gourmLethalRoll)
                     {
-                        // force heavy stun + extra vel
+                        // forces heavy stun + extra vel
                         player.LoseAllGrasps(); 
                         player.mainBodyChunk.vel.y += UnityEngine.Random.Range(12.5f, 17.5f);
                         player.mainBodyChunk.vel.x *= 1.25f;
                     }
                 }
-                else
+                else // else it comes from impact
                 {
-                    if (!arenaOnline.gourmLethalRoll)
+                    if (!arenaOnline.gourmLethalImpact)
                     {
-                        // force heavy stun + extra vel
+                        // forces heavy stun + extra vel
                         player.LoseAllGrasps();
                         player.mainBodyChunk.vel *= 1.5f;
                     }
