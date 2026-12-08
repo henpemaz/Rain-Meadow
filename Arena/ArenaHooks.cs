@@ -1734,7 +1734,7 @@ namespace RainMeadow
             }
         }
 
-        private const float voidSpawnTax = 0.65f; //change it when tax changes
+        private const float voidSpawnTax = 0.5f; //change it when tax changes
         private const int dynamicWarpMaxCooldown = 200;
         public void CamoMeter_Update(On.Watcher.CamoMeter.orig_Update orig, Watcher.CamoMeter self)
         {
