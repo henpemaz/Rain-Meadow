@@ -48,6 +48,9 @@ namespace RainMeadow
         public static OnlineCreature? GetOnlineCreature(this AbstractCreature ac) => GetOnlineObject(ac) as OnlineCreature;
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static OnlinePlayer? GetAvatarOwner(this AbstractCreature ac) => GetOnlineCreature(ac) is OnlineCreature { isAvatar: true } oc ? oc.owner : OnlineCreature.avatarOwners.TryGetValue(ac, out var p) ? p : null;
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool GetOnlineCreature(this AbstractCreature apo, out OnlineCreature? oc) => (oc = GetOnlineCreature(apo)) is not null;
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -316,6 +319,11 @@ namespace RainMeadow
                 targetPoint.y >= rect.yMin &&
                 targetPoint.y <= rect.yMax) return targetPoint;
 
+            return rect.GetClosestPointOnEdgeAlongLineFromCenter(targetPoint);
+        }
+
+        public static Vector2 GetClosestPointOnEdgeAlongLineFromCenter(this Rect rect, Vector2 targetPoint)
+        {
             float halfWidth = rect.width * 0.5f;
             float halfHeight = rect.height * 0.5f;
             targetPoint -= rect.center; // from center
@@ -337,6 +345,12 @@ namespace RainMeadow
         public static Color SafeColorRange(this Color valuecolor)
         {
             return new Color(Mathf.Clamp(valuecolor.r, 1f / 255f, 1f), Mathf.Clamp(valuecolor.g, 1f / 255f, 1f), Mathf.Clamp(valuecolor.b, 1f / 255f, 1f));
+        }
+
+        public static IEnumerable<Assembly> FindReferencingAssemblies(this Assembly assembly)
+        {
+            return AppDomain.CurrentDomain.GetAssemblies()
+                .Where(asm => asm.GetReferencedAssemblies().Any(name => name.Name == assembly.GetName().Name));
         }
 
         public static Type[] GetTypesSafely(this Assembly assembly)

@@ -398,7 +398,7 @@ namespace RainMeadow
                     {
                         int i = 0;
                         if (!(RWCustom.Custom.rainWorld.processManager.currentMainLoop is RainWorldGame game)) return;
-                        foreach (Room shelter in game.world.activeRooms.Where(x => x.shelterDoor != null))
+                        foreach (Room shelter in game.world.activeRooms.Where(x => x.shelterDoor != null && x.game.Players.Any(ac => ac != null && !ac.state.dead && ac.Room == x.abstractRoom)))
                         {
                             RPCcloseShelter = true;
                             shelter.shelterDoor.Close();

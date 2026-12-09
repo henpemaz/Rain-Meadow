@@ -835,7 +835,7 @@ Scavenger Bomb|Bombe de Farfouilleur
 Joke Rifle|Fusil d'Avril
 Meadow Coin|Coin Meadow
 Rainbow Cape|Cape arc-en-ciel
-Event Gags:|Gags d'Événement :
+Events:|Événements :
 The Steam invite feature is currently unstable, and may not work properly. <LINE> Consider using a public lobby with a password instead.|La fonctionnalité d'invitation Steam est actuellement instable, et peut ne pas fonctionner correctement.<LINE>Considez d'utiliser un salon public protégé par un mot de passe à la place.
 View post-Game Stats|Voir les stats post-partie
 

@@ -1222,7 +1222,7 @@ public partial class RainMeadow
             if (self.controller is null && self.room.world.game.cameras[0]?.hud is HUD.HUD hud
                 && (hud.textPrompt?.pausedMode is true
                     || RMOverlayHUDMenu.GetOverlay()?.isFocusedOnMenu is true
-                    || (hud.parts.OfType<SpectatorHud>().Any(x => x.isActive)
+                    || (!self.isNPC && hud.parts.OfType<SpectatorHud>().Any(x => x.isActive)
                         && RainMeadow.rainMeadowOptions.StopMovementWhileSpectateOverlayActive.Value)))
             {
                 GameplayOverrides.StopPlayerMovement(self);
@@ -1369,8 +1369,11 @@ public partial class RainMeadow
 
         if (OnlineManager.lobby != null && self.objectInStomach != null)
             self.objectInStomach.pos = self.abstractCreature.pos;
-        if (isStoryMode(out var gameMode) && self.abstractCreature.IsLocal() && !self.isNPC)
+        if (isStoryMode(out var gameMode) && self.abstractCreature.IsLocal() && !self.isNPC && gameMode.readyResetClock != self.abstractCreature.world.game.clock)
+        {
             gameMode.storyClientData.readyForWin = false;
+            gameMode.readyResetClock = self.abstractCreature.world.game.clock;
+        }
         float wasSleepCurlUp = self.sleepCurlUp;
 
         orig(self, eu);
@@ -1814,6 +1817,7 @@ public partial class RainMeadow
     }
 
     public static bool sUpdateFood = true;
+    private Player? addingQuarterFood;
 
     private void Player_AddQuarterFood(On.Player.orig_AddQuarterFood orig, Player self)
     {
@@ -1835,7 +1839,17 @@ public partial class RainMeadow
         var state = (isStoryMode(out _) && !self.isNPC) ? (PlayerState)self.abstractCreature.world.game.Players[0].state : (PlayerState)self.State;
         var origFood = state.foodInStomach * 4 + state.quarterFoodPoints;
 
-        orig(self);
+        // The fourth quarter calls AddFood(1). Report the combined change from this hook.
+        var previousPlayer = addingQuarterFood;
+        addingQuarterFood = self;
+        try
+        {
+            orig(self);
+        }
+        finally
+        {
+            addingQuarterFood = previousPlayer;
+        }
 
         if (self.isNPC) return;
         if (!OnlineManager.lobby.isOwner && OnlineManager.lobby.gameMode is StoryGameMode)
@@ -1886,7 +1900,7 @@ public partial class RainMeadow
         orig(self, add);
 
         if (self.isNPC) return;
-        if (!OnlineManager.lobby.isOwner && OnlineManager.lobby.gameMode is StoryGameMode)
+        if (addingQuarterFood != self && !OnlineManager.lobby.isOwner && OnlineManager.lobby.gameMode is StoryGameMode)
         {
             var newFood = state.foodInStomach * 4 + state.quarterFoodPoints;
             if (newFood != origFood) OnlineManager.lobby.owner.InvokeRPC(StoryRPCs.ChangeFood, (short)(newFood - origFood));

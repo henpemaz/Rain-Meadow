@@ -6,29 +6,54 @@
 - Fixed the Arena cosmetic toggle not disabling all Meadow cosmetics
 - Added the Arena cosmetic toggle from Remix into the Arena lobby menu instead for easier management
 - Fixed the scarf not falling off Watcher while activating camo
+- Fixed Meadow tracks not getting announed
+- The countdown timer now displays the current round number and total number of rounds
+- Team Battle: Fixed the Overseer Spectator not being sorted to the bottom of the scoreboard
 
 ## Chat
 - Added the ability to clear chat manually. When chat is open, hold CTRL+D
+- Fixed an issue with death messages where the attributed kill was incorrect ("X was slain by Z")
 
 ## Engine
+- Fixes a few scenarios that could lead to a black screen of doom
+- Fixed Slugpups staying still while spectate menu was open with Stop Inputs While Spectating enabled
+- Fixed a LAN player being removed again and again while it was already being removed, after the host dropped
 - Fixed Firebugs, they now switch to their aggressive state correctly
 - Fixed FireEgg visuals
 - Fixed Jellyfish sometimes stunning the thrower on other player's screens causing it to appear deactivated.
+- Fixed synced ExtEnum added mid-game leading to crashes
 
 ## Expedition
 - Added Expedition! Thanks @r3nsen!
 - Added ??? during the Anniversary event
 
+## General
+- Improved startup time (thanks @Five Blue Moons!)
+  - Optimized registering RPCs (up to ~2700% faster) and online states (up to ~100% faster)
+  - Total Rain Meadow load time up to ~20% faster 
+- Added the rainbow for capes and scarves during the Anniversary event
+- Updated the Credits button to have artwork and a list of playtesters
+
 ## Story
+- Fixed players sometimes waking up in a different shelter than the one they slept in
+- Fixed shelters not closing for players with multiple slugcats when one of them was dead (Jolly)
+- Fixed a starving host closing every shelter before the other players were inside
+- Fixed players losing control when swimming from Moon's heart to Bitter Aerie
+- Fixed an extra food pip being awarded when a guest fills a pip with fractional food
 - Significantly cut network bandwidth, especially when playing on larger save files
 - Fixed a bug that cause pups to break gates
 - Fixed pups sending players though the walls when players find them in shelters
 - Fixed pups blocking shelters to close when appearing inside them
 - Pups no longer duplicate per player
 - Synced pup's foodbar 
+- Fixed karma, food and cycle resetting for players still in the cycle while the host waits in a menu
 
-## Engine
-- Fixed synced ExtEnum added mid-game making Rain Meadow throw
+## Meadow
+- Fixed collectibles not respawning when re-entering a region occupied by other users
+
+## Moderation
+- Added a new Moderation button on the Lobby Select Menu (next to Credits), and in Arena (near bottom right)
+  - You can now select players you've recently played with to ban/unban them from your future lobbies
 
 # Release 1.16.3
 ## General
@@ -66,6 +91,15 @@
 - Fixed a bug where spears created unexpected latency
 
 # Release 1.16.0
+
+## General
+- Improved name tag positioning
+  - Fixed name tag position being behind by an extra tick
+  - Fixed name tag being offset incorrectly when pointing at a player in a neighboring room
+  - Fixed incorrect lerping logic
+  - Fixed an edge case in positioning logic that would sometimes cause it to go closer to the edge of the screen than intended
+  - Fixed positioning logic for far away players
+  - Improved positioning for players really close to edges of the screen
 
 ## Story
 - Fixed gates starting region transitions before all players are ready and closing the middle door before all players have crossed

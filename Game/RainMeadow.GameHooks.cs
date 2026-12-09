@@ -79,6 +79,30 @@ namespace RainMeadow
             On.GlobalRain.InitDeathRain += GlobalRain_InitDeathRain;
 
             On.GameSession.ctor += GameSession_ctor_ClearChatOnNewSession;
+
+            IL.Music.MultiplayerDJ.PlayNext += MultiplayerDJ_PlayNext;
+        }
+
+        // HACK but much easier than messing with the existing if statement
+        private void MultiplayerDJ_PlayNext(ILContext il)
+        {
+            var c = new ILCursor(il);
+
+            c.GotoNext(MoveType.Before,
+                x => x.MatchLdloc(0),
+                x => x.MatchLdlen(),
+                x => x.MatchConvI4(),
+                x => x.MatchLdcI4(1),
+                x => x.MatchBle(out _));
+
+            c.Emit(OpCodes.Ldloca, 0);
+            c.EmitDelegate((ref string[] array) =>
+            {
+                if (array.Length == 1 && !string.IsNullOrWhiteSpace(array[0]))
+                {
+                    array = [array[0], array[0]];
+                }
+            });
         }
 
         private void GameSession_ctor_ClearChatOnNewSession(On.GameSession.orig_ctor orig, GameSession self, RainWorldGame game)
@@ -680,13 +704,29 @@ namespace RainMeadow
                 }
                 if (self.manager.upcomingProcess != ProcessManager.ProcessID.MainMenu) // quit directly, otherwise wait release
                 {
-                    while (OnlineManager.lobby.overworld.isAvailable)
+                    var overworld = OnlineManager.lobby.overworld;
+                    float waitStart = UnityEngine.Time.realtimeSinceStartup; // realtime, this all runs inside one frame
+                    bool evictedStragglers = false;
+                    while (overworld.isAvailable)
                     {
                         OnlineManager.ForceLoadUpdate();
+
+                        // After a grace period, drop whoever's still
+                        // blocking due to failed ack
+                        if (!evictedStragglers && OnlineManager.lobby.isOwner
+                            && UnityEngine.Time.realtimeSinceStartup - waitStart > OverworldReleaseTimeoutSeconds)
+                        {
+                            evictedStragglers = true;
+                            var evicted = overworld.EvictRemoteParticipants(p => p.hasLeft || !overworld.HasAckedLatestState(p));
+                            Error($"Overworld release stuck for {OverworldReleaseTimeoutSeconds}s, evicted unresponsive: {string.Join(", ", evicted)}");
+                        }
                     }
                 }
             }
         }
+
+        /// <summary>How long the host waits on the overworld release at game shutdown before evicting unresponsive participants.</summary>
+        private const float OverworldReleaseTimeoutSeconds = 10f;
 
         // Don't activate rooms on other slugs moving around, dumbass
         private void ShortcutHandler_SuckInCreature(ILContext il)

@@ -976,6 +976,6 @@ Silver|Серебряный
 Gold|Золотой
 Days remaining|Осталось дней
 Special event|Специальное событие
-Event Gags:|Приколы по событию:
+Events:|События:
 Anniversary Gags:|Приколы на годовщину:
 You just won 1,000 Meadow coins!!|Ты только что сорвал куш в размере 1,000 Meadow монет!!
