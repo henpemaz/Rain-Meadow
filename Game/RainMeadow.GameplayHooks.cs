@@ -93,7 +93,7 @@ namespace RainMeadow
                 if (roomSession != null && roomSession.isOwner)
                 {
                     orig(self, pos, branchingChance, size, effectRadius, killRadius, delayFrames);
-                    foreach(var player in roomSession.participants)
+                    foreach (var player in roomSession.participants)
                     {
                         if (player.isMe) continue;
                         player.InvokeRPC(RPCs.LightingMakerStrike, roomSession, pos, branchingChance, size, effectRadius, killRadius, delayFrames);
@@ -114,14 +114,14 @@ namespace RainMeadow
                     if (!cs.isThinking) cs.isThinking = true;
                     self.LookAtPoint(self.player.mainBodyChunk.pos + Vector2.up * 25f, 100);
                     self.player.Blink(10);
-                    if ((self.player.abstractCreature.world.game.GetStorySession is not StoryGameSession storyGame 
+                    if ((self.player.abstractCreature.world.game.GetStorySession is not StoryGameSession storyGame
                         || storyGame.saveState.deathPersistentSaveData.theMark)
                         && self.player.abstractCreature.world.game.ActiveRippleLayer == self.player.abstractCreature.rippleLayer)
                     {
                         self.markAlpha = Custom.LerpAndTick(
-                            self.lastMarkAlpha, 
-                            Mathf.Clamp01(1f - UnityEngine.Random.value * Mathf.InverseLerp(80f, 30f, self.player.touchedNoInputCounter)), 
-                            0.1f, 
+                            self.lastMarkAlpha,
+                            Mathf.Clamp01(1f - UnityEngine.Random.value * Mathf.InverseLerp(80f, 30f, self.player.touchedNoInputCounter)),
+                            0.1f,
                             0.033333335f
                         );
                         // RainMeadow.Debug($"Mark at alpha {self.markAlpha}<{self.player.touchedNoInputCounter}>");
@@ -226,7 +226,7 @@ namespace RainMeadow
                 {
                     cursor.MoveAfterLabels();
                     cursor.EmitDelegate(() => OnlineManager.lobby is not null && RPCEvent.currentRPCEvent is not null);
-                    cursor.Emit(OpCodes.Brtrue, label); 
+                    cursor.Emit(OpCodes.Brtrue, label);
                     // If we are in an RPC, move it directly to parrying, even if the weapons are going in the same directions
 
                     cursor.GotoLabel(label, MoveType.Before);
@@ -236,13 +236,13 @@ namespace RainMeadow
                     cursor.EmitDelegate((Weapon w1, Weapon w2) =>
                         {
                             RainMeadow.DebugMe();
-                            if (OnlineManager.lobby != null && RPCEvent.currentRPCEvent is null) 
+                            if (OnlineManager.lobby != null && RPCEvent.currentRPCEvent is null)
                                 return BroacastParry(w1, w2);
                             return true;
                         }
                     );
                     // If the weapons are about to deflect each other, call BroacastParry.
-                    
+
                     cursor.Emit(OpCodes.Brtrue, cursor.Next);
                     cursor.Emit(OpCodes.Ret);
                     // If BroacastParry returns false (you are a bystander of the parry), the parry needs to be cancelled.
@@ -251,7 +251,7 @@ namespace RainMeadow
                 {
                     RainMeadow.Error("Could not find IL hook :<");
                 }
-                    
+
             }
             catch (Exception ex)
             {
@@ -266,22 +266,22 @@ namespace RainMeadow
             if (wep1 == null || wep2 == null) return true;
             if (!(wep1.isMine || wep2.isMine)) return false; // you are a bystander of a parry, wait for the RPC to actually see it
             RainMeadow.Debug($"Parry {wep1}, {wep1.owner}, {wep2}, {wep2.owner}");
-            
+
             RealizedWeaponState? realizedstatewep1 = GetAppropriateWeaponState(wep1);
             if (realizedstatewep1 is null)
             {
                 RainMeadow.Error($"Failed to create the appropriate weapon state for obj {wep1}");
                 return true;
-            } 
+            }
 
-            
+
             RealizedWeaponState? realizedstatewep2 = GetAppropriateWeaponState(wep2);
             if (realizedstatewep2 is null)
             {
                 RainMeadow.Error($"Failed to create the appropriate weapon state for obj {wep2}");
                 return true;
-            } 
-            
+            }
+
 
             if (!wep1.isMine)
             {
@@ -292,7 +292,7 @@ namespace RainMeadow
             {
                 wep2.Lock("parry", wep2.owner.InvokeRPC(RPCs.Weapon_HitAnotherThrownWeapon, wep1, wep2, realizedstatewep1, realizedstatewep2, A.firstChunk.lastPos, B.firstChunk.lastPos, UnityEngine.Random.state));
             }
-            
+
 
             foreach (OnlinePlayer p in wep1.roomSession?.participants ?? [])
             {
@@ -853,7 +853,8 @@ namespace RainMeadow
                     }
 
                     return orig(self, result, eu);
-                } else RainMeadow.Error($"Failed to create the appropriate weapon state for obj {WeaponOnline}");
+                }
+                else RainMeadow.Error($"Failed to create the appropriate weapon state for obj {WeaponOnline}");
             }
             return true;
         }
@@ -874,26 +875,15 @@ namespace RainMeadow
             else if (storyGameMode is not null && !self.Broken)
             {
                 bool ready_for_win = true;
-                bool starving = false;
                 for (int i = 0; i < self.room.game.Players.Count; i++)
                 {
                     AbstractCreature? player = self.room.game.Players[i];
                     if (player is null) continue;
                     if (player.state.dead)
                     {
-                        if (self.room.world.game.rainWorld.options.jollyDifficulty == Options.JollyDifficulty.EASY)
-                        {
-                            if (self.room.world.game.rainWorld.options.jollyDifficulty == Options.JollyDifficulty.EASY)
-                            {
-                                continue;
-                            }
-                            else if (self.room.world.game.rainWorld.options.jollyDifficulty == Options.JollyDifficulty.HARD)
-                            {
-                                // RainMeadow.Debug("not ready for win since somebody is dead on hard mode");
-                                ready_for_win = false;
-                                break;
-                            }
-                        }
+                        if (self.room.game.rainWorld.options.jollyDifficulty == Options.JollyDifficulty.EASY || player.Room == self.room.abstractRoom) continue;
+                        ready_for_win = false;
+                        break;
                     }
 
                     if (Custom.ManhattanDistance(player.pos.Tile, self.room.shortcuts[0].StartTile) <= 6)
@@ -942,12 +932,6 @@ namespace RainMeadow
                                 break;
                             }
                         }
-
-
-                        if (p.forceSleepCounter > 0)
-                        {
-                            starving = true;
-                        }
                     }
                 }
 
@@ -956,19 +940,16 @@ namespace RainMeadow
                     storyGameMode.storyClientData.readyForWin = true;
                 }
 
-                if (!(ready_for_win && starving && OnlineManager.lobby.isOwner))
+                if (!storyGameMode.readyForWin)
                 {
-                    if (!storyGameMode.readyForWin)
+                    if (self.room.updateList[self.room.updateIndex] is Player smeepy)
                     {
-                        if (self.room.updateList[self.room.updateIndex] is Player smeepy)
-                        {
-                            // wake us up
-                            smeepy.sleepCounter = 0;
-                            smeepy.forceSleepCounter = Mathf.Min(smeepy.forceSleepCounter, 260);
-                        }
-
-                        return;
+                        // wake us up
+                        smeepy.sleepCounter = 0;
+                        smeepy.forceSleepCounter = Mathf.Min(smeepy.forceSleepCounter, 260);
                     }
+
+                    return;
                 }
 
             }
@@ -986,7 +967,7 @@ namespace RainMeadow
 
             if (self.IsClosing)
             {
-                if (storyGameMode != null && storyGameMode.storyClientData.readyForWin)
+                if (storyGameMode != null && (storyGameMode.storyClientData.readyForWin || storyGameMode.readyForWin) && self.room.game.Players.Any(ac => ac != null && !ac.state.dead && ac.Room == self.room.abstractRoom))
                 {
 
                     if (SpecialEvents.EventActiveInLobby<SpecialEvents.AprilFools>() && !storyGameMode.hasSheltered)

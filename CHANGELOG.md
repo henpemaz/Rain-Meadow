@@ -35,6 +35,9 @@
 - Updated the Credits button to have artwork and a list of playtesters
 
 ## Story
+- Fixed players sometimes waking up in a different shelter than the one they slept in
+- Fixed shelters not closing for players with multiple slugcats when one of them was dead (Jolly)
+- Fixed a starving host closing every shelter before the other players were inside
 - Fixed players losing control when swimming from Moon's heart to Bitter Aerie
 - Fixed an extra food pip being awarded when a guest fills a pip with fractional food
 - Significantly cut network bandwidth, especially when playing on larger save files
