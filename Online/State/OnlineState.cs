@@ -7,6 +7,7 @@ using System.Linq.Expressions;
 using System.Reflection;
 using BepInEx.Bootstrap;
 using UnityEngine;
+using System.Collections;
 
 namespace RainMeadow
 {
@@ -192,10 +193,11 @@ namespace RainMeadow
             public virtual Expression ComparisonMethod(FieldInfo f, MemberExpression currentField, MemberExpression baselineField)
             {
                 Expression comparisonExpression = Expression.Equal(currentField, baselineField);
-                if (f.FieldType.IsArray) comparisonExpression = Expression.Call(
-                    typeof(Enumerable).GetMethods().First(m => m.Name == "SequenceEqual" && m.IsGenericMethodDefinition && m.GetParameters().Length == 2).MakeGenericMethod(f.FieldType.GetElementType()),
-                    Expression.Convert(currentField, typeof(IEnumerable<>).MakeGenericType(f.FieldType.GetElementType())),
-                    Expression.Convert(baselineField, typeof(IEnumerable<>).MakeGenericType(f.FieldType.GetElementType()))
+                if (f.FieldType.IsArray || typeof(IEnumerable).IsAssignableFrom(f.FieldType)) 
+                    comparisonExpression = Expression.Call(
+                        typeof(Enumerable).GetMethods().First(m => m.Name == "SequenceEqual" && m.IsGenericMethodDefinition && m.GetParameters().Length == 2).MakeGenericMethod(f.FieldType.GetElementType()),
+                        Expression.Convert(currentField, typeof(IEnumerable<>).MakeGenericType(f.FieldType.GetElementType())),
+                        Expression.Convert(baselineField, typeof(IEnumerable<>).MakeGenericType(f.FieldType.GetElementType()))
                     );
 
                 return Expression.Condition(
