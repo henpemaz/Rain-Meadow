@@ -204,28 +204,35 @@ namespace RainMeadow
 
             if (RainMeadow.isArenaMode(out var arenaOnline)
                 && ModManager.MSC
-                && creature is Player player
+                && creature is Player victim
                 && onlineVillain?.apo.realizedObject is Player gourmand
                 && gourmand.SlugCatClass == MoreSlugcats.MoreSlugcatsEnums.SlugcatStatsName.Gourmand
                 && damageType == Creature.DamageType.Blunt)
             {
-                if (stunBonus == 120f) // exactly 120f means it comes from a roll
+                bool heavyStun = false;
+                if (!arenaOnline.gourmLethalRoll && stunBonus == RainMeadow.GourmandRollStunNerf) // means it comes from a roll
                 {
-                    if (!arenaOnline.gourmLethalRoll)
-                    {
-                        // forces heavy stun + extra vel
-                        player.LoseAllGrasps(); 
-                        player.mainBodyChunk.vel.y += UnityEngine.Random.Range(12.5f, 17.5f);
-                        player.mainBodyChunk.vel.x *= 1.25f;
-                    }
+                    // Extra knockback
+                    heavyStun = true;
+                    victim.mainBodyChunk.vel.y += UnityEngine.Random.Range(15f, 22.5f);
+                    victim.mainBodyChunk.vel.x *= UnityEngine.Random.Range(1.2f, 1.4f);
                 }
-                else // else it comes from impact
+                else if (!arenaOnline.gourmLethalImpact && stunBonus != 120f) // exactly 120f means it's from an unnerfed roll, else it comes from impact
                 {
-                    if (!arenaOnline.gourmLethalImpact)
+                    // Extra knockback
+                    heavyStun = true;
+                    victim.mainBodyChunk.vel *= UnityEngine.Random.Range(1.2f, 1.4f);
+                }
+
+                if (heavyStun)
+                {
+                    // forces heavy stun
+                    PhysicalObject[] victimItems = victim.grasps?.Where(x => x?.grabbed is not null).Select(x => x.grabbed).ToArray() ?? [];
+                    victim.LoseAllGrasps();
+                    for (int i = 0; i < victimItems.Length; i++)
                     {
-                        // forces heavy stun + extra vel
-                        player.LoseAllGrasps();
-                        player.mainBodyChunk.vel *= 1.5f;
+                        victimItems[i].firstChunk.vel.x += victim.mainBodyChunk.vel.x / UnityEngine.Random.Range(2f, 3f);
+                        victimItems[i].firstChunk.vel.y += victim.mainBodyChunk.vel.y / UnityEngine.Random.Range(2f, 3f);
                     }
                 }
             }

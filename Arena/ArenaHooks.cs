@@ -209,6 +209,7 @@ namespace RainMeadow
             DrownHooks();
         }
 
+        public const float GourmandRollStunNerf = 100f;
         private void Player_Collide_GourmandNerf(ILContext il)
         {
             ILCursor cursor = new(il);
@@ -216,9 +217,8 @@ namespace RainMeadow
             {
                 // Lethal Gourmand Roll
                 if (cursor.TryGotoNext(MoveType.Before, i => i.MatchCallvirt<Creature>(nameof(Creature.Violence)))
-                    && cursor.TryGotoPrev(MoveType.After, i => i.MatchLdcR4(1f)))
+                    && cursor.TryGotoPrev(MoveType.After, i => i.MatchLdcR4(120f)))
                 {
-                    // Don't deal damage if it's against a slugcat
                     cursor.Emit(OpCodes.Ldarg_1);
                     cursor.EmitDelegate((float orig, PhysicalObject otherObject) =>
                         {
@@ -226,11 +226,28 @@ namespace RainMeadow
                                 && !arenaOnline.gourmLethalRoll
                                 && otherObject is Player)
                             {
-                                return 0f;
+                                return GourmandRollStunNerf;
                             }
                             return orig;
                         }
                     );
+
+                    if (cursor.TryGotoPrev(MoveType.After, i => i.MatchLdcR4(1f)))
+                    {
+                        // Don't deal damage if it's against a slugcat
+                        cursor.Emit(OpCodes.Ldarg_1);
+                        cursor.EmitDelegate((float orig, PhysicalObject otherObject) =>
+                            {
+                                if (isArenaMode(out var arenaOnline)
+                                    && !arenaOnline.gourmLethalRoll
+                                    && otherObject is Player)
+                                {
+                                    return 0f;
+                                }
+                                return orig;
+                            }
+                        );
+                    }
 
                     cursor.GotoNext(MoveType.After, i => i.MatchCallvirt<Creature>(nameof(Creature.Violence)));
                 }
