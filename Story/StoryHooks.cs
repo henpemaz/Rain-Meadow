@@ -129,6 +129,7 @@ namespace RainMeadow
             On.Watcher.WarpPoint.WarpPrecast += Watcher_WarpPoint_WarpPrecast;
             //On.Watcher.WarpPoint.PerformWarp += WarpPoint_PerformWarp;
             On.Watcher.PrinceBehavior.InitateConversation += Watcher_PrinceBehavior_InitateConversation;
+            On.SSOracleBehavior.Update += SSOracleBehavior_Update;
             IL.Watcher.Barnacle.LoseShell += Watcher_Barnacle_LoseShell;
             On.Watcher.SpinningTop.SpawnWarpPoint += SpinningTop_SpawnWarpPoint;
             On.Watcher.SpinningTop.RaiseRippleLevel += SpinningTop_RaiseRippleLevel;
@@ -669,6 +670,27 @@ namespace RainMeadow
                     OnlineManager.lobby.owner.InvokeOnceRPC(StoryRPCs.PrinceSetHighestConversation, newValue);
                 }
                 StoryRPCs.PrinceSetHighestConversation(null, newValue);
+            }
+        }
+
+        private void SSOracleBehavior_Update(On.SSOracleBehavior.orig_Update orig, SSOracleBehavior self, bool eu)
+        {
+            if (!isStoryMode(out _) || self.oracle.ID != MoreSlugcats.MoreSlugcatsEnums.OracleID.DM || self.oracle.room?.game.session is not StoryGameSession session)
+            {
+                orig(self, eu);
+                return;
+            }
+            var saveState = session.saveState;
+            bool hadMark = saveState.deathPersistentSaveData.theMark;
+            bool wasTagged = saveState.miscWorldSaveData.smPearlTagged;
+            int encounters = saveState.miscWorldSaveData.SLOracleState.playerEncounters;
+            orig(self, eu);
+            if (hadMark != saveState.deathPersistentSaveData.theMark || wasTagged != saveState.miscWorldSaveData.smPearlTagged || encounters != saveState.miscWorldSaveData.SLOracleState.playerEncounters)
+            {
+                foreach (var player in OnlineManager.players)
+                {
+                    if (!player.isMe) player.InvokeOnceRPC(StoryRPCs.MoonSpearmasterProgress, saveState.deathPersistentSaveData.theMark, saveState.miscWorldSaveData.smPearlTagged, saveState.miscWorldSaveData.SLOracleState.playerEncounters);
+                }
             }
         }
 
