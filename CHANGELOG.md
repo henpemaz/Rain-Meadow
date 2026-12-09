@@ -9,6 +9,7 @@
 - Fixed Meadow tracks not getting announed
 - The countdown timer now displays the current round number and total number of rounds
 - Team Battle: Fixed the Overseer Spectator not being sorted to the bottom of the scoreboard
+- Watcher has an additional 5 seconds cooldown between summons
 
 ## Chat
 - Added the ability to clear chat manually. When chat is open, hold CTRL+D
