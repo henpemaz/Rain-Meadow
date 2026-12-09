@@ -239,7 +239,7 @@ public class RainMeadowOptions : OptionInterface
         AmoebaControl = config.Bind("AmoebaControl", false);
         FriendlyFire = config.Bind("FriendlyFire", false);
 
-        GourmandLethalRoll = config.Bind("GourmandLethalRoll", false);
+        GourmandLethalRoll = config.Bind("GourmandLethalRoll", true);
         GourmandLethalImpact = config.Bind("GourmandLethalImpact", true);
 
         ArenaWatcherRippleLevel = config.Bind("ArenaWatcherRippleLevel", 1);
