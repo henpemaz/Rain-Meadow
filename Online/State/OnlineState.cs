@@ -193,11 +193,21 @@ namespace RainMeadow
             public virtual Expression ComparisonMethod(FieldInfo f, MemberExpression currentField, MemberExpression baselineField)
             {
                 Expression comparisonExpression = Expression.Equal(currentField, baselineField);
-                if (f.FieldType.IsArray || typeof(IEnumerable).IsAssignableFrom(f.FieldType)) 
+
+                Type? enumerableType = null;
+                if (f.FieldType.IsArray) 
+                    enumerableType = f.FieldType.GetElementType();
+                else if (!typeof(IComparable).IsAssignableFrom(f.FieldType) // stops strings and others stuff to fall in
+                    && f.FieldType.IsEnumerable(out var enumerableInterface))
+                {
+                    enumerableType = enumerableInterface.GetGenericArguments()[0];
+                }
+        
+                if (enumerableType is not null) 
                     comparisonExpression = Expression.Call(
-                        typeof(Enumerable).GetMethods().First(m => m.Name == "SequenceEqual" && m.IsGenericMethodDefinition && m.GetParameters().Length == 2).MakeGenericMethod(f.FieldType.GetElementType()),
-                        Expression.Convert(currentField, typeof(IEnumerable<>).MakeGenericType(f.FieldType.GetElementType())),
-                        Expression.Convert(baselineField, typeof(IEnumerable<>).MakeGenericType(f.FieldType.GetElementType()))
+                        typeof(Enumerable).GetMethods().First(m => m.Name == nameof(Enumerable.SequenceEqual) && m.IsGenericMethodDefinition && m.GetParameters().Length == 2).MakeGenericMethod(enumerableType),
+                        Expression.Convert(currentField, typeof(IEnumerable<>).MakeGenericType(enumerableType)),
+                        Expression.Convert(baselineField, typeof(IEnumerable<>).MakeGenericType(enumerableType))
                     );
 
                 return Expression.Condition(
