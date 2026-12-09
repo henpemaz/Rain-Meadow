@@ -11,7 +11,7 @@ namespace RainMeadow
         {
             Name = Utils.Translate("Rain Meadow Anniversary"),
             StartMonth = 12,
-            StartDay = 1,
+            StartDay = 20,
             EndDay = 30,
         };
 
