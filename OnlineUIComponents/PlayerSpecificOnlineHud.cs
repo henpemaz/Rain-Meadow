@@ -181,76 +181,7 @@ namespace RainMeadow
             }
             _prevCameraRoom = camera.room.abstractRoom;
 
-            bool isTargetInSameRoom = abstractPlayer.Room == camera.room.abstractRoom;
-
-            if (!isTargetInSameRoom)
-            {
-                // try to find target in neighbor room
-                int[] connections = camera.room.abstractRoom.connections;
-                for (int i = 0; i < connections.Length; i++)
-                {
-                    if (abstractPlayer.pos.room != connections[i])
-                        continue;
-                    WorldCoordinate shortcutPos = camera.room.LocalCoordinateOfNode(i);
-                    Vector2 dir = camera.room.ShorcutEntranceHoleDirection(shortcutPos.Tile).ToVector2();
-                    Vector2 pos = camera.ApplyDepth(camera.room.MiddleOfTile(shortcutPos) + dir * 15f, -5f);
-                    _targetState = new PositionState(
-                        Position: _cameraRoomWorldPosInPixels + pos,
-                        Direction: dir,
-                        VisibilityOffset: 20f,
-                        InvertArrow: true, // Point away from the shortcut entrance
-                        PointTowardsDirection: false
-                    );
-                    break;
-                }
-            }
-            bool isTargetInNeighborRoom = _targetState.HasValue;
-
-            // in same or far room
-            if (!isTargetInNeighborRoom)
-            {
-                Vector2? pos = null;
-
-                Player? player = (Player?)abstractPlayer.realizedCreature;
-                // The realized player must actually be in the abstract player's room, otherwise its
-                // coordinates belong to another room and get offset by the wrong room's world position.
-             
-                if (player is not null
-                    && IsRealizedPlayerInRoom(player, abstractPlayer.Room)
-                    && (isTargetInSameRoom || DoesPlayerPosMatchPlayerACPos(player)))
-                {
-                    if (player.inShortcut)
-                    {
-                        if (player.inShortcutVessel is not null
-                            && player.inShortcutVessel.pos != outsideArenaDenPos) // avoiding that 0,0 shortcut
-                        {
-                            pos = _targetRoomWorldPosInPixels + camera.room.MiddleOfTile(player.inShortcutVessel.pos);
-                        }
-                        // else: body chunks are stale while in a shortcut, use the abstract position below
-                    }
-                    else
-                    {
-                        _trackedPlayer = player;
-                        pos = _targetRoomWorldPosInPixels + GetPlayerIconAnchor(player, 1f);
-                    }
-                }
-
-                if (!pos.HasValue && abstractPlayer.pos.TileDefined)
-                {
-                    pos = _targetRoomWorldPosInPixels + camera.room.MiddleOfTile(abstractPlayer.pos);
-                }
-
-                if (pos.HasValue)
-                {
-                    _targetState = new PositionState(
-                        Position: pos.Value,
-                        Direction: Vector2.down,
-                        VisibilityOffset: 45f,
-                        InvertArrow: false,
-                        PointTowardsDirection: !isTargetInSameRoom
-                    );
-                }
-            }
+            if (!abstractPlayer.InDen) UpdateTargetState();
 
             if (this.antiDeathBumpFlicker > 0)
             {
@@ -319,6 +250,73 @@ namespace RainMeadow
             //    this.nightcatCounter = -1;
             //}
 
+        }
+
+        // so many EDGE CASES
+        private void UpdateTargetState()
+        {
+            bool isTargetInSameRoom = abstractPlayer.Room == camera.room.abstractRoom;
+
+            if (!isTargetInSameRoom)
+            {
+                // try to find target in neighbor room
+                int[] connections = camera.room.abstractRoom.connections;
+                for (int i = 0; i < connections.Length; i++)
+                {
+                    if (abstractPlayer.pos.room != connections[i])
+                        continue;
+                    WorldCoordinate shortcutPos = camera.room.LocalCoordinateOfNode(i);
+                    Vector2 dir = camera.room.ShorcutEntranceHoleDirection(shortcutPos.Tile).ToVector2();
+                    Vector2 pos = camera.ApplyDepth(camera.room.MiddleOfTile(shortcutPos) + dir * 15f, -5f);
+                    _targetState = new PositionState(
+                        Position: _cameraRoomWorldPosInPixels + pos,
+                        Direction: dir,
+                        VisibilityOffset: 20f,
+                        InvertArrow: true, // Point away from the shortcut entrance
+                        PointTowardsDirection: false
+                    );
+                    break;
+                }
+            }
+            bool isTargetInNeighborRoom = _targetState.HasValue;
+
+            // in same or far room
+            if (!isTargetInNeighborRoom)
+            {
+                Vector2? pos = null;
+
+                Player? player = (Player?)abstractPlayer.realizedCreature;
+                if (player is not null && abstractPlayer.Room?.realizedRoom is Room targetRoom)
+                {
+                    if (player.inShortcut
+                        && camera.game.shortcuts.OnScreenPositionOfInShortCutCreature(targetRoom, player) is Vector2 shortcutPos
+                        && shortcutPos != targetRoom.MiddleOfTile(outsideArenaDenPos))
+                    {
+                        pos = _targetRoomWorldPosInPixels + shortcutPos;
+                    }
+                    else if (player.room == targetRoom && (isTargetInSameRoom || DoesPlayerPosMatchPlayerACPos(player)))
+                    {
+                        _trackedPlayer = player;
+                        pos = _targetRoomWorldPosInPixels + GetPlayerIconAnchor(player, 1f);
+                    }
+                }
+
+                if (!pos.HasValue && abstractPlayer.pos.TileDefined)
+                {
+                    pos = _targetRoomWorldPosInPixels + camera.room.MiddleOfTile(abstractPlayer.pos);
+                }
+
+                if (pos.HasValue)
+                {
+                    _targetState = new PositionState(
+                        Position: pos.Value,
+                        Direction: Vector2.down,
+                        VisibilityOffset: 45f,
+                        InvertArrow: false,
+                        PointTowardsDirection: !isTargetInSameRoom
+                    );
+                }
+            }
         }
 
         public (Vector2 pos, Vector2 dir)? GetTargetDrawPos(float timeStacker)
@@ -396,15 +394,6 @@ namespace RainMeadow
             }
         }
 
-        private static bool IsRealizedPlayerInRoom(Player player, AbstractRoom? room)
-        {
-            if (room is null)
-                return false;
-            if (player.inShortcut)
-                return player.inShortcutVessel?.room == room;
-            return player.room?.abstractRoom == room;
-        }
-
         /// <returns>The point the icon tracks.</returns>
         private static Vector2 GetPlayerIconAnchor(Player player, float timeStacker)
         {
@@ -417,12 +406,6 @@ namespace RainMeadow
         private static bool DoesPlayerPosMatchPlayerACPos(Player player)
         {
             AbstractCreature ac = player.abstractCreature;
-
-            if (player is { inShortcut: true, inShortcutVessel: not null }
-                && player.inShortcutVessel.pos != outsideArenaDenPos)
-            {
-                return player.inShortcutVessel.room.index == ac.pos.room;
-            }
 
             if (!ac.pos.TileDefined || player.room?.abstractRoom.index != ac.pos.room)
                 return false;
@@ -485,10 +468,11 @@ namespace RainMeadow
             public bool InvertArrow { get; } = InvertArrow;
             public bool PointTowardsDirection { get; } = PointTowardsDirection;
 
-            public static PositionState? Lerp(PositionState? a, PositionState? b, float t) => t switch {
+            public static PositionState? Lerp(PositionState? a, PositionState? b, float t) => t switch
+            {
                 <= 0f => a ?? b,
                 >= 1f => b,
-                _     => LerpUnclamped(a, b, t)
+                _ => LerpUnclamped(a, b, t)
             };
 
             private static PositionState? LerpUnclamped(PositionState? a, PositionState? b, float t)
