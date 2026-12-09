@@ -44,6 +44,7 @@
 - Pups no longer duplicate per player
 - Synced pup's foodbar 
 - Fixed karma, food and cycle resetting for players still in the cycle while the host waits in a menu
+- Fixed broadcasts a guest collects as Spearmaster not being saved, which lost them at the next cycle
 
 ## Meadow
 - Fixed collectibles not respawning when re-entering a region occupied by other users

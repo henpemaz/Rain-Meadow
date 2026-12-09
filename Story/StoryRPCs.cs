@@ -360,6 +360,21 @@ namespace RainMeadow
         }
 
         [RPCMethod]
+        public static void AddChatlogRead(string chatlogID)
+        {
+            if (!(RWCustom.Custom.rainWorld.processManager.currentMainLoop is RainWorldGame game && game.manager.upcomingProcess is null)) return;
+            if (game.session is not StoryGameSession session) return;
+
+            ExtEnumBase.TryParse(typeof(MoreSlugcats.ChatlogData.ChatlogID), chatlogID, false, out var rawEnumBase);
+            if (rawEnumBase is not MoreSlugcats.ChatlogData.ChatlogID chatlog) return;
+            var deathPersistentSaveData = session.saveState.deathPersistentSaveData;
+            if (deathPersistentSaveData.chatlogsRead.Contains(chatlog)) return;
+            deathPersistentSaveData.chatlogsRead.Add(chatlog);
+            if (session.saveState.miscWorldSaveData.SSaiConversationsHad == 0 && !deathPersistentSaveData.prePebChatlogsRead.Contains(chatlog))
+                deathPersistentSaveData.prePebChatlogsRead.Add(chatlog);
+        }
+
+        [RPCMethod]
         public static void LC_FINAL_TriggerFadeToEnding()
         {
             if (!(RWCustom.Custom.rainWorld.processManager.currentMainLoop is RainWorldGame game && game.manager.upcomingProcess is null)) return;
