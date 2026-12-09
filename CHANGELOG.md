@@ -44,6 +44,7 @@
 - Pups no longer duplicate per player
 - Synced pup's foodbar 
 - Fixed karma, food and cycle resetting for players still in the cycle while the host waits in a menu
+- Fixed Spearmaster's first meeting with Five Pebbles being saved only for the player who had it, so Pebbles could repeat it after the next sleep
 
 ## Meadow
 - Fixed collectibles not respawning when re-entering a region occupied by other users
