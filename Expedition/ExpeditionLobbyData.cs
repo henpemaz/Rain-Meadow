@@ -129,7 +129,11 @@ public class ExpeditionLobbyData : StoryLobbyData
                     }
 
                     ExpeditionData.allChallengeLists[currentCampaign] = challengeList;
-                    expedition.isChallengeCompleted = new bool[challengeList.Count];
+                }
+
+                if (expedition.isChallengeCompleted is null || expedition.isChallengeCompleted.Length != currentChallengeList.list.Count)
+                {
+                    expedition.isChallengeCompleted = new bool[currentChallengeList.list.Count];
                 }
 
                 if (expedition.challengeListStrings is null || expedition.challengeListStrings.Count != currentChallengeList.list.Count)
