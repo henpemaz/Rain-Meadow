@@ -546,9 +546,9 @@ namespace RainMeadow
                 TryParallelStitchBind(listList[0], listList[listList.Count - 1], areRows, areColumns);
             }
         }
-        public static bool IsDictionary(this Type type, out Type? dictInterface)
+        public static bool IsDictionary(this Type type, out Type dictInterface)
         {
-            dictInterface = null;
+            dictInterface = null!;
 
             if (type.IsGenericType && type.GetGenericTypeDefinition() == typeof(Dictionary<,>))
             {
@@ -562,6 +562,29 @@ namespace RainMeadow
                     if (i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IDictionary<,>))
                     {
                         dictInterface = i;
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
+        public static bool IsEnumerable(this Type type, out Type enumerableInterface)
+        {
+            enumerableInterface = null!;
+
+            if (type.IsGenericType && type.GetGenericTypeDefinition() == typeof(IEnumerable<>))
+            {
+                enumerableInterface = type;
+                return true;
+            }
+            else
+            {
+                foreach (var i in type.GetInterfaces())
+                {
+                    if (i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IEnumerable<>))
+                    {
+                        enumerableInterface = i;
                         return true;
                     }
                 }
