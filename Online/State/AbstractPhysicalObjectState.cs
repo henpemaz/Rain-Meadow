@@ -179,9 +179,9 @@ namespace RainMeadow
                 RainMeadow.Trace($"{onlineEntity} realized target exists");
                 if (realizedObjectState != null)
                 {
-                    StateProfiler.Instance?.Push(realizedObjectState.GetType());
+                    StateProfiler.Instance?.PushTime(realizedObjectState.GetType());
                     realizedObjectState.ReadTo(onlineEntity);
-                    StateProfiler.Instance?.Pop(realizedObjectState.GetType());
+                    StateProfiler.Instance?.PopTime(realizedObjectState.GetType());
                 }
             }
         }
