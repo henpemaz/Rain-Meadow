@@ -51,6 +51,7 @@ namespace RainMeadow
             }
 
             var newState = entity.GetState(tick, resource);
+            RainMeadow.Trace($"State {newState.GetType()} from {entity} has changed ? any changed : <{newState.HasAnyChanged}>, delta : <{newState.IsDelta}>, flag : [{string.Join(", ",newState.valueFlags)}]. You shall feed.");
             if (lastAcknoledgedState != null)
             {
                 RainMeadow.Trace($"sending delta for tick {newState.tick} from reference {lastAcknoledgedState.tick}");

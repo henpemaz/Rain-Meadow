@@ -12,21 +12,21 @@
             public int cycleLength;
             [OnlineField(group: "timer")]
             public int timer;
-            [OnlineField(group: "timer")]
+            [OnlineField(group: "preTimer")]
             public int preTimer;
             [OnlineField]
             public bool antiGravity;
 
             // WaterLevelCycle
-            [OnlineFieldHalf]
+            [OnlineFieldHalf(group: "stage")]
             public float stageDuration;
-            [OnlineFieldHalf(group: "timer")]
+            [OnlineFieldHalf(group: "timeInStage")]
             public float timeInStage;
-            [OnlineField]
+            [OnlineField(group: "stage")]
             public byte stage;
 
             //GlobalRain
-            [OnlineField(group = "counters")]
+            [OnlineField(group = "waterTicker")]
             public int waterFluxTicker;
 
             public RainCycleData()
