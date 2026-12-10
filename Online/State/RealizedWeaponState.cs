@@ -22,10 +22,13 @@ namespace RainMeadow
         {
             var weapon = (Weapon)onlineEntity.apo.realizedObject;
             mode = weapon.mode;
-            rotation = weapon.rotation;
-            rotationSpeed = weapon.rotationSpeed;
             thrownBy = weapon.thrownBy?.abstractCreature?.GetOnlineCreature();
             throwDir = (byte)((weapon.throwDir.x < 0 ? 0b10 : 0b00) | (weapon.throwDir.y < 0 ? 0b01 : 0b00));
+            if (mode == Weapon.Mode.Thrown)
+            {
+                rotation = weapon.rotation;
+                rotationSpeed = weapon.rotationSpeed;
+            }
         }
 
         public override void ReadTo(OnlineEntity onlineEntity)
@@ -63,8 +66,11 @@ namespace RainMeadow
             if (weapon.grabbedBy != null && weapon.grabbedBy.Count > 0) { RainMeadow.Trace($"Skipping state because grabbed"); return; }
             if (!onlineWeapon.lenientPos) 
             {
-                weapon.rotation = rotation;
-                weapon.rotationSpeed = rotationSpeed;
+                if (mode == Weapon.Mode.Thrown)
+                {
+                    weapon.rotation = rotation;
+                    weapon.rotationSpeed = rotationSpeed;
+                }
                 weapon.throwDir = new IntVector2((throwDir & 0b01)!=0 ? 0 : (throwDir & 0b10)!=0 ? -1 : 1, (throwDir & 0b01)==0 ? 0 : (throwDir & 0b10)!=0 ? -1 : 1);
             }
         }
