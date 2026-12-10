@@ -596,17 +596,19 @@ namespace RainMeadow
         {
             if (first is null || second is null) return false;
             if (matchPredicate is null) throw new ArgumentNullException(nameof(matchPredicate) +  " is null!");
+            if (first.Count() != second.Count()) return false;
             
             IEnumerator<TSource> en1 = first.GetEnumerator();
             IEnumerator<TSource> en2 = second.GetEnumerator();
 
             while (en1.MoveNext())
             {
-                if (!en2.MoveNext()) return false; // second smaller than first
+                // if (!en2.MoveNext()) return false; // second smaller than first
                 if (!matchPredicate(en1.Current, en2.Current)) return false; // there it is, the check
             }
 
-            return !en2.MoveNext(); // false if first smaller than second
+            // return !en2.MoveNext(); // false if first smaller than second
+            return true;
         }
 
         // TryTranslate to menu too
