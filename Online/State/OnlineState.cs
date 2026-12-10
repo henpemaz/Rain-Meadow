@@ -257,6 +257,209 @@ namespace RainMeadow
         }
 
         /// <summary>
+        /// Optimizes sending bounded <see cref="float"/> data by cutting it evenly, with configurable precision.
+        /// </summary>
+        public class OnlineFieldBoundedFloat : OnlineFieldAttribute
+        {
+            public enum PrecisionLevel
+            {
+                Byte,
+                Short
+            }
+            public readonly PrecisionLevel precisionLevel;
+            public readonly float min;
+            public readonly float max;
+            public OnlineFieldBoundedFloat(float min, float max, PrecisionLevel precision = PrecisionLevel.Byte, string group = "default", bool nullable = false, bool polymorphic = false, bool always = false)
+                 : base(group, nullable, polymorphic, always)
+            {
+                this.min = min;
+                this.max = max;
+                this.precisionLevel = precision;
+            }
+            public override Expression ComparisonMethod(FieldInfo f, MemberExpression currentField, MemberExpression baselineField)
+            {
+                Expression? evenCutComparisonExpression = null;
+                Type numType = f.FieldType;
+
+                // Compare field when it's cut instead of the full one
+                if (precisionLevel == PrecisionLevel.Short)
+                {
+                    if (typeof(Utils).GetMethod(nameof(Utils.EqualEvenlyCut16Bits), [numType, numType, typeof(float), typeof(float)]) is MethodInfo cutComparisonMethod)
+                    {
+                        evenCutComparisonExpression = Expression.Call(
+                            cutComparisonMethod,
+                            Expression.Convert(currentField, numType),
+                            Expression.Convert(baselineField, numType),
+                            Expression.Constant(min),
+                            Expression.Constant(max)
+                        );
+                    }
+                }
+                else if (precisionLevel == PrecisionLevel.Byte)
+                {
+                    if (typeof(Utils).GetMethod(nameof(Utils.EqualEventlyCut8Bits), [numType, numType, typeof(float), typeof(float)]) is MethodInfo cutComparisonMethod)
+                    {
+                        evenCutComparisonExpression = Expression.Call(
+                            cutComparisonMethod,
+                            Expression.Convert(currentField, numType),
+                            Expression.Convert(baselineField, numType),
+                            Expression.Constant(min),
+                            Expression.Constant(max)
+                        );
+                    }
+                }
+
+                if (evenCutComparisonExpression is not null)
+                {
+                    return Expression.Condition(
+                        evenCutComparisonExpression,
+                        Expression.Constant(true),
+                        Expression.Block(Expression.Call(
+                            Expression.Field(null, typeof(OnlineManager).GetField(nameof(OnlineManager.recentFailedComparisons))),
+                            typeof(OnlineManager).GetField(nameof(OnlineManager.recentFailedComparisons)).FieldType.GetMethod("Add"),
+                            Expression.Constant(f)
+                        ), Expression.Constant(false))
+                    );
+                }
+                return base.ComparisonMethod(f, currentField, baselineField);
+            }
+            public override Expression SerializerCallMethod(FieldInfo f, Expression serializerRef, Expression fieldRef)
+            {
+                return Expression.Call(serializerRef, typeof(Serializer).GetMethods().First(m =>
+                        (nullable 
+                            ? m.Name == nameof(Serializer.SerializeEvenlyCutNullable)
+                            : m.Name == nameof(Serializer.SerializeEvenlyCut)) 
+                        && m.GetParameters()[0].ParameterType == f.FieldType.MakeByRefType()),
+                    fieldRef, Expression.Constant(min), Expression.Constant(max), Expression.Constant(precisionLevel));
+            }
+        }
+
+
+        /// <summary>
+        /// Optimizes sending <see cref="Vector2"/> data by compressing their angle and norm.
+        /// Recommended for small or unit vectors. Precision can be set.
+        /// </summary>
+        public class OnlineFieldVector : OnlineFieldAttribute
+        {
+            public enum AnglePrecisionLevel
+            {
+                Byte,
+                Short,
+                Int,
+            }
+            public enum NormPrecisionLevel
+            {
+                // force the vector to be transfered as unit vector
+                Unit,
+                Byte,
+                Short,
+            }
+            public readonly AnglePrecisionLevel anglePrecision;
+            public readonly NormPrecisionLevel normPrecision;
+            public OnlineFieldVector(AnglePrecisionLevel anglePrecision = AnglePrecisionLevel.Byte, NormPrecisionLevel normPrecision = NormPrecisionLevel.Short, string group = "default", bool nullable = false, bool polymorphic = false, bool always = false)
+                 : base(group, nullable, polymorphic, always)
+            {
+                this.anglePrecision = anglePrecision;
+                this.normPrecision = normPrecision;
+            }
+            public override Expression ComparisonMethod(FieldInfo f, MemberExpression currentField, MemberExpression baselineField)
+            {
+                Expression? vectorComparisonExpression = null;
+                Type vectorType = f.FieldType;
+
+                // Compare field when it's cut instead of the full one
+
+                // For the angle :
+                if (anglePrecision == AnglePrecisionLevel.Int)
+                {
+                    if (typeof(Utils).GetMethod(nameof(Utils.EqualEvenlyCut32Bits), [vectorType, vectorType]) is MethodInfo cutComparisonMethod)
+                    {
+                        vectorComparisonExpression = Expression.Call(
+                            cutComparisonMethod,
+                            Expression.Convert(currentField, vectorType),
+                            Expression.Convert(baselineField, vectorType)
+                        );
+                    }
+                }
+                else if (anglePrecision == AnglePrecisionLevel.Short)
+                {
+                    if (typeof(Utils).GetMethod(nameof(Utils.EqualEvenlyCut16Bits), [vectorType, vectorType]) is MethodInfo cutComparisonMethod)
+                    {
+                        vectorComparisonExpression = Expression.Call(
+                            cutComparisonMethod,
+                            Expression.Convert(currentField, vectorType),
+                            Expression.Convert(baselineField, vectorType)
+                        );
+                    }
+                }
+                else if (anglePrecision == AnglePrecisionLevel.Byte)
+                {
+                    if (typeof(Utils).GetMethod(nameof(Utils.EqualEventlyCut8Bits), [vectorType, vectorType]) is MethodInfo cutComparisonMethod)
+                    {
+                        vectorComparisonExpression = Expression.Call(
+                            cutComparisonMethod,
+                            Expression.Convert(currentField, vectorType),
+                            Expression.Convert(baselineField, vectorType)
+                        );
+                    }
+                }
+                
+
+                if (vectorComparisonExpression is not null)
+                {
+                    if (normPrecision == NormPrecisionLevel.Short)
+                    {
+                        if (typeof(Utils).GetMethod(nameof(Utils.EqualHalfNorm), [vectorType, vectorType]) is MethodInfo cutComparisonMethod)
+                        {
+                            vectorComparisonExpression = Expression.AndAlso(
+                                vectorComparisonExpression,
+                                Expression.Call(
+                                    cutComparisonMethod,
+                                    Expression.Convert(currentField, vectorType),
+                                    Expression.Convert(baselineField, vectorType)
+                                )
+                            );
+                        }
+                    }
+                    else if (normPrecision == NormPrecisionLevel.Byte)
+                    {
+                        if (typeof(Utils).GetMethod(nameof(Utils.EqualByteNorm), [vectorType, vectorType]) is MethodInfo cutComparisonMethod)
+                        {
+                            vectorComparisonExpression = Expression.AndAlso(
+                                vectorComparisonExpression,
+                                Expression.Call(
+                                    cutComparisonMethod,
+                                    Expression.Convert(currentField, vectorType),
+                                    Expression.Convert(baselineField, vectorType)
+                                )
+                            );
+                        }
+                    }
+
+                    return Expression.Condition(
+                        vectorComparisonExpression,
+                        Expression.Constant(true),
+                        Expression.Block(Expression.Call(
+                            Expression.Field(null, typeof(OnlineManager).GetField(nameof(OnlineManager.recentFailedComparisons))),
+                            typeof(OnlineManager).GetField(nameof(OnlineManager.recentFailedComparisons)).FieldType.GetMethod("Add"),
+                            Expression.Constant(f)
+                        ), Expression.Constant(false))
+                    );
+                }
+                return base.ComparisonMethod(f, currentField, baselineField);
+            }
+            public override Expression SerializerCallMethod(FieldInfo f, Expression serializerRef, Expression fieldRef)
+            {
+                return Expression.Call(serializerRef, typeof(Serializer).GetMethods().First(m =>
+                        (nullable 
+                            ? m.Name == nameof(Serializer.SerializeVectorNullable)
+                            : m.Name == nameof(Serializer.SerializeVector))
+                        && m.GetParameters()[0].ParameterType == f.FieldType.MakeByRefType()),
+                    fieldRef, Expression.Constant(anglePrecision), Expression.Constant(normPrecision));
+            }
+        }
+
+        /// <summary>
         /// Denotes that certain inherrited OnlineFields should be ignored.
         /// </summary>
         public class OmitFieldsAttribute : Attribute
