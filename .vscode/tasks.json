@@ -12,6 +12,16 @@
 			}
 		},
 		{
+			"label": "Build (tracing)",
+			"command": "dotnet",
+			"type": "process",
+			"args": ["build", "${workspaceFolder}/Rain Meadow.csproj", "-p:DefineConstants=TRACING"],
+			"problemMatcher": "$msCompile",
+			"group": {
+				"kind": "build"
+			}
+		},
+		{
 			"label": "Build & Run (Steam) (Linux Only)",
 			"command": "steam",
 			"type": "process",
