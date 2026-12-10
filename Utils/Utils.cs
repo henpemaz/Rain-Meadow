@@ -212,5 +212,67 @@ namespace RainMeadow
 
         public static int RealPing(int ping) => Math.Max(1, ping - 16);
         public static Color RealPingColor(int realping) => Color.Lerp((realping > 200 ? Color.red : realping > 100 ? Color.yellow : Color.green), MenuColorEffect.rgbVeryDarkGrey, 0.65f);
+    
+        public static byte FloatToEvenlyCut8Bits(float value, float min, float max)
+            => (byte)Mathf.Floor(Mathf.InverseLerp(min, max, value) * byte.MaxValue);
+        public static float EvenCutToFloat(byte value, float min, float max)
+            => Mathf.Lerp(min, max, value/(float)byte.MaxValue);
+        public static bool EqualEventlyCut8Bits(float a, float b, float min, float max)
+            => FloatToEvenlyCut8Bits(a, min, max) == FloatToEvenlyCut8Bits(b, min, max);
+
+        public static ushort FloatToEvenlyCut16Bits(float value, float min, float max)
+            => (ushort)Mathf.Floor(Mathf.InverseLerp(min, max, value) * ushort.MaxValue);
+        public static float EvenCutToFloat(ushort value, float min, float max)
+            => Mathf.Lerp(min, max, value/(float)ushort.MaxValue);
+        public static bool EqualEvenlyCut16Bits(float a, float b, float min, float max)
+            => FloatToEvenlyCut16Bits(a, min, max) == FloatToEvenlyCut16Bits(b, min, max);
+
+        public static uint FloatToEvenlyCut32Bits(float value, float min, float max)
+            => (uint)Mathf.Floor(Mathf.InverseLerp(min, max, value) * uint.MaxValue);
+        public static float EvenCutToFloat(uint value, float min, float max)
+            => Mathf.Lerp(min, max, value/(float)uint.MaxValue);
+        public static bool EqualEvenlyCut32Bits(float a, float b, float min, float max)
+            => FloatToEvenlyCut32Bits(a, min, max) == FloatToEvenlyCut32Bits(b, min, max);
+
+        public static byte UnitVectorTo8BitsAngle(Vector2 unitVector)
+            => FloatToEvenlyCut8Bits(Custom.AimFromOneVectorToAnother(Vector2.zero, unitVector), -180, 180);
+        public static Vector2 EvenCutToUnitVector(byte vectorAngle)
+            => Custom.DegToVec(EvenCutToFloat(vectorAngle, -180, 180));
+        public static bool EqualEvenlyCut8Bits(Vector2 u, Vector2 v)
+            => UnitVectorTo8BitsAngle(u) == UnitVectorTo8BitsAngle(v);
+
+        public static ushort UnitVectorTo16BitsAngle(Vector2 unitVector)
+            => FloatToEvenlyCut16Bits(Custom.AimFromOneVectorToAnother(Vector2.zero, unitVector), -180, 180);
+        public static Vector2 EvenCutToUnitVector(ushort vectorAngle)
+            => Custom.DegToVec(EvenCutToFloat(vectorAngle, -180, 180));
+        public static bool EqualEvenlyCut16Bits(Vector2 u, Vector2 v)
+            => UnitVectorTo16BitsAngle(u) == UnitVectorTo16BitsAngle(v);
+
+        public static uint UnitVectorTo32BitsAngle(Vector2 unitVector)
+            => FloatToEvenlyCut32Bits(Custom.AimFromOneVectorToAnother(Vector2.zero, unitVector), -180, 180);
+        public static Vector2 EvenCutToUnitVector(uint vectorAngle)
+            => Custom.DegToVec(EvenCutToFloat(vectorAngle, -180, 180));
+        public static bool EqualEvenlyCut32Bits(Vector2 u, Vector2 v)
+            => UnitVectorTo32BitsAngle(u) == UnitVectorTo32BitsAngle(v);
+        
+        // Range : [0 - ~240]
+        public static byte PositiveFloatToByte(float value)
+            => (byte)Mathf.Min(255, Mathf.Log(Mathf.Abs(value) + 1, 2) * 32f);
+        public static float ByteToPositiveFloat(byte value)
+            => Mathf.Pow(2, value/32f) - 1;
+
+        // Range : [0 - ~240], way less precise than unsigned
+        public static byte SignedFloatToByte(float value)
+            => (byte)(Mathf.Min(127, Mathf.Log(Mathf.Abs(value) + 1, 2) * 16f) + (value < 0 ? 128 : 0));
+        public static float ByteToSignedFloat(byte value)
+        {
+            bool negative = false;
+            if (value >= 128)
+            {
+                negative = true;
+                value -= 128;
+            }
+            return (Mathf.Pow(2, value/16f) - 1) * (negative ? -1 : 1);
+        }
     }
 }
