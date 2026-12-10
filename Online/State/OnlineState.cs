@@ -217,9 +217,8 @@ namespace RainMeadow
                 Type halfType = f.FieldType;
                 
                 // Compare field cut in half instead of the full one
-                if (typeof(Extensions).GetMethod(nameof(Extensions.EqualHalf), [halfType, halfType]) is MethodInfo haftComparisonMethod)
+                if (typeof(Serializer).GetMethod(nameof(Serializer.EqualHalf), [halfType, halfType]) is MethodInfo haftComparisonMethod)
                 {
-                    // RainMeadow.Debug($"Found method {haftComparisonMethod} for type {halfType} !");
                     halfComparisonExpression = Expression.Call(
                         haftComparisonMethod,
                         Expression.Convert(currentField, halfType),
