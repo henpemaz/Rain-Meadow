@@ -59,8 +59,14 @@ namespace RainMeadow
             {
                 RainMeadow.Trace($"sending delta for tick {newState.tick} from reference {lastAcknoledgedState.tick}");
                 var delta = (OnlineResource.ResourceState)newState.Delta(lastAcknoledgedState);
-                //RainMeadow.Trace("Sending delta:\n" + delta.DebugPrint(0));
-                OutgoingStates.Enqueue(player.QueueStateMessage(new OnlineStateMessage(delta, newState, this, true, tick, delta.baseline)));
+                RainMeadow.Trace($"State {newState.GetType()} from {resource} has changed ? delta? : <{delta.IsDelta}>, flags : [{string.Join(", ", delta.valueFlags)}]. You shall subscribe.");
+
+                if (!delta.IsEmptyDelta)
+                {
+                    OutgoingStates.Enqueue(player.QueueStateMessage(
+                        new OnlineStateMessage(delta, newState, this, true, tick, delta.baseline)
+                    ));
+                }
             }
             else
             {
