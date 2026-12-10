@@ -155,9 +155,9 @@ namespace RainMeadow
 
         [OnlineFieldHalf(nullable = true)]
         private Vector2? pointingDir;
-        [OnlineFieldHalf]
+        [OnlineFieldHalf("counters")]
         public float rippleDeathIntensity;
-        [OnlineFieldHalf]
+        [OnlineFieldHalf("counters")]
         public float aerobicLevel;
 
         public RealizedPlayerState() { }
