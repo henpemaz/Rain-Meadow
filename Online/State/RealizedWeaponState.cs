@@ -22,10 +22,16 @@ namespace RainMeadow
         {
             var weapon = (Weapon)onlineEntity.apo.realizedObject;
             mode = weapon.mode;
-            rotation = Custom.AimFromOneVectorToAnother(Vector2.zero, weapon.rotation);
-            rotationSpeed = weapon.rotationSpeed;
             thrownBy = weapon.thrownBy?.abstractCreature?.GetOnlineCreature();
-            throwDir = (byte)((weapon.throwDir.x < 0 ? 0b10 : 0b00) | (weapon.throwDir.y < 0 ? 0b01 : 0b00));
+            if (!onlineEntity.lenientPos)
+            {
+                if (mode == Weapon.Mode.Thrown)
+                {
+                    rotation = Custom.AimFromOneVectorToAnother(Vector2.zero, weapon.rotation);
+                    rotationSpeed = weapon.rotationSpeed;
+                }
+                throwDir = (byte)((weapon.throwDir.x < 0 ? 0b10 : 0b00) | (weapon.throwDir.y < 0 ? 0b01 : 0b00));
+            }
         }
 
         public override void ReadTo(OnlineEntity onlineEntity)
@@ -63,8 +69,11 @@ namespace RainMeadow
             if (weapon.grabbedBy != null && weapon.grabbedBy.Count > 0) { RainMeadow.Trace($"Skipping state because grabbed"); return; }
             if (!onlineWeapon.lenientPos) 
             {
-                weapon.rotation = Custom.DegToVec(rotation);
-                weapon.rotationSpeed = rotationSpeed;
+                if (weapon.mode == Weapon.Mode.Thrown)
+                {
+                    weapon.rotation = Custom.DegToVec(rotation);
+                    weapon.rotationSpeed = rotationSpeed;
+                }
                 weapon.throwDir = new IntVector2((throwDir & 0b01)!=0 ? 0 : (throwDir & 0b10)!=0 ? -1 : 1, (throwDir & 0b01)==0 ? 0 : (throwDir & 0b10)!=0 ? -1 : 1);
             }
         }
