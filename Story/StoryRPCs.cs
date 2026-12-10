@@ -171,6 +171,44 @@ namespace RainMeadow
         }
 
         [RPCMethod]
+        public static void RestoreMoonHeart()
+        {
+            if (!(RWCustom.Custom.rainWorld.processManager.currentMainLoop is RainWorldGame game && game.manager.upcomingProcess is null)) return;
+            if (game.session is not StoryGameSession session) return;
+
+            MoreSlugcats.MSCRoomSpecificScript.MS_CORESTARTUPHEART? core = game.world?.activeRooms
+                .SelectMany(room => room.updateList.OfType<MoreSlugcats.MSCRoomSpecificScript.MS_CORESTARTUPHEART>())
+                .FirstOrDefault();
+            if (core is null || core.finalPhase || core.lethalMode)
+            {
+                session.saveState.miscWorldSaveData.moonHeartRestored = true;
+                return;
+            }
+
+            // Mirrors the activation branch of MS_CORESTARTUPHEART.Update, which only runs for the player who used the cell.
+            var room = core.room;
+            core.foundCell ??= room.updateList.OfType<MoreSlugcats.EnergyCell>().FirstOrDefault();
+            if (core.foundCell is MoreSlugcats.EnergyCell cell && cell.room == room)
+            {
+                cell.KeepOff();
+                cell.FireUp(room.MiddleOfTile(new RWCustom.IntVector2(23, 18)));
+                cell.AllGraspsLetGoOfThisObject(true);
+                session.RemovePersistentTracker(cell.abstractPhysicalObject);
+                cell.canBeHitByWeapons = false;
+            }
+            core.primed = true;
+            game.cameras[0].hud?.rainMeter?.SuppressHalfTime();
+            room.world.rainCycle.preTimer = 0;
+            room.world.rainCycle.timer = room.world.rainCycle.cycleLength - 2500;
+            session.saveState.miscWorldSaveData.moonHeartRestored = true;
+            core.finalPhase = true;
+            if (game.Players.Select(p => p.realizedCreature).FirstOrDefault(p => p != null && p.room == room && !p.dead) is Creature player)
+            {
+                game.cameras[0].EnterCutsceneMode(player.abstractCreature, RoomCamera.CameraCutsceneType.Standard);
+            }
+        }
+
+        [RPCMethod]
         public static void GoToSpearmasterEnding(RPCEvent rpc)
         {
             if (rpc != null && OnlineManager.lobby.owner != rpc.from) return;
