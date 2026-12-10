@@ -17,8 +17,7 @@ namespace RainMeadow
         public bool[] valueFlags;
 
         public bool IsDelta { get; set; }
-        public bool HasAnyChanged => this.valueFlags.Any(x => x);
-        public bool IsEmptyDelta => IsDelta && !HasAnyChanged;
+        public bool IsEmptyDelta => IsDelta && !this.valueFlags.Any(x => x);
 
         protected OnlineState()
         {
@@ -695,8 +694,10 @@ namespace RainMeadow
                                     ).Where(e => e != null)));
                             }
 
-                            // serialize value flags
-                            expressions.Add(Expression.Call(serializer, serializeBoolTableRef, Expression.Field(selfConverted, valueFlagsAcessor)));
+                            // serialize value flags if delta
+                            expressions.Add(Expression.IfThen(serializerIsDelta,
+                                Expression.Call(serializer, serializeBoolTableRef, Expression.Field(selfConverted, valueFlagsAcessor))
+                            ));
 
                             // serialize each group
                             for (int i = 0; i < ngroups; i++)
