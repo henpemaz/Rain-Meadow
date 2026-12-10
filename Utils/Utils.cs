@@ -255,6 +255,7 @@ namespace RainMeadow
         public static bool EqualEvenlyCut32Bits(Vector2 u, Vector2 v)
             => UnitVectorTo32BitsAngle(u) == UnitVectorTo32BitsAngle(v);
         
+        
         // Range : [0 - ~240]
         public static byte PositiveFloatToByte(float value)
             => (byte)Mathf.Min(255, Mathf.Log(Mathf.Abs(value) + 1, 2) * 32f);
@@ -274,5 +275,30 @@ namespace RainMeadow
             }
             return (Mathf.Pow(2, value/16f) - 1) * (negative ? -1 : 1);
         }
+
+        public static bool EqualByteUnsigned(this float? f1, float? f2)
+            => f1 is null 
+                ? f2 is null 
+                : f2 is not null && EqualByteUnsigned((float)f1, (float)f2);
+        public static bool EqualByteUnsigned(this float f1, float f2)
+            => PositiveFloatToByte(f1) == PositiveFloatToByte(f2);
+        public static bool EqualByteSigned(this float? f1, float? f2)
+            => f1 is null 
+                ? f2 is null 
+                : f2 is not null && EqualByteSigned((float)f1, (float)f2);
+        public static bool EqualByteSigned(this float f1, float f2)
+            => SignedFloatToByte(f1) == SignedFloatToByte(f2);
+        public static bool EqualByteNorm(this Vector2? f1, Vector2? f2)
+            => f1 is null 
+                ? f2 is null 
+                : f2 is not null && EqualByteNorm((Vector2)f1, (Vector2)f2);
+        public static bool EqualByteNorm(this Vector2 f1, Vector2 f2)
+            => PositiveFloatToByte(f1.magnitude) == PositiveFloatToByte(f2.magnitude);
+        public static bool EqualHalfNorm(this Vector2? f1, Vector2? f2)
+            => f1 is null 
+                ? f2 is null 
+                : f2 is not null && EqualHalfNorm((Vector2)f1, (Vector2)f2);
+        public static bool EqualHalfNorm(this Vector2 f1, Vector2 f2)
+            => f1.magnitude.EqualHalf(f2.magnitude);
     }
 }

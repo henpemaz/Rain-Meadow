@@ -4,6 +4,9 @@ using RWCustom;
 using System.Collections.Generic;
 using UnityEngine;
 using static RainMeadow.Serializer;
+using NumPrecision = RainMeadow.OnlineState.OnlineFieldBoundedFloat.PrecisionLevel;
+using AnglePrecision = RainMeadow.OnlineState.OnlineFieldVector.AnglePrecisionLevel;
+using NormPrecision = RainMeadow.OnlineState.OnlineFieldVector.NormPrecisionLevel;
 
 namespace RainMeadow
 {
@@ -1677,5 +1680,142 @@ namespace RainMeadow
 #endif
         }
 
+        public void SerializeEvenlyCut(ref float data, float min, float max, NumPrecision precision)
+        {
+#if TRACING
+            long wasPos = this.Position;
+#endif
+            if (IsWriting)
+            {
+                if (precision == NumPrecision.Byte)
+                    writer.Write(Utils.FloatToEvenlyCut8Bits(data, min, max));
+                else if (precision == NumPrecision.Short)
+                    writer.Write(Utils.FloatToEvenlyCut16Bits(data, min, max));
+            }
+            if (IsReading)
+            {
+                if (precision == NumPrecision.Byte)
+                    data = Utils.EvenCutToFloat(reader.ReadByte(), min, max);
+                else if (precision == NumPrecision.Short)
+                    data = Utils.EvenCutToFloat(reader.ReadUInt16(), min, max);
+            }
+#if TRACING
+            if (IsWriting) RainMeadow.Trace(this.Position - wasPos);
+#endif
+        }
+        public void SerializeEvenlyCutNullable(ref float? data, float min, float max, NumPrecision precision)
+        {
+#if TRACING
+            long wasPos = this.Position;
+#endif
+            if (IsWriting)
+            {
+                writer.Write(data.HasValue);
+                if (data.HasValue)
+                {
+                    if (precision == NumPrecision.Byte)
+                        writer.Write(Utils.FloatToEvenlyCut8Bits(data.Value, min, max));
+                    else if (precision == NumPrecision.Short)
+                        writer.Write(Utils.FloatToEvenlyCut16Bits(data.Value, min, max));
+                }
+            }
+            if (IsReading)
+            {
+                if (reader.ReadBoolean())
+                {
+                    if (precision == NumPrecision.Byte)
+                        data = Utils.EvenCutToFloat(reader.ReadByte(), min, max);
+                    else if (precision == NumPrecision.Short)
+                        data = Utils.EvenCutToFloat(reader.ReadUInt16(), min, max);
+                }
+            }
+#if TRACING
+            if (IsWriting) RainMeadow.Trace(this.Position - wasPos);
+#endif
+        }
+
+        public void SerializeVector(ref Vector2 data, AnglePrecision anglePrecisionLevel, NormPrecision normPrecisionLevel)
+        {
+#if TRACING
+            long wasPos = this.Position;
+#endif
+            if (IsWriting)
+            {
+                if (normPrecisionLevel == NormPrecision.Short)
+                    writer.Write(Mathf.FloatToHalf(data.magnitude));
+                else if (normPrecisionLevel == NormPrecision.Byte)
+                    writer.Write(Utils.PositiveFloatToByte(data.magnitude));
+                
+                if (anglePrecisionLevel == AnglePrecision.Byte)
+                    writer.Write(Utils.UnitVectorTo8BitsAngle(data.normalized));
+                else if (anglePrecisionLevel == AnglePrecision.Short)
+                    writer.Write(Utils.UnitVectorTo16BitsAngle(data.normalized));
+                else if (anglePrecisionLevel == AnglePrecision.Int)
+                    writer.Write(Utils.UnitVectorTo32BitsAngle(data.normalized));
+            }
+            if (IsReading)
+            {
+                float norm = 1f;
+                if (normPrecisionLevel == NormPrecision.Short)
+                    norm = Mathf.HalfToFloat(reader.ReadUInt16());
+                else if (normPrecisionLevel == NormPrecision.Byte)
+                    norm = Utils.ByteToPositiveFloat(reader.ReadByte());
+
+                if (anglePrecisionLevel == AnglePrecision.Byte)
+                    data = Utils.EvenCutToUnitVector(reader.ReadByte()) * norm;
+                else if (anglePrecisionLevel == AnglePrecision.Short)
+                    data = Utils.EvenCutToUnitVector(reader.ReadUInt16()) * norm;
+                else if (anglePrecisionLevel == AnglePrecision.Int)
+                    data = Utils.EvenCutToUnitVector(reader.ReadUInt32()) * norm;
+            }
+#if TRACING
+            if (IsWriting) RainMeadow.Trace(this.Position - wasPos);
+#endif
+        }
+        public void SerializeVectorNullable(ref Vector2? data, AnglePrecision anglePrecisionLevel, NormPrecision normPrecisionLevel)
+        {
+#if TRACING
+            long wasPos = this.Position;
+#endif
+            if (IsWriting)
+            {
+                writer.Write(data.HasValue);
+                if (data.HasValue)
+                {
+                    if (normPrecisionLevel == NormPrecision.Short)
+                        writer.Write(Mathf.FloatToHalf(data.Value.magnitude));
+                    else if (normPrecisionLevel == NormPrecision.Byte)
+                        writer.Write(Utils.PositiveFloatToByte(data.Value.magnitude));
+                    
+                    if (anglePrecisionLevel == AnglePrecision.Byte)
+                        writer.Write(Utils.UnitVectorTo8BitsAngle(data.Value.normalized));
+                    else if (anglePrecisionLevel == AnglePrecision.Short)
+                        writer.Write(Utils.UnitVectorTo16BitsAngle(data.Value.normalized));
+                    else if (anglePrecisionLevel == AnglePrecision.Int)
+                        writer.Write(Utils.UnitVectorTo32BitsAngle(data.Value.normalized));
+                }
+            }
+            if (IsReading)
+            {
+                if (reader.ReadBoolean())
+                {
+                    float norm = 1f;
+                    if (normPrecisionLevel == NormPrecision.Short)
+                        norm = Mathf.HalfToFloat(reader.ReadUInt16());
+                    else if (normPrecisionLevel == NormPrecision.Byte)
+                        norm = Utils.ByteToPositiveFloat(reader.ReadByte());
+
+                    if (anglePrecisionLevel == AnglePrecision.Byte)
+                        data = Utils.EvenCutToUnitVector(reader.ReadByte()) * norm;
+                    else if (anglePrecisionLevel == AnglePrecision.Short)
+                        data = Utils.EvenCutToUnitVector(reader.ReadUInt16()) * norm;
+                    else if (anglePrecisionLevel == AnglePrecision.Int)
+                        data = Utils.EvenCutToUnitVector(reader.ReadUInt32()) * norm;
+                }
+            }
+#if TRACING
+            if (IsWriting) RainMeadow.Trace(this.Position - wasPos);
+#endif
+        }
     }
 }
