@@ -249,6 +249,28 @@ namespace RainMeadow
                         Expression.Convert(baselineField, halfType)
                     );
                 }
+                else
+                {
+                    // Try comparing in half the list of method
+                    Type? enumerableType = null;
+                    if (f.FieldType.IsArray) 
+                        enumerableType = f.FieldType.GetElementType();
+                    else if (!typeof(IComparable).IsAssignableFrom(f.FieldType) && f.FieldType.IsEnumerable(out var enumerableInterface))
+                    {
+                        enumerableType = enumerableInterface.GetGenericArguments()[0];
+                    }
+
+                    if (typeof(Serializer).GetMethod(nameof(Serializer.EqualHalf), [enumerableType, enumerableType]) is MethodInfo haftComparisonMatchMethod)
+                    {
+                        Type delegateType = typeof(Func<,,>).MakeGenericType([enumerableType, enumerableType, typeof(bool)]);
+                        halfComparisonExpression = Expression.Call(
+                            typeof(Extensions).GetMethod(nameof(Extensions.SequenceEqualByMethod)).MakeGenericMethod(enumerableType),
+                            Expression.Convert(currentField, typeof(IEnumerable<>).MakeGenericType(enumerableType)),
+                            Expression.Convert(baselineField, typeof(IEnumerable<>).MakeGenericType(enumerableType)),
+                            Expression.Constant(haftComparisonMatchMethod.CreateDelegate(delegateType))
+                        );
+                    }
+                }
 
                 if (halfComparisonExpression is not null)
                 {
