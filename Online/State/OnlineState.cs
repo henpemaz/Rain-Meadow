@@ -676,7 +676,10 @@ namespace RainMeadow
                         case DeltaSupport.FollowsContainer:
                             // Main delta-aware serialization logic here
 
-                            // serializer.Serialize(ref hasGroupValue);
+                            //      state.IsDelta = serializer.IsDelta;
+                            //      serializer.Serialize(ref fieldsToAlwaysSend);
+
+                            //      if (serializer.IsDelta) serializer.Serialize(ref hasGroupValue);
 
                             // then, for each group
                             //      if (!serializer.IsDelta || hasGroupValue[n])
