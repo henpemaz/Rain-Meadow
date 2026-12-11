@@ -41,8 +41,8 @@ namespace RainMeadow
         public readonly int[] bytesOut = new int[40];
         
         // Track ressources and entities owned by other players
-        private Dictionary<OnlineEntity.EntityId, EntityRep> trackedOnlineEntities = [];
-        private Dictionary<string, ResourceRep> trackedOnlineRessources = [];
+        private List<OnlineEntity> trackedOnlineEntities = [];
+        private List<OnlineResource> trackedOnlineRessources = [];
         public int trackedStates => trackedOnlineEntities.Count + trackedOnlineRessources.Count;
         
         public OnlinePlayer(MeadowPlayerId id)
@@ -215,106 +215,95 @@ namespace RainMeadow
         }
         public static bool operator !=(OnlinePlayer? lhs, OnlinePlayer? rhs) => !(lhs == rhs);
 
-
-        public void TrackStateAsFed(OnlineState state)
+        internal void AddToTrackedFeed(OnlineEntity entity)
+        {
+            if (entity.owner == this && !this.isMe && !trackedOnlineEntities.Exists(x => x.id == entity.id))
+            {
+                trackedOnlineEntities.Add(entity);
+                RainMeadow.Trace($"Added entity {entity} to track for player {this} (total : {trackedOnlineEntities.Count})");
+            }
+        }
+        internal void AddToTrackedFeed(OnlineResource resource)
+        {
+            if (resource.owner == this && !this.isMe && !trackedOnlineRessources.Exists(x => x.Id() == resource.Id()))
+            {
+                trackedOnlineRessources.Add(resource);
+                RainMeadow.Trace($"Added resource {resource} to track for player {this} (total : {trackedOnlineRessources.Count})");
+            }
+        }
+        internal void RemoveToTrackedFeed(OnlineEntity entity)
+        {
+            trackedOnlineEntities.RemoveAll(x => x.id == entity.id);
+        }
+        internal void RemoveToTrackedFeed(OnlineResource resource)
+        {
+            trackedOnlineRessources.RemoveAll(x => x.Id() == resource.Id());
+        }
+        internal void TrackStateAsFed(OnlineState state)
         {
             if (state is OnlineResource.ResourceState resourceState
                 && resourceState.resource is OnlineResource onlineResource)
             {
-                TrackStateAsFed(onlineResource);
+                onlineResource.wasFeed = true;
+                RainMeadow.Trace($"Resource {onlineResource} from {this} was fed !");
             }
             else if (state is EntityFeedState entityFeedState
                 && entityFeedState.entityState.entityId.FindEntity() is OnlineEntity onlineEntity)
             {
-                TrackStateAsFed(onlineEntity);
+                onlineEntity.wasFeed = true;
+                RainMeadow.Trace($"Entity {onlineEntity} from {this} was fed !");
             }
             else
             {
                 RainMeadow.Error($"Unexpected incoming state to track: {state}");
             }
         }
-        public void TrackStateAsFed(OnlineEntity entity)
-        {
-            if (!trackedOnlineEntities.ContainsKey(entity.id))
-            {
-                trackedOnlineEntities.Add(entity.id, new(entity));
-                RainMeadow.Trace($"Added entity {entity} to track for player {this} (total : {trackedOnlineEntities.Count})");
-            }
-            trackedOnlineEntities[entity.id].wasFeed = true;
-            RainMeadow.Trace($"Entity {entity} from {this} was fed !");
-        }
-        public void TrackStateAsFed(OnlineResource resource) 
-        {
-            if (!trackedOnlineRessources.ContainsKey(resource.Id()))
-            {
-                trackedOnlineRessources.Add(resource.Id(), new(resource));
-                RainMeadow.Trace($"Added resource {resource} to track for player {this} (total : {trackedOnlineRessources.Count})");
-            }
-            trackedOnlineRessources[resource.Id()].wasFeed = true;
-            RainMeadow.Trace($"Resource {resource} from {this} was fed !");
-        }
         public void UpdateTrackedStates()
         {
             // Entities
-            List<OnlineEntity.EntityId> toRemoveEntity = [];
-            foreach (var entityRepKPV in trackedOnlineEntities)
+            trackedOnlineEntities.RemoveAll(x => x.owner != this); // I don't own this, remove it from the track
+            RainMeadow.Trace($"Verifying that all {trackedOnlineEntities.Count} entities are fed.");
+            for (int i = 0; i < trackedOnlineEntities.Count; i++)
             {
-                if (entityRepKPV.Value.EntityOwner != this)
-                {
-                    toRemoveEntity.Add(entityRepKPV.Key);
-                }
-                else if (!entityRepKPV.Value.wasFeed)
+                if (!trackedOnlineEntities[i].wasFeed)
                 {
                     try
                     {
-                        RainMeadow.Trace($"{entityRepKPV.Value.entity} is starving ! Feeding it its last recieved state.");
-                        entityRepKPV.Value.entity.ReadState(
-                            entityRepKPV.Value.entity.GetState(tick, entityRepKPV.Value.EntityJoinedRessource),
-                            entityRepKPV.Value.EntityJoinedRessource
+                        RainMeadow.Trace($"{trackedOnlineEntities[i]} is starving ! Feeding it its last recieved state.");
+                        trackedOnlineEntities[i].ReadState(
+                            trackedOnlineEntities[i].GetState(tick, trackedOnlineEntities[i].currentlyJoinedResource),
+                            trackedOnlineEntities[i].currentlyJoinedResource
                         );
                     }
                     catch (Exception ex)
                     {
-                        RainMeadow.Error($"Could not read preivous state of {entityRepKPV.Value.entity} : {ex}");
+                        RainMeadow.Error($"Could not read previous state to {trackedOnlineEntities[i]} : {ex}");
                     }
                 }
-                entityRepKPV.Value.wasFeed = false;
-            }
-            for (int i = 0; i < toRemoveEntity.Count; i++)
-            {
-                RainMeadow.Trace($"{this} does not own {toRemoveEntity[i]} anymore, removing from the track");
-                trackedOnlineEntities.Remove(toRemoveEntity[i]); // doesn't own it anymore, no need to track it
+                trackedOnlineEntities[i].wasFeed = false;
             }
 
             // Ressources
-            List<string> toRemoveRessources = [];
-            foreach (var ressourceRepKPV in trackedOnlineRessources)
+            trackedOnlineRessources.RemoveAll(x => x.owner != this); // I don't own this, remove it from the track
+            RainMeadow.Trace($"Verifying that all {trackedOnlineRessources.Count} ressources are fed.");
+            for (int i = 0; i < trackedOnlineRessources.Count; i++)
             {
-                if (ressourceRepKPV.Value.RessourceOwner != this)
-                {
-                    toRemoveRessources.Add(ressourceRepKPV.Key);
-                }
-                else if (!ressourceRepKPV.Value.wasFeed)
+                if (!trackedOnlineRessources[i].wasFeed)
                 {
                     try
                     {
-                        if (ressourceRepKPV.Value.resource.state is OnlineResource.ResourceState lastState)
+                        RainMeadow.Trace($"{trackedOnlineRessources[i]} is starving ! Feeding it its last recieved state.");
+                        if (trackedOnlineRessources[i].state is OnlineResource.ResourceState lastState)
                         {
-                            RainMeadow.Trace($"{ressourceRepKPV.Value.resource} is starving ! Feeding it its last recieved state.");
-                            ressourceRepKPV.Value.resource.ReadState(lastState);
+                            trackedOnlineRessources[i].ReadState(lastState);
                         }
                     }
                     catch (Exception ex)
                     {
-                        RainMeadow.Error($"Could not read previous state of {ressourceRepKPV.Value.resource} : {ex}");
+                        RainMeadow.Error($"Could not read previous state to {trackedOnlineRessources[i]} : {ex}");
                     }
                 }
-                ressourceRepKPV.Value.wasFeed = false;
-            }
-            for (int i = 0; i < toRemoveRessources.Count; i++)
-            {
-                RainMeadow.Trace($"{this} does not own {toRemoveRessources[i]} anymore, removing from the track");
-                trackedOnlineRessources.Remove(toRemoveRessources[i]); // doesn't own it anymore, no need to track it
+                trackedOnlineRessources[i].wasFeed = false;
             }
         }
 
