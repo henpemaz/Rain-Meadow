@@ -12,6 +12,7 @@ namespace RainMeadow
         public readonly List<OnlineResource> chain; // cached tree chain
         public OnlinePlayer owner; // the current owner of this resource, can perform certain operations
         public List<OnlinePlayer> participants = new(); // all the players in the resource, owner included
+        internal bool wasFeed; // feed track
 
         public List<OnlineResource> subresources;
 
@@ -304,6 +305,9 @@ namespace RainMeadow
 
             OnNewOwner?.Invoke(this, newOwner);
             OnlineManager.lobby?.gameMode?.NewResourceOwner(this, oldOwner, owner);
+
+            oldOwner?.RemoveToTrackedFeed(this);
+            owner?.AddToTrackedFeed(this);
         }
 
         protected void LeaseModified()

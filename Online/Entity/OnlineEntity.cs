@@ -48,6 +48,7 @@ namespace RainMeadow
         public OnlinePlayer owner;
         public readonly EntityId id;
         public readonly bool isTransferable;
+        internal bool wasFeed; // feed track
 
         public ushort version;
         public bool everRegistered;
@@ -79,6 +80,7 @@ namespace RainMeadow
             this.version = 1;
 
             OnlineManager.recentEntities.Add(id, this);
+            owner.AddToTrackedFeed(this);
         }
 
         protected OnlineEntity(EntityDefinition entityDefinition, OnlineResource inResource, EntityState initialState)
@@ -89,6 +91,7 @@ namespace RainMeadow
             this.version = entityDefinition.version;
 
             OnlineManager.recentEntities.Add(id, this);
+            owner.AddToTrackedFeed(this);
         }
 
         /// <summary>
@@ -329,6 +332,8 @@ namespace RainMeadow
             {
                 JoinOrLeavePending();
             }
+            wasOwner.RemoveToTrackedFeed(this);
+            owner.AddToTrackedFeed(this);
         }
 
         // I was in a resource and I was left behind as the resource was released
@@ -417,7 +422,6 @@ namespace RainMeadow
             StateProfiler.Instance?.Push(entityState.GetType());
             entityState.ReadTo(this);
             StateProfiler.Instance?.Pop(entityState.GetType());
-
         }
 
         public virtual bool CanReadTo(EntityState entityState, OnlineResource inResource, uint tick)
