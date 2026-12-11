@@ -417,7 +417,6 @@ namespace RainMeadow
             StateProfiler.Instance?.Push(entityState.GetType());
             entityState.ReadTo(this);
             StateProfiler.Instance?.Pop(entityState.GetType());
-
         }
 
         public virtual bool CanReadTo(EntityState entityState, OnlineResource inResource, uint tick)
