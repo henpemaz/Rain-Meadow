@@ -26,7 +26,7 @@ public class VanillaSetting : OnlineSlugcatSettings<VanillaSetting>
             SlugcatStats.Name.Night,
             RainMeadow.rainMeadowOptions.ArenaNightcatChanges,
             nameof(ArenaOnlineGameMode.nightcatChangesEnabled),
-            "Off: Vanilla Nightcat")
+            "If off, play with Vanilla Nightcat")
         );
         AddSlugcatSettingsConfigurable(new(
             "Nightcat Poison Duration",

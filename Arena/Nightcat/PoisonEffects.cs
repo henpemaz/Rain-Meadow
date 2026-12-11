@@ -282,6 +282,8 @@ namespace RainMeadow.Arena.Nightcat
             if (!Poisoned(self))
             {
                 orig(self, eu);
+                TickCamoPenalty(self);
+                ApplyRemoteExhaustion(self);
                 SyncPoisonFlag(self);
                 return;
             }
@@ -299,7 +301,39 @@ namespace RainMeadow.Arena.Nightcat
                 stats.poleClimbSpeedFac = pole;
                 stats.corridorClimbSpeedFac = corridor;
             }
+            TickCamoPenalty(self);
+            ApplyRemoteExhaustion(self);
             SyncPoisonFlag(self);
+        }
+
+        private static void TickCamoPenalty(Player p)
+        {
+            if (p.camoRechargePenalty > 0 && !(ModManager.Watcher && p.SlugCatClass == Watcher.WatcherEnums.SlugcatStatsName.Watcher))
+            {
+                p.camoRechargePenalty--;
+            }
+        }
+
+        private static void ApplyRemoteExhaustion(Player p)
+        {
+            if (p.isNPC)
+            {
+                return;
+            }
+            var online = p.abstractCreature.GetOnlineCreature();
+            if (online == null || online.isMine)
+            {
+                return;
+            }
+            if (!online.TryGetData<PoisonStatusData>(out var data) || !data.exhausted)
+            {
+                return;
+            }
+            p.exhausted = true;
+            if (!p.lungsExhausted || p.animation == Player.AnimationIndex.SurfaceSwim)
+            {
+                p.swimCycle += 0.05f;
+            }
         }
 
         private static void SyncPoisonFlag(Player self)
@@ -314,15 +348,17 @@ namespace RainMeadow.Arena.Nightcat
                 return;
             }
             bool now = !self.dead && Poisoned(self);
+            bool tired = !self.dead && self.camoRechargePenalty > 0 && self.exhausted;
             if (!online.TryGetData<PoisonStatusData>(out var data))
             {
-                if (!now)
+                if (!now && !tired)
                 {
                     return;
                 }
                 data = online.AddData(new PoisonStatusData());
             }
             data.poisoned = now;
+            data.exhausted = tired;
         }
 
         public static bool ShowsPoisoned(AbstractCreature? ac)

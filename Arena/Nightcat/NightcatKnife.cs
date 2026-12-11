@@ -22,7 +22,7 @@ namespace RainMeadow.Arena.Nightcat
         public static bool DebugShowPoisonRadius = false;
         // i hate starting two clients
         public static bool DebugPoisonSelf = false;
-        public const int DeathTicks = 160;
+        public const int DeathTicks = 240;
         public const float RecoverySeconds = 4f;
         public static float ExposureDecay => DeathTicks / (RecoverySeconds * TicksPerSecond - PoisonVisionOverlay.FadeOutTicks);
         public const int CooldownMinSec = 3;
