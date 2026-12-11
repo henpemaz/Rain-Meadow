@@ -238,7 +238,7 @@ namespace RainMeadow
                     "Red",
                     "Afflicted from the beginning, and a fighter to the end.<LINE>Show them the meaning of suffering."
                 },
-                { "Night", "The Nightcat: They won't forget about you again. Not this time." },
+                { "Night", "They won't forget about you again. Not this time." },
             };
             slugcatSelectDisplayNames = new Dictionary<string, string>()
             {
