@@ -30,6 +30,7 @@ namespace RainMeadow.Arena.Nightcat
             On.PlayerGraphics.Update += PlayerGraphics_Update;
         }
 
+        // my favoriet part
         private static void PlayerGraphics_Update(On.PlayerGraphics.orig_Update orig, PlayerGraphics self)
         {
             orig(self);

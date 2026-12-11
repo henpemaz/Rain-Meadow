@@ -68,6 +68,7 @@ namespace RainMeadow.Arena.Nightcat
             return RainMeadow.isArenaMode(out _) || RainMeadow.isStoryMode(out _);
         }
 
+        // best I could do to look like a blindfold
         private static TriangleMesh MakeBandMesh()
         {
             float w = MaskBandWidth * 0.5f;

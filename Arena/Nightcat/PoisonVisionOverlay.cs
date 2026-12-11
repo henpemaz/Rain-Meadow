@@ -92,6 +92,7 @@ namespace RainMeadow.Arena.Nightcat
             AddToContainer(sLeaser, rCam, null);
         }
 
+        // darken as we approach death
         public override void DrawSprites(RoomCamera.SpriteLeaser sLeaser, RoomCamera rCam, float timeStacker, Vector2 camPos)
         {
             base.DrawSprites(sLeaser, rCam, timeStacker, camPos);

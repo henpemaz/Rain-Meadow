@@ -51,6 +51,7 @@ namespace RainMeadow.Arena.Nightcat
                     return;
                 }
             }
+            // todo: this is boring and dumb
             hud.AddPart(new NightcatKnifeMeter(hud, self.abstractCreature));
         }
 
@@ -181,6 +182,7 @@ namespace RainMeadow.Arena.Nightcat
                 var s = segments[i];
                 s.SetPosition(pos + dir * radius);
                 s.rotation = angle;
+                // its lit
                 bool isLit = i < litCount;
                 s.color = isLit ? lit : unlit;
                 s.alpha = f * (isLit ? 1f : 0.45f);
