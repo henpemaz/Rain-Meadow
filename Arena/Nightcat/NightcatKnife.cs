@@ -94,6 +94,7 @@ namespace RainMeadow.Arena.Nightcat
             On.Player.Update += Player_Update;
             On.PlayerGraphics.Update += PlayerGraphics_Update;
             On.Weapon.ChangeMode += Weapon_ChangeMode;
+            On.Weapon.Thrown += Weapon_Thrown;
             On.Spear.Update += Spear_Update;
             On.Spear.InitiateSprites += Spear_InitiateSprites;
             On.Spear.DrawSprites += Spear_DrawSprites;
@@ -183,6 +184,7 @@ namespace RainMeadow.Arena.Nightcat
             public bool bursted;
             public bool impact;
             public Vector2 dir;
+            public AbstractCreature? thrower;
         }
 
         public static bool TryGetKnifeData(AbstractPhysicalObject apo, out NightcatKnifeData data)
@@ -471,11 +473,12 @@ namespace RainMeadow.Arena.Nightcat
             int durationSec,
             Color color,
             AbstractCreature? creator,
-            int rippleLayer
+            int rippleLayer,
+            AbstractCreature? knifeOwner
         )
         {
             int durationTicks = Mathf.Clamp(durationSec, DurationMinSec, DurationMaxSec) * TicksPerSecond;
-            room.AddObject(new PoisonCloud(pos, durationTicks, color, creator, rippleLayer));
+            room.AddObject(new PoisonCloud(pos, durationTicks, color, creator, rippleLayer, knifeOwner));
             var tint = PoisonCloud.TintFor(color);
             room.AddObject(new Explosion.ExplosionLight(pos, 160f, 1f, 5, tint));
             for (int i = 0; i < 8; i++)
@@ -493,6 +496,34 @@ namespace RainMeadow.Arena.Nightcat
             }
             // i'd rather use a different sound but how does one make "explosion but its poison"?
             room.PlaySound(SoundID.Puffball_Eplode, pos);
+        }
+
+        private static void Weapon_Thrown(
+            On.Weapon.orig_Thrown orig,
+            Weapon self,
+            Creature thrownBy,
+            Vector2 thrownPos,
+            Vector2? firstFrameTraceFromPos,
+            IntVector2 throwDir,
+            float frc,
+            bool eu
+        )
+        {
+            orig(self, thrownBy, thrownPos, firstFrameTraceFromPos, throwDir, frc, eu);
+            if (self is not Spear || thrownBy == null)
+            {
+                return;
+            }
+            var apo = self.abstractPhysicalObject;
+            if (!IsNightcatKnife(apo))
+            {
+                return;
+            }
+            if (apo.GetOnlineObject(out var opo) && opo != null && !opo.isMine)
+            {
+                return;
+            }
+            markedKnives.GetValue(apo, _ => new KnifeMark()).thrower = thrownBy.abstractCreature;
         }
 
         private static void Weapon_ChangeMode(On.Weapon.orig_ChangeMode orig, Weapon self, Weapon.Mode newMode)
@@ -548,20 +579,22 @@ namespace RainMeadow.Arena.Nightcat
                     pos = (spear.stuckInWall ?? pos) - mark.dir * 10f;
                 }
                 var creatorOnline = data.creator?.FindEntity(true) as OnlineCreature;
-                SpawnPoisonBurst(room, pos, data.durationSec, data.color, creatorOnline?.creature, apo.rippleLayer);
+                OnlineCreature? cloudCreator = mark.thrower?.GetOnlineCreature() ?? creatorOnline;
+                SpawnPoisonBurst(room, pos, data.durationSec, data.color, cloudCreator?.creature ?? mark.thrower, apo.rippleLayer, creatorOnline?.creature);
                 OnlineEntity? sender = null;
                 if (apo.GetOnlineObject(out var opo) && opo != null)
                 {
-                    sender = creatorOnline != null && creatorOnline.currentlyJoinedResource == opo.currentlyJoinedResource
-                        ? creatorOnline
+                    sender = cloudCreator != null && cloudCreator.currentlyJoinedResource == opo.currentlyJoinedResource
+                        ? cloudCreator
                         : opo;
                 }
-                else if (creatorOnline != null && creatorOnline.currentlyJoinedResource is RoomSession)
+                else if (cloudCreator != null && cloudCreator.currentlyJoinedResource is RoomSession)
                 {
-                    sender = creatorOnline;
+                    sender = cloudCreator;
                 }
                 sender?.BroadcastRPCInRoom(
                     NightcatRPCs.KnifeBurst,
+                    cloudCreator,
                     creatorOnline,
                     room.abstractRoom.index,
                     pos,

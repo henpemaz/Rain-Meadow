@@ -173,7 +173,7 @@ namespace RainMeadow
 
             bool show = RainMeadow.rainMeadowOptions.ShowFriends.Value || (owner.clientSettings.isMine && onlineTimeSinceSpawn < 120);
             int myRippleLayer = owner.abstractPlayer?.world?.game?.ActiveRippleLayer ?? 0;
-            if (RainMeadow.isArenaMode(out var a) && (owner.RealizedPlayer?.isCamo == true || myRippleLayer == 1 || PoisonEffects.InsideOwnCloud(owner.RealizedPlayer)))
+            if (RainMeadow.isArenaMode(out var a) && (owner.RealizedPlayer?.isCamo == true || myRippleLayer == 1 || PoisonEffects.InsideFriendlyCloud(owner.RealizedPlayer)))
             {
                 // Check if we are teammates (Only true if it's Team Battle AND we are on the same team)
                 bool isTeammate = TeamBattleMode.IsTeamBattleMode(out _) && ArenaHelpers.CheckSameTeam(OnlineManager.mePlayer, player);

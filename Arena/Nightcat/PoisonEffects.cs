@@ -65,8 +65,9 @@ namespace RainMeadow.Arena.Nightcat
             {
                 return "safe in den (arena)";
             }
-            bool selfTest = NightcatKnife.DebugPoisonSelf && c.abstractCreature == cloud.creator;
-            if (c.abstractCreature == cloud.creator && !selfTest)
+            bool selfTest = NightcatKnife.DebugPoisonSelf
+                && (c.abstractCreature == cloud.creator || c.abstractCreature == cloud.knifeOwner);
+            if ((c.abstractCreature == cloud.creator || c.abstractCreature == cloud.knifeOwner) && !selfTest)
             {
                 return "is the cloud creator";
             }
@@ -134,7 +135,7 @@ namespace RainMeadow.Arena.Nightcat
             return false;
         }
 
-        public static bool InsideOwnCloud(Creature? c)
+        public static bool InsideFriendlyCloud(Creature? c)
         {
             if (c == null || c.room == null || c.dead)
             {
@@ -147,8 +148,14 @@ namespace RainMeadow.Arena.Nightcat
                     updateList[i] is PoisonCloud cloud
                     && !cloud.slatedForDeletetion
                     && cloud.Active
-                    && cloud.creator == c.abstractCreature
                     && AnyChunkInside(c, cloud)
+                    && (
+                        cloud.creator == c.abstractCreature
+                        || (
+                            TeamBattleMode.IsTeamBattleMode(out _)
+                            && ArenaHelpers.CheckSameTeam(c.abstractCreature.GetOnlineCreature()?.owner, cloud.creatorOwner)
+                        )
+                    )
                 )
                 {
                     return true;
@@ -224,6 +231,9 @@ namespace RainMeadow.Arena.Nightcat
             if (c is Player player)
             {
                 player.sporeParticleTicks = Mathf.Max(player.sporeParticleTicks, 40);
+                player.Blink(160);
+                player.camoRechargePenalty = 160;
+                if (player.aerobicLevel < 0.5f) player.aerobicLevel = 1;
             }
             if (!IsRealPlayer(c))
             {

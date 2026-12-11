@@ -9,6 +9,7 @@ namespace RainMeadow.Arena.Nightcat
         [RPCMethod]
         public static void KnifeBurst(
             OnlineCreature? creator,
+            OnlineCreature? knifeOwner,
             int roomIndex,
             Vector2 pos,
             int durationSec,
@@ -25,7 +26,7 @@ namespace RainMeadow.Arena.Nightcat
             {
                 return;
             }
-            NightcatKnife.SpawnPoisonBurst(room, pos, durationSec, color, creator?.creature, rippleLayer);
+            NightcatKnife.SpawnPoisonBurst(room, pos, durationSec, color, creator?.creature, rippleLayer, knifeOwner?.creature);
         }
     }
 }

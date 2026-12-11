@@ -112,6 +112,7 @@ namespace RainMeadow.Arena.Nightcat
         public Color color;
         public AbstractCreature? creator;
         public OnlinePlayer? creatorOwner;
+        public AbstractCreature? knifeOwner;
         public int rippleLayer;
         public PoisonVisionObscurer? obscurer;
         public PoisonRadiusRing? ring;
@@ -121,13 +122,14 @@ namespace RainMeadow.Arena.Nightcat
         public HashSet<AbstractCreature> reportedRejections = new();
         private int puffsSpawned;
 
-        public PoisonCloud(Vector2 pos, int durationTicks, Color color, AbstractCreature? creator, int rippleLayer)
+        public PoisonCloud(Vector2 pos, int durationTicks, Color color, AbstractCreature? creator, int rippleLayer, AbstractCreature? knifeOwner = null)
         {
             this.pos = pos;
             this.durationTicks = durationTicks;
             this.color = color;
             this.creator = creator;
             creatorOwner = creator?.GetOnlineCreature()?.owner;
+            this.knifeOwner = knifeOwner;
             this.rippleLayer = rippleLayer;
             Tint = TintFor(color);
         }
