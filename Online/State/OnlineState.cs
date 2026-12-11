@@ -260,7 +260,8 @@ namespace RainMeadow
                         enumerableType = enumerableInterface.GetGenericArguments()[0];
                     }
 
-                    if (typeof(Serializer).GetMethod(nameof(Serializer.EqualHalf), [enumerableType, enumerableType]) is MethodInfo haftComparisonMatchMethod)
+                    if (enumerableType is not null 
+                        && typeof(Serializer).GetMethod(nameof(Serializer.EqualHalf), [enumerableType, enumerableType]) is MethodInfo haftComparisonMatchMethod)
                     {
                         Type delegateType = typeof(Func<,,>).MakeGenericType([enumerableType, enumerableType, typeof(bool)]);
                         halfComparisonExpression = Expression.Call(
