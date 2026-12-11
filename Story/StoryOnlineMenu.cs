@@ -156,6 +156,10 @@ namespace RainMeadow
                         SelectableSlugcatsEnumerable = SelectableSlugcatsEnumerable.Append(MoreSlugcats.MoreSlugcatsEnums.SlugcatStatsName.Slugpup);
                     }
                 }
+                if (!SelectableSlugcatsEnumerable.Contains(SlugcatStats.Name.Night))
+                {
+                    SelectableSlugcatsEnumerable = SelectableSlugcatsEnumerable.Append(SlugcatStats.Name.Night);
+                }
                 selectableSlugcats = SelectableSlugcatsEnumerable.ToArray();
             }
         }

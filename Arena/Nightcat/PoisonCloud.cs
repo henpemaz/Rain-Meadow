@@ -1,0 +1,326 @@
+using System.Collections.Generic;
+using RWCustom;
+using Smoke;
+using UnityEngine;
+
+namespace RainMeadow.Arena.Nightcat
+{
+    public class PoisonVisionObscurer : VisionObscurer
+    {
+        public PoisonCloud cloud;
+
+        public PoisonVisionObscurer(PoisonCloud cloud)
+            : base(cloud.pos, NightcatKnife.CloudRadius, NightcatKnife.CloudRadius * 0.6f, 0f, cloud.rippleLayer)
+        {
+            this.cloud = cloud;
+        }
+
+        public override void Update(bool eu)
+        {
+            base.Update(eu);
+            obscureFac = cloud.Strength;
+            rad = cloud.Radius;
+            if (cloud.slatedForDeletetion)
+            {
+                Destroy();
+            }
+        }
+    }
+
+    public class PoisonRadiusRing : CosmeticSprite
+    {
+        public const int Segments = 48;
+
+        public PoisonCloud cloud;
+
+        public PoisonRadiusRing(PoisonCloud cloud)
+        {
+            this.cloud = cloud;
+            pos = cloud.pos;
+            lastPos = pos;
+        }
+
+        public override void Update(bool eu)
+        {
+            base.Update(eu);
+            pos = cloud.pos;
+            if (cloud.slatedForDeletetion)
+            {
+                Destroy();
+            }
+        }
+
+        public override void InitiateSprites(RoomCamera.SpriteLeaser sLeaser, RoomCamera rCam)
+        {
+            sLeaser.sprites = new FSprite[Segments];
+            for (int i = 0; i < Segments; i++)
+            {
+                sLeaser.sprites[i] = new FSprite("pixel") { color = NightcatKnife.PoisonGreen, scaleX = 3f, scaleY = 3f };
+            }
+            AddToContainer(sLeaser, rCam, null);
+        }
+
+        public override void DrawSprites(RoomCamera.SpriteLeaser sLeaser, RoomCamera rCam, float timeStacker, Vector2 camPos)
+        {
+            base.DrawSprites(sLeaser, rCam, timeStacker, camPos);
+            if (sLeaser.sprites == null)
+            {
+                return;
+            }
+            bool show = NightcatKnife.DebugShowPoisonRadius;
+            float radius = cloud.Radius;
+            for (int i = 0; i < Segments; i++)
+            {
+                FSprite sprite = sLeaser.sprites[i];
+                sprite.isVisible = show;
+                if (!show)
+                {
+                    continue;
+                }
+                Vector2 at = pos + Custom.DegToVec(i * 360f / Segments) * radius - camPos;
+                sprite.x = at.x;
+                sprite.y = at.y;
+            }
+        }
+
+        public override void AddToContainer(RoomCamera.SpriteLeaser sLeaser, RoomCamera rCam, FContainer? newContatiner)
+        {
+            newContatiner ??= rCam.ReturnFContainer("HUD");
+            foreach (FSprite sprite in sLeaser.sprites)
+            {
+                sprite.RemoveFromContainer();
+                newContatiner.AddChild(sprite);
+            }
+        }
+    }
+
+    public class PoisonCloud : UpdatableAndDeletable
+    {
+        public const int Emitters = 7;
+        public const int WispsPerTick = 4;
+        public const int WispLifeTicks = 60;
+        public const int PuffInterval = 28;
+        public const int PuffRetireAge = 350;
+        public const int PuffFillTicks = 150;
+        public const int PuffFadeBoost = 25;
+        public const int FadeTicks = 60;
+        public const int CleanupTicks = 120;
+
+        public Vector2 pos;
+        public int durationTicks;
+        public int age;
+        public Color color;
+        public AbstractCreature? creator;
+        public OnlinePlayer? creatorOwner;
+        public int rippleLayer;
+        public PoisonVisionObscurer? obscurer;
+        public PoisonRadiusRing? ring;
+        public BlackHaze[]? hazes;
+        public Vector2[]? spots;
+        public List<BlackHaze.BigBlackHaze> puffs = new();
+        public HashSet<AbstractCreature> reportedRejections = new();
+        private int puffsSpawned;
+
+        public PoisonCloud(Vector2 pos, int durationTicks, Color color, AbstractCreature? creator, int rippleLayer)
+        {
+            this.pos = pos;
+            this.durationTicks = durationTicks;
+            this.color = color;
+            this.creator = creator;
+            creatorOwner = creator?.GetOnlineCreature()?.owner;
+            this.rippleLayer = rippleLayer;
+            Tint = TintFor(color);
+        }
+
+        public float Strength
+        {
+            get
+            {
+                float rise = Mathf.Clamp01(age / 30f);
+                float fall = Mathf.Clamp01((durationTicks - age) / 80f);
+                return Mathf.Min(rise, fall);
+            }
+        }
+
+        public float Radius => NightcatKnife.CloudRadius * Mathf.Lerp(0.4f, 1f, Strength);
+
+        public bool Active => age < durationTicks;
+
+        public Color Tint { get; }
+
+        public static Color TintFor(Color source)
+        {
+            Color.RGBToHSV(source, out float h, out float s, out float v);
+            Color bright = Color.HSVToRGB(h, s, Mathf.Max(v, PoisonCloudVisuals.MinBrightness));
+            return Color.Lerp(bright, NightcatKnife.PoisonGreen, PoisonCloudVisuals.GreenHint);
+        }
+
+        public bool Contains(Vector2 p, int layer)
+        {
+            return layer == rippleLayer && Custom.DistLess(p, pos, Radius);
+        }
+
+        private Vector2 EmitterSpot(int index)
+        {
+            if (index == 0)
+            {
+                return pos;
+            }
+            Vector2 dir = Custom.DegToVec(45f + (index - 1) * 360f / (Emitters - 1));
+            for (float reach = NightcatKnife.InkSpread; reach > 20f; reach -= NightcatKnife.InkSpread / 3f)
+            {
+                Vector2 spot = pos + dir * reach;
+                if (!room.GetTile(spot).Solid)
+                {
+                    return spot;
+                }
+            }
+            return pos;
+        }
+
+        private void SpawnPuff()
+        {
+            int at = puffsSpawned % Emitters;
+            var puff = new BlackHaze.BigBlackHaze(spots![at], hazes![at], Random.value);
+            room.AddObject(puff);
+            puffs.Add(puff);
+            puffsSpawned++;
+        }
+
+        private void Begin()
+        {
+            hazes = new BlackHaze[Emitters];
+            spots = new Vector2[Emitters];
+            for (int i = 0; i < Emitters; i++)
+            {
+                spots[i] = EmitterSpot(i);
+                hazes[i] = new BlackHaze(room, spots[i]) { rippleLayer = rippleLayer };
+                room.AddObject(hazes[i]);
+                PoisonCloudVisuals.Register(hazes[i], this);
+            }
+            for (int i = 0; i < Emitters; i++)
+            {
+                SpawnPuff();
+            }
+            obscurer = new PoisonVisionObscurer(this);
+            room.AddObject(obscurer);
+        }
+
+        private bool InkGone()
+        {
+            for (int i = 0; i < puffs.Count; i++)
+            {
+                if (!puffs[i].slatedForDeletetion)
+                {
+                    return false;
+                }
+            }
+            if (hazes != null)
+            {
+                for (int i = 0; i < hazes.Length; i++)
+                {
+                    if (hazes[i].particles.Count > 0)
+                    {
+                        return false;
+                    }
+                }
+            }
+            return true;
+        }
+
+        public override void Update(bool eu)
+        {
+            base.Update(eu);
+            if (room == null)
+            {
+                return;
+            }
+            if (age == 0)
+            {
+                Begin();
+            }
+            if (hazes == null || spots == null)
+            {
+                return;
+            }
+            if (NightcatKnife.DebugShowPoisonRadius && ring == null)
+            {
+                ring = new PoisonRadiusRing(this);
+                room.AddObject(ring);
+            }
+            for (int i = 0; i < Emitters; i++)
+            {
+                hazes[i].MoveTo(spots[i], eu);
+            }
+            if (age >= durationTicks)
+            {
+                obscurer?.Destroy();
+                AgePuffs();
+                age++;
+                if (InkGone() || age >= durationTicks + CleanupTicks)
+                {
+                    Destroy();
+                }
+                return;
+            }
+            if (age < durationTicks - WispLifeTicks)
+            {
+                for (int i = 0; i < WispsPerTick; i++)
+                {
+                    hazes[(age * WispsPerTick + i) % Emitters].EmitSmoke(
+                        Custom.RNV() * Mathf.Lerp(8f, 30f, Random.value) * NightcatKnife.InkScale,
+                        1f
+                    );
+                }
+            }
+            if (age > 0 && age % PuffInterval == 0 && age < durationTicks - PuffFillTicks)
+            {
+                SpawnPuff();
+            }
+            AgePuffs();
+            PoisonEffects.ApplyFrom(this);
+            age++;
+        }
+
+        private void AgePuffs()
+        {
+            bool closing = age >= durationTicks - FadeTicks;
+            for (int i = 0; i < puffs.Count; i++)
+            {
+                var puff = puffs[i];
+                if (puff.slatedForDeletetion)
+                {
+                    continue;
+                }
+                if (closing || puff.age > PuffRetireAge)
+                {
+                    puff.age += PuffFadeBoost;
+                }
+            }
+        }
+
+        public override void Destroy()
+        {
+            obscurer?.Destroy();
+            ring?.Destroy();
+            if (hazes != null)
+            {
+                for (int i = 0; i < hazes.Length; i++)
+                {
+                    if (!hazes[i].slatedForDeletetion)
+                    {
+                        hazes[i].Destroy();
+                    }
+                }
+            }
+            for (int i = 0; i < puffs.Count; i++)
+            {
+                if (!puffs[i].slatedForDeletetion)
+                {
+                    puffs[i].Destroy();
+                }
+            }
+            base.Destroy();
+        }
+    }
+}

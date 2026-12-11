@@ -21,6 +21,20 @@ public class VanillaSetting : OnlineSlugcatSettings<VanillaSetting>
             nameof(ArenaOnlineGameMode.arenaMonkShield),
             "Monk starts each arena round holding a dangle fruit")
         );
+        AddSlugcatSettingsConfigurable(new(
+            "Nightcat Poison Duration",
+            SlugcatStats.Name.Night,
+            RainMeadow.rainMeadowOptions.ArenaNightcatPoisonDuration,
+            nameof(ArenaOnlineGameMode.nightcatPoisonDuration),
+            "How long the poison cloud from Nightcat's knife lingers, in seconds. Default: 10s")
+        );
+        AddSlugcatSettingsConfigurable(new(
+            "Nightcat Knife Cooldown",
+            SlugcatStats.Name.Night,
+            RainMeadow.rainMeadowOptions.ArenaNightcatBombCooldown,
+            nameof(ArenaOnlineGameMode.nightcatBombCooldown),
+            "Seconds after drawing a knife until the next one is ready. Default: 20s")
+        );
     }
     public VanillaSetting(Menu.Menu menu, MenuObject owner) : base(menu, owner)
     {

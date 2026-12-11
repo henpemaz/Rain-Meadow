@@ -7,6 +7,7 @@ using Menu;
 using MoreSlugcats;
 using RainMeadow.Arena.ArenaOnlineGameModes.ArenaChallengeModeNS;
 using RainMeadow.Arena.ArenaOnlineGameModes.TeamBattle;
+using RainMeadow.Arena.Nightcat;
 using RWCustom;
 using UnityEngine;
 
@@ -77,7 +78,7 @@ namespace RainMeadow
 
         public bool ShowScore = RainMeadow.rainMeadowOptions.ArenaShowScore.Value;
         public bool challengeDenEjection = RainMeadow.rainMeadowOptions.ChallengeDenEjection.Value;
-        
+
         public string paincatName;
         public int lizardEvent;
 
@@ -113,7 +114,7 @@ namespace RainMeadow
         // Saves data of players that left (accidentally or not). 
         // If the player logs back on, their data gets loaded in the others persistents tables and gets removed from this one. 
         // There might be some issue with LAN since MeadowPlayerId isn't fully unique there... welp.
-        public Dictionary<MeadowPlayerId, ArenaPersistentStats> PersistentArenaStatsByOfflinePlayer = []; 
+        public Dictionary<MeadowPlayerId, ArenaPersistentStats> PersistentArenaStatsByOfflinePlayer = [];
 
         public Dictionary<OnlinePlayer, int> PersistentWinsByOPlayer { get; set; } = [];
         public Dictionary<OnlinePlayer, int> PersistentDeathsByOPlayer { get; set; } = [];
@@ -156,6 +157,8 @@ namespace RainMeadow
         public bool arenaMonkShield = RainMeadow.rainMeadowOptions.ArenaMonkShield.Value;
         public float artiStunDistanceMult = RainMeadow.rainMeadowOptions.ArtificerStunDistanceMult.Value;
         public int watcherCamoTimer = RainMeadow.rainMeadowOptions.ArenaWatcherCamoTimer.Value;
+        public int nightcatPoisonDuration = RainMeadow.rainMeadowOptions.ArenaNightcatPoisonDuration.Value;
+        public int nightcatBombCooldown = RainMeadow.rainMeadowOptions.ArenaNightcatBombCooldown.Value;
         public int watcherRippleLevel = RainMeadow.rainMeadowOptions.ArenaWatcherRippleLevel.Value;
         public int amoebaDuration = RainMeadow.rainMeadowOptions.AmoebaDuration.Value;
 
@@ -235,7 +238,7 @@ namespace RainMeadow
                     "Red",
                     "Afflicted from the beginning, and a fighter to the end.<LINE>Show them the meaning of suffering."
                 },
-                { "Night", "Observe all weakness - then strike while cloaked in shadows." },
+                { "Night", "The Nightcat: They won't forget about you again. Not this time." },
             };
             slugcatSelectDisplayNames = new Dictionary<string, string>()
             {
@@ -355,10 +358,6 @@ namespace RainMeadow
                     "Open: Voices. Choice. Burdened.<LINE>Closed: Whispers. Convergence. Drowning.<LINE>Open: Echoes. Clarity. Weightless."
                 );
                 slugcatSelectDisplayNames.Add("Watcher", "THE WATCHER");
-
-                slugcatSelectMenuScenes.Remove("Night");
-                slugcatSelectDescriptions.Remove("Night");
-                slugcatSelectDisplayNames.Remove("Night");
 
                 slugcatSelectWatcherDescriptions =
                 [
@@ -1209,10 +1208,10 @@ namespace RainMeadow
         {
             // Save Persistent data in the case the player rejoins
             SavePersistentArenaStats(onlinePlayer);
-            
+
             // Clients should change the lobby data here so the dictionaries behave as excepted.
             // (Looping over the dictionary keys should NOT give you players that aren't contained in OnlineManager.players)
-    
+
             PersistentDeathsByOPlayer.Remove(onlinePlayer);
             PersistentWinsByOPlayer.Remove(onlinePlayer);
             PersistentTotalScoreByOPlayer.Remove(onlinePlayer);
@@ -1235,10 +1234,10 @@ namespace RainMeadow
                 RainMeadow.Debug($"{onlinePlayer} left mid-round; recording as a quitter");
             }
 
-            if (ArenaSession is not null) 
-             { 
-                 ArenaSession.Players.RemoveAll(ac => ac?.GetOnlineCreature()?.owner == onlinePlayer); 
-             }
+            if (ArenaSession is not null)
+            {
+                ArenaSession.Players.RemoveAll(ac => ac?.GetOnlineCreature()?.owner == onlinePlayer);
+            }
 
             base.PlayerLeftLobby(onlinePlayer);
         }

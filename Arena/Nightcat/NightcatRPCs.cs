@@ -1,0 +1,31 @@
+using RWCustom;
+using UnityEngine;
+
+namespace RainMeadow.Arena.Nightcat
+{
+    // suck on THIS
+    public static class NightcatRPCs
+    {
+        [RPCMethod]
+        public static void KnifeBurst(
+            OnlineCreature? creator,
+            int roomIndex,
+            Vector2 pos,
+            int durationSec,
+            Color color,
+            int rippleLayer
+        )
+        {
+            if (Custom.rainWorld.processManager.currentMainLoop is not RainWorldGame game)
+            {
+                return;
+            }
+            var room = game.world?.GetAbstractRoom(roomIndex)?.realizedRoom;
+            if (room == null)
+            {
+                return;
+            }
+            NightcatKnife.SpawnPoisonBurst(room, pos, durationSec, color, creator?.creature, rippleLayer);
+        }
+    }
+}

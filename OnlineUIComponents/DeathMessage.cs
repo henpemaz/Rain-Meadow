@@ -1,4 +1,5 @@
 using MoreSlugcats;
+using RainMeadow.Arena.Nightcat;
 using RainMeadow.Game;
 using System;
 using System.Linq;
@@ -218,6 +219,9 @@ public static class DeathMessage
                 case PvPContext.Explosion:
                     ChatLogManager.LogSystemMessage(t + " " + Utils.Translate("was blown up by") + $" {k}.", ChatLogManager.SystemMessageType.CreatureDeath);
                     break;
+                case PvPContext.Poison:
+                    ChatLogManager.LogSystemMessage(t + " " + Utils.Translate("was poisoned by") + $" {k}.", ChatLogManager.SystemMessageType.CreatureDeath);
+                    break;
             }
             
             var onlineHuds = game.cameras[0].hud.parts.OfType<PlayerSpecificOnlineHud>();
@@ -290,6 +294,9 @@ public static class DeathMessage
                 case PvPContext.Explosion:
                     ChatLogManager.LogSystemMessage(Utils.Translate(t) + " " + Utils.Translate("was blown up by") + $" {k}.", ChatLogManager.SystemMessageType.CreatureDeath);
                     break;
+                case PvPContext.Poison:
+                    ChatLogManager.LogSystemMessage(Utils.Translate(t) + " " + Utils.Translate("was poisoned by") + $" {k}.", ChatLogManager.SystemMessageType.CreatureDeath);
+                    break;
             }
 
             if (target != null)
@@ -346,12 +353,26 @@ public static class DeathMessage
 
     public static void CreatureDeath(Creature crit)
     {
+        if (PoisonEffects.KilledByPoison(crit) && crit.killTag != null && crit.killTag.realizedCreature == null)
+        {
+            var poisonOwner = crit.killTag.GetAvatarOwner();
+            var poisonTarget = crit.abstractPhysicalObject.GetOnlineObject();
+            if (poisonOwner != null && poisonTarget != null)
+            {
+                if (crit is not Player && crit.TotalMass < 0.2f) return;
+                foreach (var op in OnlineManager.players)
+                {
+                    op.InvokeRPC(RPCs.KillFeedPvP, poisonOwner, poisonTarget, (int)PvPContext.Poison);
+                }
+                return;
+            }
+        }
         if (crit.killTag != null && crit.killTag.realizedCreature != null)
         {
             if (crit.killTag.realizedCreature is Player)
             {
                 // TODO: add method to get context beyond default & saint
-                PvPRPC(crit.killTag.realizedCreature as Player, crit, 0);
+                PvPRPC(crit.killTag.realizedCreature as Player, crit, PoisonEffects.KilledByPoison(crit) ? (int)PvPContext.Poison : 0);
             }
             else if (crit is Player)
             {
@@ -488,5 +509,6 @@ public static class DeathMessage
         Default,
         Saint,
         Explosion,
+        Poison,
     }
 }

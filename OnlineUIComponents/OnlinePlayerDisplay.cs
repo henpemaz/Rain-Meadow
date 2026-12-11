@@ -2,6 +2,7 @@ using RWCustom;
 using System.Collections.Generic;
 using System.Linq;
 using RainMeadow.Arena.ArenaOnlineGameModes.TeamBattle;
+using RainMeadow.Arena.Nightcat;
 using UnityEngine;
 
 namespace RainMeadow
@@ -172,7 +173,7 @@ namespace RainMeadow
 
             bool show = RainMeadow.rainMeadowOptions.ShowFriends.Value || (owner.clientSettings.isMine && onlineTimeSinceSpawn < 120);
             int myRippleLayer = owner.abstractPlayer?.world?.game?.ActiveRippleLayer ?? 0;
-            if (RainMeadow.isArenaMode(out var a) && (owner.RealizedPlayer?.isCamo == true || myRippleLayer == 1))
+            if (RainMeadow.isArenaMode(out var a) && (owner.RealizedPlayer?.isCamo == true || myRippleLayer == 1 || PoisonEffects.InsideOwnCloud(owner.RealizedPlayer)))
             {
                 // Check if we are teammates (Only true if it's Team Battle AND we are on the same team)
                 bool isTeammate = TeamBattleMode.IsTeamBattleMode(out _) && ArenaHelpers.CheckSameTeam(OnlineManager.mePlayer, player);
@@ -184,6 +185,7 @@ namespace RainMeadow
                 {
                     show = false;
                     this.alpha = 0f;
+                    this.pingLabel.alpha = 0f;
                 }
             }
 
