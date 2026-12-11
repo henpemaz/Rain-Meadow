@@ -69,6 +69,7 @@ namespace RainMeadow
             new ExternalArenaGameModeFieldSetting(nameof(ArenaOnlineGameMode.arenaMonkShield)),
             new ExternalArenaGameModeFieldSetting(nameof(ArenaOnlineGameMode.nightcatPoisonDuration)),
             new ExternalArenaGameModeFieldSetting(nameof(ArenaOnlineGameMode.nightcatBombCooldown)),
+            new ExternalArenaGameModeFieldSetting(nameof(ArenaOnlineGameMode.nightcatChangesEnabled)),
             new ExternalArenaGameModeFieldSetting(nameof(ArenaOnlineGameMode.painCatEgg)),
             new ExternalArenaGameModeFieldSetting(nameof(ArenaOnlineGameMode.painCatLizard)),
             new ExternalArenaGameModeFieldSetting(nameof(ArenaOnlineGameMode.painCatThrows)),

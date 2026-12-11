@@ -83,6 +83,9 @@ namespace RainMeadow
             public int nightcatBombCooldown;
 
             [OnlineField(group = "arenaSetup")]
+            public bool nightcatChangesEnabled;
+
+            [OnlineField(group = "arenaSetup")]
             public int watcherRippleLevel;
 
             [OnlineField(group = "arenaSetup")]
@@ -308,6 +311,7 @@ namespace RainMeadow
                 watcherCamoLimit = arenaOnline.watcherCamoTimer;
                 nightcatPoisonDuration = arenaOnline.nightcatPoisonDuration;
                 nightcatBombCooldown = arenaOnline.nightcatBombCooldown;
+                nightcatChangesEnabled = arenaOnline.nightcatChangesEnabled;
                 watcherRippleLevel = arenaOnline.watcherRippleLevel;
                 currentGameMode = arenaOnline.currentGameMode;
                 currentLevel = arenaOnline.currentLevel;
@@ -432,6 +436,7 @@ namespace RainMeadow
                 arenaOnline.watcherCamoTimer = watcherCamoLimit;
                 arenaOnline.nightcatPoisonDuration = nightcatPoisonDuration;
                 arenaOnline.nightcatBombCooldown = nightcatBombCooldown;
+                arenaOnline.nightcatChangesEnabled = nightcatChangesEnabled;
                 arenaOnline.watcherRippleLevel = watcherRippleLevel;
                 arenaOnline.currentGameMode = currentGameMode;
                 arenaOnline.currentLevel = currentLevel;

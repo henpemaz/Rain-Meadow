@@ -159,6 +159,7 @@ namespace RainMeadow
         public int watcherCamoTimer = RainMeadow.rainMeadowOptions.ArenaWatcherCamoTimer.Value;
         public int nightcatPoisonDuration = RainMeadow.rainMeadowOptions.ArenaNightcatPoisonDuration.Value;
         public int nightcatBombCooldown = RainMeadow.rainMeadowOptions.ArenaNightcatBombCooldown.Value;
+        public bool nightcatChangesEnabled = RainMeadow.rainMeadowOptions.ArenaNightcatChanges.Value;
         public int watcherRippleLevel = RainMeadow.rainMeadowOptions.ArenaWatcherRippleLevel.Value;
         public int amoebaDuration = RainMeadow.rainMeadowOptions.AmoebaDuration.Value;
 

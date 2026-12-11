@@ -10,7 +10,7 @@ namespace RainMeadow.Arena.Nightcat
         private static void SlugcatStats_ctor(On.SlugcatStats.orig_ctor orig, SlugcatStats self, SlugcatStats.Name slugcat, bool malnourished)
         {
             orig(self, slugcat, malnourished);
-            if (slugcat != SlugcatStats.Name.Night || OnlineManager.lobby == null)
+            if (slugcat != SlugcatStats.Name.Night || OnlineManager.lobby == null || !NightcatKnife.ChangesEnabled)
             {
                 return;
             }

@@ -22,6 +22,13 @@ public class VanillaSetting : OnlineSlugcatSettings<VanillaSetting>
             "Monk starts each arena round holding a dangle fruit")
         );
         AddSlugcatSettingsConfigurable(new(
+            "Nightcat Abilities",
+            SlugcatStats.Name.Night,
+            RainMeadow.rainMeadowOptions.ArenaNightcatChanges,
+            nameof(ArenaOnlineGameMode.nightcatChangesEnabled),
+            "Off: Vanilla Nightcat")
+        );
+        AddSlugcatSettingsConfigurable(new(
             "Nightcat Poison Duration",
             SlugcatStats.Name.Night,
             RainMeadow.rainMeadowOptions.ArenaNightcatPoisonDuration,

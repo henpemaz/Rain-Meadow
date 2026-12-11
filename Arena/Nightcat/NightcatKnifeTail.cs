@@ -52,7 +52,7 @@ namespace RainMeadow.Arena.Nightcat
         private static bool WantsTailSprite(PlayerGraphics graphics)
         {
             var p = graphics.player;
-            if (p == null || p.SlugCatClass != SlugcatStats.Name.Night || OnlineManager.lobby == null)
+            if (p == null || p.SlugCatClass != SlugcatStats.Name.Night || OnlineManager.lobby == null || !NightcatKnife.ChangesEnabled)
             {
                 return false;
             }

@@ -134,8 +134,14 @@ namespace RainMeadow.Arena.Nightcat
             );
         }
 
+        public static bool ChangesEnabled => !RainMeadow.isArenaMode(out var arena) || arena.nightcatChangesEnabled;
+
         public static bool IsActiveNightcat(Player p)
         {
+            if (!ChangesEnabled)
+            {
+                return false;
+            }
             if (p == null || p.SlugCatClass != SlugcatStats.Name.Night || p.dead)
             {
                 return false;
