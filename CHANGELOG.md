@@ -40,6 +40,7 @@
 - Fixed a starving host closing every shelter before the other players were inside
 - Fixed players losing control when swimming from Moon's heart to Bitter Aerie
 - Fixed an extra food pip being awarded when a guest fills a pip with fractional food
+- Guests can rejoin when the group leaves a region gate before it opens.
 - Significantly cut network bandwidth, especially when playing on larger save files
 - Fixed a bug that cause pups to break gates
 - Fixed pups sending players though the walls when players find them in shelters

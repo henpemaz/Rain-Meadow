@@ -223,6 +223,14 @@ namespace RainMeadow
         }
 
         private string? gateRoom;
+        private bool waitingAtRegionGate;
+
+        internal void MeetTransitionRequirement(bool regionGate)
+        {
+            waitingAtRegionGate = regionGate;
+            readyForTransition = ReadyForTransition.MeetRequirement;
+        }
+
         public override void LobbyTick(uint tick)
         {
             base.LobbyTick(tick);
@@ -244,7 +252,11 @@ namespace RainMeadow
                 if (readyForTransition == ReadyForTransition.MeetRequirement)
                 {
                     gateRoom = null;
-                    if (inGameClientsData.All(scs => scs.readyForTransition))
+                    if (waitingAtRegionGate && inGameAvatarOPOs.Any(opo => opo.apo.Room is { gate: false }))
+                    {
+                        readyForTransition = ReadyForTransition.Closed;
+                    }
+                    else if (inGameClientsData.All(scs => scs.readyForTransition))
                     {
                         // make sure they're at the same region gate
                         var rooms = inGameAvatarOPOs.Select(opo => opo.apo.pos.room);
