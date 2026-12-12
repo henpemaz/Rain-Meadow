@@ -1,12 +1,12 @@
 ﻿namespace RainMeadow
 {
-    public class RealizedHazerState : RealizedPhysicalObjectState
+    public class RealizedHazerState : RealizedCreatureState
     {
         [OnlineField]
         byte bites = 3;
         public RealizedHazerState() { }
 
-        public RealizedHazerState(OnlinePhysicalObject onlineEntity) : base(onlineEntity)
+        public RealizedHazerState(OnlinePhysicalObject onlineEntity) : base((OnlineCreature)onlineEntity)
         {
             var hazer = (Hazer)onlineEntity.apo.realizedObject;
 
