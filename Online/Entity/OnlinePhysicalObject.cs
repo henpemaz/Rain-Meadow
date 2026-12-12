@@ -322,7 +322,14 @@ namespace RainMeadow
                                 bool addToRoom = newRoom.absroom.realizedRoom.shortCutsReady && (apo.realizedObject is null || !room.updateList.Contains(apo.realizedObject));
                                 if (apo.realizedObject is Creature crit)
                                 {
-                                    crit.RemoveFromShortcuts();
+                                    if (crit.inShortcut && crit.RemoveFromShortcuts())
+                                    {
+                                        // carried creatures have no vessel of their own, so nothing else takes them out of the shortcut
+                                        foreach (var carried in apo.GetAllConnectedObjects())
+                                        {
+                                            if (carried.realizedObject is Creature carriedCrit) carriedCrit.inShortcut = false;
+                                        }
+                                    }
                                     addToRoom = addToRoom && crit.abstractCreature.AllowedToExistInRoom(room);
                                 }
 

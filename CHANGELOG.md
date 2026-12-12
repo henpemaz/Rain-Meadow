@@ -22,6 +22,7 @@
 - Fixed FireEgg visuals
 - Fixed Jellyfish sometimes stunning the thrower on other player's screens causing it to appear deactivated.
 - Fixed synced ExtEnum added mid-game leading to crashes
+- Fixed a player riding on another player's back sometimes being unable to move after a pipe
 
 ## Expedition
 - Added Expedition! Thanks @r3nsen!
