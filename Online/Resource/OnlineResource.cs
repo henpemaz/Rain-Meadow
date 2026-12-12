@@ -486,7 +486,7 @@ namespace RainMeadow
             if (this is Lobby lobby && owner == player) // lobby owner has left
             {
                 RainMeadow.Debug($"Lobby owner {player} left!!!");
-                NewOwner(MatchmakingManager.currentInstance.GetLobbyOwner());
+                lobby.TransferOwnership(MatchmakingManager.currentInstance.GetLobbyOwner());
             }
 
             // first transfer recursivelly, then remove recursivelly
