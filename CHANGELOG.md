@@ -18,6 +18,7 @@
 - Fixes a few scenarios that could lead to a black screen of doom
 - Fixed Slugpups staying still while spectate menu was open with Stop Inputs While Spectating enabled
 - Fixed a LAN player being removed again and again while it was already being removed, after the host dropped
+- Players joining a room now see the gravity effect of an active Rarefaction Cell.
 - Fixed Firebugs, they now switch to their aggressive state correctly
 - Fixed FireEgg visuals
 - Fixed Jellyfish sometimes stunning the thrower on other player's screens causing it to appear deactivated.
