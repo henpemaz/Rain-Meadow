@@ -39,6 +39,7 @@
 - Fixed shelters not closing for players with multiple slugcats when one of them was dead (Jolly)
 - Fixed a starving host closing every shelter before the other players were inside
 - Fixed players losing control when swimming from Moon's heart to Bitter Aerie
+- Fixed players getting stuck in Subterranean when another Saint enters Rubicon
 - Fixed an extra food pip being awarded when a guest fills a pip with fractional food
 - Significantly cut network bandwidth, especially when playing on larger save files
 - Fixed a bug that cause pups to break gates
