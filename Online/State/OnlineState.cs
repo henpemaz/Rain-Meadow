@@ -181,11 +181,35 @@ namespace RainMeadow
             public virtual Expression ComparisonMethod(FieldInfo f, MemberExpression currentField, MemberExpression baselineField)
             {
                 Expression comparisonExpression = Expression.Equal(currentField, baselineField);
-                if (f.FieldType.IsArray) comparisonExpression = Expression.Call(
-                    typeof(Enumerable).GetMethods().First(m => m.Name == "SequenceEqual" && m.IsGenericMethodDefinition && m.GetParameters().Length == 2).MakeGenericMethod(f.FieldType.GetElementType()),
-                    Expression.Convert(currentField, typeof(IEnumerable<>).MakeGenericType(f.FieldType.GetElementType())),
-                    Expression.Convert(baselineField, typeof(IEnumerable<>).MakeGenericType(f.FieldType.GetElementType()))
+
+                if (typeof(Serializer).GetMethod(nameof(Serializer.EqualSerialization), [f.FieldType, f.FieldType]) is MethodInfo comparisonMethod)
+                {
+                    comparisonExpression = Expression.Call(
+                        comparisonMethod,
+                        Expression.Convert(currentField, f.FieldType),
+                        Expression.Convert(baselineField, f.FieldType)
                     );
+                }
+                else
+                {
+                    Type? enumerableType = null;
+                    if (f.FieldType.IsArray) 
+                        enumerableType = f.FieldType.GetElementType();
+                    else if (!typeof(IComparable).IsAssignableFrom(f.FieldType) // stops strings and others stuff to fall in
+                        && f.FieldType.IsEnumerable(out var enumerableInterface))
+                    {
+                        enumerableType = enumerableInterface.GetGenericArguments()[0];
+                    }
+
+                    if (enumerableType is not null)
+                    {
+                        comparisonExpression = Expression.Call(
+                            typeof(Enumerable).GetMethods().First(m => m.Name == nameof(Enumerable.SequenceEqual) && m.IsGenericMethodDefinition && m.GetParameters().Length == 2).MakeGenericMethod(enumerableType),
+                            Expression.Convert(currentField, typeof(IEnumerable<>).MakeGenericType(enumerableType)),
+                            Expression.Convert(baselineField, typeof(IEnumerable<>).MakeGenericType(enumerableType))
+                        );
+                    }
+                }
 
                 return Expression.Condition(
                     comparisonExpression,
@@ -217,14 +241,36 @@ namespace RainMeadow
                 Type halfType = f.FieldType;
                 
                 // Compare field cut in half instead of the full one
-                if (typeof(Extensions).GetMethod(nameof(Extensions.EqualHalf), [halfType, halfType]) is MethodInfo haftComparisonMethod)
+                if (typeof(Serializer).GetMethod(nameof(Serializer.EqualHalf), [halfType, halfType]) is MethodInfo haftComparisonMethod)
                 {
-                    // RainMeadow.Debug($"Found method {haftComparisonMethod} for type {halfType} !");
                     halfComparisonExpression = Expression.Call(
                         haftComparisonMethod,
                         Expression.Convert(currentField, halfType),
                         Expression.Convert(baselineField, halfType)
                     );
+                }
+                else
+                {
+                    // Try comparing in half the list of method
+                    Type? enumerableType = null;
+                    if (f.FieldType.IsArray) 
+                        enumerableType = f.FieldType.GetElementType();
+                    else if (!typeof(IComparable).IsAssignableFrom(f.FieldType) && f.FieldType.IsEnumerable(out var enumerableInterface))
+                    {
+                        enumerableType = enumerableInterface.GetGenericArguments()[0];
+                    }
+
+                    if (enumerableType is not null 
+                        && typeof(Serializer).GetMethod(nameof(Serializer.EqualHalf), [enumerableType, enumerableType]) is MethodInfo haftComparisonMatchMethod)
+                    {
+                        Type delegateType = typeof(Func<,,>).MakeGenericType([enumerableType, enumerableType, typeof(bool)]);
+                        halfComparisonExpression = Expression.Call(
+                            typeof(Extensions).GetMethod(nameof(Extensions.SequenceEqualByMethod)).MakeGenericMethod(enumerableType),
+                            Expression.Convert(currentField, typeof(IEnumerable<>).MakeGenericType(enumerableType)),
+                            Expression.Convert(baselineField, typeof(IEnumerable<>).MakeGenericType(enumerableType)),
+                            Expression.Constant(haftComparisonMatchMethod.CreateDelegate(delegateType))
+                        );
+                    }
                 }
 
                 if (halfComparisonExpression is not null)
