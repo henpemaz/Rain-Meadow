@@ -596,15 +596,15 @@ namespace RainMeadow
         {
             if (first is null || second is null) return false;
             if (matchPredicate is null) throw new ArgumentNullException(nameof(matchPredicate) +  " is null!");
-            if (first.Count() != second.Count()) return false;
+            if (first.Count() != second.Count()) return false; // the counts are making the MoveNext checks technically redundant.
             
             IEnumerator<TSource> en1 = first.GetEnumerator();
             IEnumerator<TSource> en2 = second.GetEnumerator();
 
-            while (en1.MoveNext())
+            while (en1.MoveNext() && en2.MoveNext()) // should stop at the same time, just making both move
             {
                 // if (!en2.MoveNext()) return false; // second smaller than first
-                if (!matchPredicate(en1.Current, en2.Current)) return false; // there it is, the check
+                if (!matchPredicate(en1.Current, en2.Current)) return false; // custom check
             }
 
             // return !en2.MoveNext(); // false if first smaller than second
