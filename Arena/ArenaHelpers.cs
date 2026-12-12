@@ -55,9 +55,7 @@ namespace RainMeadow
             }
             if (ModManager.Watcher)
             {
-                baseGameSlugcats.Remove(SlugcatStats.Name.Night);
                 baseGameSlugcats.Add(Watcher.WatcherEnums.SlugcatStatsName.Watcher);
-                selectableSlugcats.Remove(SlugcatStats.Name.Night);
                 selectableSlugcats.Add(Watcher.WatcherEnums.SlugcatStatsName.Watcher);
             }
 
@@ -88,12 +86,6 @@ namespace RainMeadow
                 {
                     RainMeadow.Debug("Filtered list:" + slugcatName);
                     SlugcatStats.Name slugcatStatSlug = (SlugcatStats.Name)enumBase;
-                    if (ModManager.Watcher && slugcatStatSlug == SlugcatStats.Name.Night)
-                    {
-                        RainMeadow.Debug("Filtered out Night slugcat");
-                        continue; // Skip the Night slugcat if Watcher mod is active
-                    }
-
                     if (allSlugcats.Contains(slugcatStatSlug))
                     {
                         continue;
