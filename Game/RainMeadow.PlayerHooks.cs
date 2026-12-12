@@ -506,14 +506,23 @@ public partial class RainMeadow
 
     void Player_SetMalnourished(On.Player.orig_SetMalnourished orig, Player self, bool m, bool malnourishedByCreature)
     {
-        orig(self, m, malnourishedByCreature);
-        if (OnlineManager.lobby != null && !self.isNPC)
+        if (OnlineManager.lobby == null || self.isNPC)
         {
-            slugcatStatsPerPlayer.Remove(self);
-            var newStats = new SlugcatStats(self.SlugCatClass, m);
-            newStats.malnourishedByCreature = malnourishedByCreature;
-            slugcatStatsPerPlayer.Add(self, newStats);
+            orig(self, m, malnourishedByCreature);
+            return;
         }
+
+        var previous = self.slugcatStats;
+        bool starving = malnourishedByCreature ? previous.malnourished : m;
+        bool drained = malnourishedByCreature ? m : m && previous.malnourishedByCreature;
+        var stats = new SlugcatStats(self.SlugCatClass, starving || drained);
+        slugcatStatsPerPlayer.Remove(self);
+        slugcatStatsPerPlayer.Add(self, stats);
+        orig(self, m, malnourishedByCreature);
+        // Vanilla reads the previous flags from the session stats, which online players do not share.
+        stats.malnourished = starving;
+        stats.malnourishedByCreature = drained;
+        stats.foodToHibernate = starving ? stats.maxFood : SlugcatStats.SlugcatFoodMeter(stats.name).y;
     }
     private void SlugOnBack_GraphicsModuleUpdated(ILContext ctx)
     {

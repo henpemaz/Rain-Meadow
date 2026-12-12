@@ -67,7 +67,19 @@ namespace RainMeadow
             RainMeadow.Debug(this);
 
             if (creature is Player && obj is PlayerCarryableItem item) item.PickedUp(creature);
-            creature.Grab(obj, graspUsed, chunkGrabbed, new Creature.Grasp.Shareability(Creature.Grasp.Shareability.values.GetEntry(shareability)), dominance, false, pacifying);
+            bool grabbed = creature.Grab(obj, graspUsed, chunkGrabbed, new Creature.Grasp.Shareability(Creature.Grasp.Shareability.values.GetEntry(shareability)), dominance, false, pacifying);
+            if (grabbed && creature is Watcher.Frog frog && obj is Player player && frog.room != null)
+            {
+                // A replicated grasp skips Frog.Attach and reaches Frog.Update before the first local feed.
+                frog.currentTargetFood = player.CurrentFood;
+                frog.throwLatch = false;
+                frog.throwLatchGracePeriod = 0;
+                frog.timeAttached = 0;
+                frog.FrogState.creatureAttachedTo = player.abstractCreature.ID;
+                frog.setCollisions(false);
+                frog.MakeUmbilical();
+                (frog.graphicsModule as Watcher.FrogGraphics)?.ChangeOverlap(true);
+            }
         }
 
         public void Release(Creature.Grasp grasp)
