@@ -178,6 +178,16 @@ namespace RainMeadow
             return new AbstractCreatureState(this, inResource, tick);
         }
 
+        [RPCMethod(security = RPCSecurity.Owner)]
+        public void ConsumedByWormGrass(int roomIndex)
+        {
+            if (!isMine && isAvatar && apo.realizedObject is Player { slatedForDeletetion: false } player
+                && player.room?.abstractRoom.index == roomIndex)
+            {
+                player.Destroy();
+            }
+        }
+
         public void RPCCreatureViolence(OnlinePhysicalObject onlineVillain, int? hitchunkIndex, PhysicalObject.Appendage.Pos hitappendage, Vector2? directionandmomentum, Creature.DamageType type, float damage, float stunbonus)
         {
             byte chunkIndex = (byte)(hitchunkIndex ?? 255);
