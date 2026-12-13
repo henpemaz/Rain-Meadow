@@ -51,6 +51,7 @@
 
 ## Meadow
 - Fixed collectibles not respawning when re-entering a region occupied by other users
+- Fixed loading into regions no longer present crashing the game
 
 ## Moderation
 - Added a new Moderation button on the Lobby Select Menu (next to Credits), and in Arena (near bottom right)
