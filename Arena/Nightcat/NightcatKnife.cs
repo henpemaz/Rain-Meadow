@@ -11,7 +11,7 @@ namespace RainMeadow.Arena.Nightcat
         public const int TicksPerSecond = 40;
 
         // update cloudradius for managing the sizing of the other visual effects
-        public const float CloudRadius = 207f;
+        public const float CloudRadius = 155f;
         public const float InkFit = 0.8f;
         public const float InkReferenceRadius = 280f;
         public const float InkReferenceSpread = 110f;
