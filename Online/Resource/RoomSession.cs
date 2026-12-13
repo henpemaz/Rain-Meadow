@@ -104,7 +104,7 @@ namespace RainMeadow
 
         public class RoomState : ResourceState
         {
-            [OnlineFieldHalf]
+            [OnlineFieldHalf(group = "counter")]
             float FlameJetTime;
 
             public RoomState() : base() { }
