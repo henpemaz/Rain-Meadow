@@ -4,11 +4,11 @@ namespace RainMeadow
 {
     public class RealizedDeerState : RealizedCreatureState
     {
-        [OnlineFieldHalf]
+        [OnlineFieldVector(normPrecision: NormPrecision.Byte)]
         public Vector2 moveDirection;
-        [OnlineFieldHalf]
+        [OnlineFieldBoundedFloat(-1, 1)]
         public float flipDir;
-        [OnlineFieldHalf]
+        [OnlineFieldBoundedFloat(0, 1)]
         public float resting;
 
         public RealizedDeerState() { }
@@ -31,4 +31,3 @@ namespace RainMeadow
         }
     }
 }
-

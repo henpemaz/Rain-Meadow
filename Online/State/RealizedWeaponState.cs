@@ -8,7 +8,7 @@ namespace RainMeadow
     {
         [OnlineField]
         protected Weapon.Mode mode;
-        [OnlineFieldVector(normPrecision: OnlineFieldVector.NormPrecisionLevel.Unit)]
+        [OnlineFieldVector(normPrecision: NormPrecision.UnitVector)]
         private Vector2 rotation;
         [OnlineFieldHalf]
         private float rotationSpeed;  // is this really necessary?

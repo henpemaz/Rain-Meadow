@@ -4,9 +4,6 @@ using RWCustom;
 using System.Collections.Generic;
 using UnityEngine;
 using static RainMeadow.Serializer;
-using NumPrecision = RainMeadow.OnlineState.OnlineFieldBoundedFloat.PrecisionLevel;
-using AnglePrecision = RainMeadow.OnlineState.OnlineFieldVector.AnglePrecisionLevel;
-using NormPrecision = RainMeadow.OnlineState.OnlineFieldVector.NormPrecisionLevel;
 
 namespace RainMeadow
 {

@@ -1,4 +1,7 @@
-﻿using RainMeadow.Generics;
+﻿global using NumPrecision = RainMeadow.OnlineState.OnlineFieldBoundedFloat.PrecisionLevel;
+global using AnglePrecision = RainMeadow.OnlineState.OnlineFieldVector.AnglePrecisionLevel;
+global using NormPrecision = RainMeadow.OnlineState.OnlineFieldVector.NormPrecisionLevel;
+using RainMeadow.Generics;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -350,13 +353,13 @@ namespace RainMeadow
             public enum NormPrecisionLevel
             {
                 // force the vector to be transfered as unit vector
-                Unit,
+                UnitVector,
                 Byte,
                 Short,
             }
             public readonly AnglePrecisionLevel anglePrecision;
             public readonly NormPrecisionLevel normPrecision;
-            public OnlineFieldVector(AnglePrecisionLevel anglePrecision = AnglePrecisionLevel.Byte, NormPrecisionLevel normPrecision = NormPrecisionLevel.Short, string group = "default", bool nullable = false, bool polymorphic = false, bool always = false)
+            public OnlineFieldVector(NormPrecisionLevel normPrecision = NormPrecisionLevel.Short, AnglePrecisionLevel anglePrecision = AnglePrecisionLevel.Byte, string group = "default", bool nullable = false, bool polymorphic = false, bool always = false)
                  : base(group, nullable, polymorphic, always)
             {
                 this.anglePrecision = anglePrecision;
