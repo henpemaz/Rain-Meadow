@@ -59,7 +59,8 @@ namespace RainMeadow.Arena.Nightcat
         )
         {
             float rad = orig(self, timeStacker);
-            return Of(self.smoke) == null ? rad : rad * NightcatKnife.InkScale;
+            var cloud = Of(self.smoke);
+            return cloud == null ? rad : rad * NightcatKnife.InkScaleFor(cloud.maxRadius);
         }
 
         private static void BigBlackHaze_InitiateSprites(

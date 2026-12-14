@@ -30,6 +30,7 @@ public class RainMeadowOptions : OptionInterface
     public readonly Configurable<int> ArenaSaintAscendanceTimer;
     public readonly Configurable<int> ArenaWatcherCamoTimer;
     public readonly Configurable<int> ArenaNightcatPoisonDuration;
+    public readonly Configurable<int> ArenaNightcatPoisonRadius;
     public readonly Configurable<int> ArenaNightcatBombCooldown;
     public readonly Configurable<bool> ArenaNightcatChanges;
 
@@ -225,6 +226,7 @@ public class RainMeadowOptions : OptionInterface
         ArenaSaintAscendanceTimer = config.Bind("ArenaSaintAscendanceTimer", 3);
         ArenaWatcherCamoTimer = config.Bind("ArenaWatcherCamoTimer", 12);
         ArenaNightcatPoisonDuration = config.Bind("ArenaNightcatPoisonDuration", 10);
+        ArenaNightcatPoisonRadius = config.Bind("ArenaNightcatPoisonRadius", 100);
         ArenaNightcatBombCooldown = config.Bind("ArenaNightcatBombCooldown", 20);
         ArenaNightcatChanges = config.Bind("ArenaNightcatChanges", true);
 

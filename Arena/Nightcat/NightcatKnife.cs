@@ -15,15 +15,19 @@ namespace RainMeadow.Arena.Nightcat
         public const float InkFit = 0.8f;
         public const float InkReferenceRadius = 280f;
         public const float InkReferenceSpread = 110f;
-        public static float InkScale => CloudRadius / InkReferenceRadius * InkFit;
-        public static float InkSpread => InkReferenceSpread * InkScale;
+        public const int RadiusMinPct = 50;
+        public const int RadiusMaxPct = 200;
+        public const int RadiusDefaultPct = 100;
+        public static float InkScaleFor(float radius) => radius / InkReferenceRadius * InkFit;
+        public static float InkSpreadFor(float radius) => InkReferenceSpread * InkScaleFor(radius);
+        public static float RadiusFor(int pct) => CloudRadius * Mathf.Clamp(pct, RadiusMinPct, RadiusMaxPct) / 100f;
 
         // useful for seeing damage aoe
         public static bool DebugShowPoisonRadius = false;
         // i hate starting two clients
         public static bool DebugPoisonSelf = false;
         public const int DeathTicks = 240;
-        public const float RecoverySeconds = 4f;
+        public const float RecoverySeconds = 2f;
         public static float ExposureDecay => DeathTicks / (RecoverySeconds * TicksPerSecond - PoisonVisionOverlay.FadeOutTicks);
         public const int CooldownMinSec = 3;
         public const int CooldownMaxSec = 120;
@@ -125,6 +129,19 @@ namespace RainMeadow.Arena.Nightcat
             );
         }
 
+        public static int RadiusPercent()
+        {
+            if (RainMeadow.isArenaMode(out var arena))
+            {
+                return Mathf.Clamp(arena.nightcatPoisonRadius, RadiusMinPct, RadiusMaxPct);
+            }
+            return Mathf.Clamp(
+                RainMeadow.rainMeadowOptions.ArenaNightcatPoisonRadius.Value,
+                RadiusMinPct,
+                RadiusMaxPct
+            );
+        }
+
         public static int CooldownSeconds()
         {
             if (RainMeadow.isArenaMode(out var arena))
@@ -214,6 +231,10 @@ namespace RainMeadow.Arena.Nightcat
 
         private static void Player_Update(On.Player.orig_Update orig, Player self, bool eu)
         {
+            if (TryGetState(self, out var pre) && pre.swallowSwap)
+            {
+                self.swallowAndRegurgitateCounter = 0;
+            }
             orig(self, eu);
             if (!TryGetState(self, out var state))
             {
@@ -222,6 +243,10 @@ namespace RainMeadow.Arena.Nightcat
             if (state.cooldownTicks > 0)
             {
                 state.cooldownTicks--;
+            }
+            if (!self.input[0].pckp)
+            {
+                state.swallowSwap = false;
             }
             UpdateDraw(self, state);
             var online = self.abstractCreature.GetOnlineCreature();
@@ -241,7 +266,7 @@ namespace RainMeadow.Arena.Nightcat
             {
                 return false;
             }
-            if (!p.input[0].pckp || p.FreeHand() == -1 || p.objectInStomach != null)
+            if (!p.input[0].pckp || p.FreeHand() == -1)
             {
                 return false;
             }
@@ -252,7 +277,7 @@ namespace RainMeadow.Arena.Nightcat
                 {
                     continue;
                 }
-                if (p.CanBeSwallowed(held) || (held is IPlayerEdible edible && edible.Edible))
+                if (held is IPlayerEdible edible && edible.Edible)
                 {
                     return false;
                 }
@@ -294,6 +319,8 @@ namespace RainMeadow.Arena.Nightcat
             p.SlugcatGrab(spear, hand);
             spear.PickedUp(p);
             state.StartCooldown(CooldownSeconds());
+            state.swallowSwap = true;
+            p.swallowAndRegurgitateCounter = 0;
         }
 
         private static void PlayerGraphics_Update(On.PlayerGraphics.orig_Update orig, PlayerGraphics self)
@@ -330,6 +357,7 @@ namespace RainMeadow.Arena.Nightcat
             var creatorOnline = p.abstractCreature.GetOnlineCreature();
             mark.data.creator = creatorOnline?.id;
             mark.data.durationSec = DurationSeconds();
+            mark.data.radiusPct = RadiusPercent();
             mark.data.color = KnifeColor(p, creatorOnline);
             markedKnives.Add(apo, mark);
             room.abstractRoom.AddEntity(apo);
@@ -499,6 +527,7 @@ namespace RainMeadow.Arena.Nightcat
             Room room,
             Vector2 pos,
             int durationSec,
+            int radiusPct,
             Color color,
             AbstractCreature? creator,
             int rippleLayer,
@@ -506,7 +535,7 @@ namespace RainMeadow.Arena.Nightcat
         )
         {
             int durationTicks = Mathf.Clamp(durationSec, DurationMinSec, DurationMaxSec) * TicksPerSecond;
-            room.AddObject(new PoisonCloud(pos, durationTicks, color, creator, rippleLayer, knifeOwner));
+            room.AddObject(new PoisonCloud(pos, durationTicks, color, creator, rippleLayer, radiusPct, knifeOwner));
             var tint = PoisonCloud.TintFor(color);
             room.AddObject(new Explosion.ExplosionLight(pos, 160f, 1f, 5, tint));
             for (int i = 0; i < 8; i++)
@@ -608,7 +637,7 @@ namespace RainMeadow.Arena.Nightcat
                 }
                 var creatorOnline = data.creator?.FindEntity(true) as OnlineCreature;
                 OnlineCreature? cloudCreator = mark.thrower?.GetOnlineCreature() ?? creatorOnline;
-                SpawnPoisonBurst(room, pos, data.durationSec, data.color, cloudCreator?.creature ?? mark.thrower, apo.rippleLayer, creatorOnline?.creature);
+                SpawnPoisonBurst(room, pos, data.durationSec, data.radiusPct, data.color, cloudCreator?.creature ?? mark.thrower, apo.rippleLayer, creatorOnline?.creature);
                 OnlineEntity? sender = null;
                 if (apo.GetOnlineObject(out var opo) && opo != null)
                 {
@@ -627,6 +656,7 @@ namespace RainMeadow.Arena.Nightcat
                     room.abstractRoom.index,
                     pos,
                     data.durationSec,
+                    data.radiusPct,
                     data.color,
                     apo.rippleLayer
                 );

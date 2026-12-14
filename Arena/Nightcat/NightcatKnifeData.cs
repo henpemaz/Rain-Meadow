@@ -7,6 +7,7 @@ namespace RainMeadow.Arena.Nightcat
     {
         public OnlineEntity.EntityId? creator;
         public int durationSec = NightcatKnife.DurationDefaultSec;
+        public int radiusPct = NightcatKnife.RadiusDefaultPct;
         public Color color = Color.white;
 
         public NightcatKnifeData() { }
@@ -24,6 +25,9 @@ namespace RainMeadow.Arena.Nightcat
             [OnlineField(group: "nightcatKnife")]
             public int durationSec;
 
+            [OnlineField(group: "nightcatKnife")]
+            public int radiusPct;
+
             [OnlineFieldColorRgb(group: "nightcatKnife")]
             public Color color;
 
@@ -33,6 +37,7 @@ namespace RainMeadow.Arena.Nightcat
             {
                 creator = data.creator;
                 durationSec = data.durationSec;
+                radiusPct = data.radiusPct;
                 color = data.color;
             }
 
@@ -41,6 +46,7 @@ namespace RainMeadow.Arena.Nightcat
                 var data = (NightcatKnifeData)entityData;
                 data.creator = creator;
                 data.durationSec = durationSec;
+                data.radiusPct = radiusPct;
                 // lerp between player color and green
                 data.color = color;
             }

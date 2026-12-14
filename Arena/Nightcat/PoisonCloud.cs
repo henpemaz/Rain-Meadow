@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using RainMeadow.Arena.ArenaOnlineGameModes.TeamBattle;
 using RWCustom;
 using Smoke;
 using UnityEngine;
@@ -10,7 +11,7 @@ namespace RainMeadow.Arena.Nightcat
         public PoisonCloud cloud;
 
         public PoisonVisionObscurer(PoisonCloud cloud)
-            : base(cloud.pos, NightcatKnife.CloudRadius, NightcatKnife.CloudRadius * 0.6f, 0f, cloud.rippleLayer)
+            : base(cloud.pos, cloud.maxRadius, cloud.maxRadius * 0.6f, 0f, cloud.rippleLayer)
         {
             this.cloud = cloud;
         }
@@ -113,6 +114,8 @@ namespace RainMeadow.Arena.Nightcat
         public AbstractCreature? creator;
         public OnlinePlayer? creatorOwner;
         public AbstractCreature? knifeOwner;
+        public bool hostileThrow;
+        public float maxRadius;
         public int rippleLayer;
         public PoisonVisionObscurer? obscurer;
         public PoisonRadiusRing? ring;
@@ -122,7 +125,7 @@ namespace RainMeadow.Arena.Nightcat
         public HashSet<AbstractCreature> reportedRejections = new();
         private int puffsSpawned;
 
-        public PoisonCloud(Vector2 pos, int durationTicks, Color color, AbstractCreature? creator, int rippleLayer, AbstractCreature? knifeOwner = null)
+        public PoisonCloud(Vector2 pos, int durationTicks, Color color, AbstractCreature? creator, int rippleLayer, int radiusPct, AbstractCreature? knifeOwner = null)
         {
             this.pos = pos;
             this.durationTicks = durationTicks;
@@ -130,8 +133,27 @@ namespace RainMeadow.Arena.Nightcat
             this.creator = creator;
             creatorOwner = creator?.GetOnlineCreature()?.owner;
             this.knifeOwner = knifeOwner;
+            hostileThrow = IsHostileThrow(creator, knifeOwner);
             this.rippleLayer = rippleLayer;
+            maxRadius = NightcatKnife.RadiusFor(radiusPct);
             Tint = TintFor(color);
+        }
+
+        private static bool IsHostileThrow(AbstractCreature? creator, AbstractCreature? knifeOwner)
+        {
+            if (creator == null || knifeOwner == null || creator == knifeOwner)
+            {
+                return false;
+            }
+            var thrower = creator.GetOnlineCreature();
+            if (thrower == null || !thrower.isAvatar)
+            {
+                return true;
+            }
+            return !(
+                TeamBattleMode.IsTeamBattleMode(out _)
+                && ArenaHelpers.CheckSameTeam(thrower.owner, knifeOwner.GetOnlineCreature()?.owner)
+            );
         }
 
         public float Strength
@@ -144,7 +166,7 @@ namespace RainMeadow.Arena.Nightcat
             }
         }
 
-        public float Radius => NightcatKnife.CloudRadius * Mathf.Lerp(0.4f, 1f, Strength);
+        public float Radius => maxRadius * Mathf.Lerp(0.4f, 1f, Strength);
 
         public bool Active => age < durationTicks;
 
@@ -169,7 +191,7 @@ namespace RainMeadow.Arena.Nightcat
                 return pos;
             }
             Vector2 dir = Custom.DegToVec(45f + (index - 1) * 360f / (Emitters - 1));
-            for (float reach = NightcatKnife.InkSpread; reach > 20f; reach -= NightcatKnife.InkSpread / 3f)
+            for (float reach = NightcatKnife.InkSpreadFor(maxRadius); reach > 20f; reach -= NightcatKnife.InkSpreadFor(maxRadius) / 3f)
             {
                 Vector2 spot = pos + dir * reach;
                 if (!room.GetTile(spot).Solid)
@@ -270,7 +292,7 @@ namespace RainMeadow.Arena.Nightcat
                 for (int i = 0; i < WispsPerTick; i++)
                 {
                     hazes[(age * WispsPerTick + i) % Emitters].EmitSmoke(
-                        Custom.RNV() * Mathf.Lerp(8f, 30f, Random.value) * NightcatKnife.InkScale,
+                        Custom.RNV() * Mathf.Lerp(8f, 30f, Random.value) * NightcatKnife.InkScaleFor(maxRadius),
                         1f
                     );
                 }

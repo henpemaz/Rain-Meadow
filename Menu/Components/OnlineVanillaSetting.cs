@@ -36,6 +36,13 @@ public class VanillaSetting : OnlineSlugcatSettings<VanillaSetting>
             "How long the poison cloud from Nightcat's knife lingers, in seconds. Default: 10s")
         );
         AddSlugcatSettingsConfigurable(new(
+            "Nightcat Poison Radius %",
+            SlugcatStats.Name.Night,
+            RainMeadow.rainMeadowOptions.ArenaNightcatPoisonRadius,
+            nameof(ArenaOnlineGameMode.nightcatPoisonRadius),
+            "Size of the poison cloud from Nightcat's knife, in percentage. Default: 100%")
+        );
+        AddSlugcatSettingsConfigurable(new(
             "Nightcat Knife Cooldown",
             SlugcatStats.Name.Night,
             RainMeadow.rainMeadowOptions.ArenaNightcatBombCooldown,
