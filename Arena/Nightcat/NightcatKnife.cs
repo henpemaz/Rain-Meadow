@@ -89,6 +89,8 @@ namespace RainMeadow.Arena.Nightcat
         private static readonly ConditionalWeakTable<AbstractPhysicalObject, KnifeMark> markedKnives = new();
         private static readonly ConditionalWeakTable<AbstractCreature, NightcatState> states = new();
 
+        private static bool kunaiHitInProgress;
+
         public static void Apply()
         {
             On.Player.Update += Player_Update;
@@ -99,7 +101,9 @@ namespace RainMeadow.Arena.Nightcat
             On.Spear.InitiateSprites += Spear_InitiateSprites;
             On.Spear.DrawSprites += Spear_DrawSprites;
             On.Player.ThrownSpear += Player_ThrownSpear;
+            On.Player.Grabability += Player_Grabability;
             On.Spear.HitSomething += Spear_HitSomething;
+            On.ArenaGameSession.PlayerLandSpear += ArenaGameSession_PlayerLandSpear;
             On.Spear.HitSomethingWithoutStopping += Spear_HitSomethingWithoutStopping;
             PoisonEffects.Apply();
             PoisonCloudVisuals.Apply();
@@ -404,6 +408,17 @@ namespace RainMeadow.Arena.Nightcat
             self.AddToContainer(sLeaser, rCam, null);
         }
 
+        private static Player.ObjectGrabability Player_Grabability(On.Player.orig_Grabability orig, Player self, PhysicalObject obj)
+        {
+            var result = orig(self, obj);
+            if (result == Player.ObjectGrabability.BigOneHand && obj is Spear && IsNightcatKnife(obj.abstractPhysicalObject))
+            {
+                return Player.ObjectGrabability.OneHand;
+            }
+            return result;
+        }
+
+
         private static void Player_ThrownSpear(On.Player.orig_ThrownSpear orig, Player self, Spear spear)
         {
             orig(self, spear);
@@ -413,19 +428,16 @@ namespace RainMeadow.Arena.Nightcat
             }
         }
 
-        private static bool Spear_HitSomething(
-            On.Spear.orig_HitSomething orig,
-            Spear self,
-            SharedPhysics.CollisionResult result,
-            bool eu
-        )
+        private static bool Spear_HitSomething(On.Spear.orig_HitSomething orig, Spear self, SharedPhysics.CollisionResult result, bool eu)
         {
             if (result.obj is not Creature || !IsNightcatKnife(self.abstractPhysicalObject))
             {
                 return orig(self, result, eu);
             }
             float saved = self.spearDamageBonus;
+            bool wasInProgress = kunaiHitInProgress;
             self.spearDamageBonus = 0f;
+            kunaiHitInProgress = true;
             try
             {
                 return orig(self, result, eu);
@@ -433,7 +445,17 @@ namespace RainMeadow.Arena.Nightcat
             finally
             {
                 self.spearDamageBonus = saved;
+                kunaiHitInProgress = wasInProgress;
             }
+        }
+
+        private static void ArenaGameSession_PlayerLandSpear(On.ArenaGameSession.orig_PlayerLandSpear orig, ArenaGameSession self, Player player, Creature target)
+        {
+            if (kunaiHitInProgress)
+            {
+                return;
+            }
+            orig(self, player, target);
         }
 
         private static void Spear_HitSomethingWithoutStopping(
