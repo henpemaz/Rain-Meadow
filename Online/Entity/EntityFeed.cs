@@ -50,6 +50,7 @@ namespace RainMeadow
                 }
             }
 
+            OnlineResource lastResource = entity.currentlyJoinedResource;
             var newState = entity.GetState(tick, resource);
             if (lastAcknoledgedState != null)
             {
@@ -57,7 +58,7 @@ namespace RainMeadow
                 var delta = (OnlineEntity.EntityState)newState.Delta(lastAcknoledgedState);
                 RainMeadow.Trace($"State {newState.GetType()} from {entity} has changed ? delta? : <{delta.IsDelta}>, flags : [{string.Join(", ", delta.valueFlags)}]. You shall feed.");
 
-                if (!delta.IsEmptyDelta)
+                if (!delta.IsEmptyDelta && (lastResource is null || lastResource.Id() == resource.Id()))
                 {
                     OutgoingStates.Enqueue(player.QueueStateMessage(
                         new OnlineStateMessage(new EntityFeedState(delta, resource), newState, this, true, tick, delta.baseline)

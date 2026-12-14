@@ -261,7 +261,7 @@ namespace RainMeadow
         public void UpdateTrackedStates()
         {
             // Entities
-            trackedOnlineEntities.RemoveAll(x => x.owner != this); // I don't own this, remove it from the track
+            trackedOnlineEntities.RemoveAll(x => x.owner != this || x.currentlyJoinedResource is null); // I don't own this, remove it from the track
             RainMeadow.Trace($"Verifying that all {trackedOnlineEntities.Count} entities are fed.");
             for (int i = 0; i < trackedOnlineEntities.Count; i++)
             {
