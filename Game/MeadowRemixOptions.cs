@@ -568,8 +568,8 @@ public class RainMeadowOptions : OptionInterface
                 {
                     cosmeticColorPreview.fillAlpha = skin.UsesCustomColor ? 1 : 0;
                     cosmeticColorPreview.rect.container.alpha = skin.UsesCustomColor ? 1 : 0.25f;
-                    cosmeticColorFadePreview.fillAlpha = skin.UsesFadeColor ? 1 : 0;
-                    cosmeticColorFadePreview.rect.container.alpha = skin.UsesFadeColor ? 1 : 0.25f;
+                    cosmeticColorFadePreview.fillAlpha = skin.UsesCustomFadeColor ? 1 : 0;
+                    cosmeticColorFadePreview.rect.container.alpha = skin.UsesCustomFadeColor ? 1 : 0.25f;
                 }
                 else
                 {
@@ -597,7 +597,7 @@ public class RainMeadowOptions : OptionInterface
                         cosmeticColorPreview.rect.container.alpha = 0.25f;
                     }
         
-                    if (skin.UsesFadeColor && skin is CosmeticManager.GradientCapeColor gradient)
+                    if (skin.UsesCustomFadeColor && skin is CosmeticManager.GradientColor gradient)
                     {
                         cosmeticColorFadePreview.colorFill = gradient.GetFadeColor(currentlyActiveCustomCosmeticColor.Value);
                         cosmeticColorFadePreview.fillAlpha = 1;
