@@ -151,6 +151,12 @@ namespace RainMeadow
             public bool enableOverseer;
 
             [OnlineField(group = "arenaSetup")]
+            public bool gourmLethalImpact;
+
+            [OnlineField(group = "arenaSetup")]
+            public bool gourmLethalRoll;
+
+            [OnlineField(group = "arenaSetup")]
             public int foodScore;
 
             [OnlineField(group = "arenaSetup")]
@@ -358,6 +364,8 @@ namespace RainMeadow
                 arenaMonkShield = arenaOnline.arenaMonkShield;
                 enableMeadowCosmetics = arenaOnline.enableMeadowCosmetics;
 
+                gourmLethalImpact = arenaOnline.gourmLethalImpact;
+                gourmLethalRoll = arenaOnline.gourmLethalRoll;
             }
 
             public override void ReadTo(OnlineResource.ResourceData data, OnlineResource resource)
@@ -487,6 +495,9 @@ namespace RainMeadow
                 arenaOnline.artiParryLeniency = artiParryLeniency;
                 arenaOnline.arenaMonkShield = arenaMonkShield;
                 arenaOnline.enableMeadowCosmetics = enableMeadowCosmetics;
+
+                arenaOnline.gourmLethalImpact = gourmLethalImpact;
+                arenaOnline.gourmLethalRoll = gourmLethalRoll;
             }
 
             public override Type GetDataType() => typeof(ArenaLobbyData);

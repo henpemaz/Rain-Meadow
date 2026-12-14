@@ -64,6 +64,8 @@ namespace RainMeadow
             new ExternalArenaGameModeFieldSetting(nameof(ArenaOnlineGameMode.enableOverseer)),
             new ExternalArenaGameModeFieldSetting(nameof(ArenaOnlineGameMode.foodScore)),
             new ExternalArenaGameModeFieldSetting(nameof(ArenaOnlineGameMode.friendlyFire)),
+            new ExternalArenaGameModeFieldSetting(nameof(ArenaOnlineGameMode.gourmLethalImpact)),
+            new ExternalArenaGameModeFieldSetting(nameof(ArenaOnlineGameMode.gourmLethalRoll)),
             new ExternalArenaGameModeFieldSetting(nameof(ArenaOnlineGameMode.itemSteal)),
             new ExternalArenaGameModeFieldSetting(nameof(ArenaOnlineGameMode.killScore)),
             new ExternalArenaGameModeFieldSetting(nameof(ArenaOnlineGameMode.arenaMonkShield)),
