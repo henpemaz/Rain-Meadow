@@ -266,6 +266,7 @@ namespace RainMeadow
                 ObjectHooks();
                 JollyHooks();
                 ExpeditionHooks();
+                SpecialEventsHooks();
 
                 ExtEnumSync.ApplyHooks();
 

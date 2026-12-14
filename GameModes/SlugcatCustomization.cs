@@ -18,6 +18,7 @@ namespace RainMeadow
         public Color bodyColor { get => currentColors[0]; set => currentColors[0] = value; }
         public Color eyeColor { get => currentColors[1]; set => currentColors[1] = value; }
         public bool fakePup { get; set; }
+        public bool santaHat { get; set; } = RainMeadow.rainMeadowOptions.boughtSantaHat.Value;
 
         public int playerIndex = 0;
         public SlugcatStats.Name playingAs;
@@ -93,6 +94,9 @@ namespace RainMeadow
             [OnlineField]
             public bool fakePup { get; set; }
 
+            [OnlineField]
+            public bool santaHat;
+
             public State() { }
             public State(SlugcatCustomization slugcatCustomization) : base(slugcatCustomization)
             {
@@ -105,6 +109,7 @@ namespace RainMeadow
                 playerIndex = slugcatCustomization.playerIndex;
                 fakePup = slugcatCustomization.fakePup;
                 globalMute = slugcatCustomization.globalMute;
+                santaHat = slugcatCustomization.santaHat;
             }
 
             public override void ReadTo(OnlineEntity.EntityData entityData, OnlineEntity onlineEntity)
@@ -141,6 +146,7 @@ namespace RainMeadow
 
                 slugcatCustomization.playerIndex = playerIndex;
                 slugcatCustomization.fakePup = fakePup;
+                slugcatCustomization.santaHat = santaHat;
             }
 
             public override Type GetDataType() => typeof(SlugcatCustomization);

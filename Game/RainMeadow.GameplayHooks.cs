@@ -199,7 +199,7 @@ namespace RainMeadow
 
         private void DataPearl_InitiateSprites(On.DataPearl.orig_InitiateSprites orig, DataPearl self, RoomCamera.SpriteLeaser sLeaser, RoomCamera rCam)
         {
-            if (OnlineManager.lobby != null && SpecialEvents.EventActiveInLobby<SpecialEvents.AprilFools>())
+            if (OnlineManager.lobby != null && (SpecialEvents.EventActiveInLobby<SpecialEvents.AprilFools>() || SpecialEvents.EventActiveInLobby<SpecialEvents.Anniversary>()))
             {
                 SpecialEvents.DataPearl_InitiateSprites(orig, self, sLeaser, rCam);
             }
@@ -209,7 +209,7 @@ namespace RainMeadow
             }
         }
 
-        private RealizedWeaponState? GetAppropriateWeaponState(OnlinePhysicalObject obj) => obj.apo.realizedObject switch
+        public static RealizedWeaponState? GetAppropriateWeaponState(OnlinePhysicalObject obj) => obj.apo.realizedObject switch
         {
             Spear => new RealizedSpearState(obj),
             Weapon => new RealizedWeaponState(obj),

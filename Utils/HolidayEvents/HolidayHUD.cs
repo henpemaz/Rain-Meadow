@@ -13,6 +13,7 @@ namespace RainMeadow
         public const string MeadowCoin = "Meadow Coin";
         public const string RainbowCape = "Rainbow Cape";
         public const string GoldenSkin = "Golden Skin";
+        public const string SantaHat = "Santa Hat";
 
         public List<HolidayItemButton> storeItemList = new();
         public MenuLabel meadowCoinValue;
@@ -47,18 +48,29 @@ namespace RainMeadow
             meadowCoinValue = new MenuLabel(this, pages[0], this.Translate($"¤{RainMeadow.rainMeadowOptions.MeadowCoins.Value}"), new Vector2(pos.x + 15, pos.y), new Vector2(110, 30), true);
             pages[0].subObjects.Add(meadowCoinValue);
 
-            var storeItems = new List<(string, int, Configurable<bool>?)>
+            List<(string, int, Configurable<bool>?)> storeItems;
+            if (SpecialEvents.EventActiveInLobby<SpecialEvents.Anniversary>())
             {
-                (RainbowCape, 150, RainMeadow.rainMeadowOptions.boughtRainbowCape),
-                (GoldenSkin, 150, RainMeadow.rainMeadowOptions.boughtGoldenSkin),
-                (Rock, 1, null),
-                (Spear, 5, null),
-                (ExplosiveSpear, 10, null),
-                (ScavengerBomb, 15, null),
-                (MeadowCoin, 1, null),
-            };
+                storeItems = new List<(string, int, Configurable<bool>?)>
+                {
+                    (SantaHat, 1000000, RainMeadow.rainMeadowOptions.boughtSantaHat),
+                };
+            }
+            else
+            {
+                storeItems = new List<(string, int, Configurable<bool>?)>
+                {
+                    (RainbowCape, 150, RainMeadow.rainMeadowOptions.boughtRainbowCape),
+                    (GoldenSkin, 150, RainMeadow.rainMeadowOptions.boughtGoldenSkin),
+                    (Rock, 1, null),
+                    (Spear, 5, null),
+                    (ExplosiveSpear, 10, null),
+                    (ScavengerBomb, 15, null),
+                    (MeadowCoin, 1, null),
+                };
 
-            if (ModManager.MSC) storeItems.Add((JokerRifle, 50, null));
+                if (ModManager.MSC) storeItems.Add((JokerRifle, 50, null));
+            }
 
             me = game.Players.FirstOrDefault(x => x is not null && x.IsLocal());
 
@@ -112,6 +124,12 @@ namespace RainMeadow
             {
                 data.overlaySkin = new CoinSkin();
                 CosmeticManager.RefreshGraphicalModule(critter.realizedCreature);
+            }
+
+            if (btn.itemName == SantaHat)
+            {
+                if (!purchased) SpecialEvents.SpendMeadowCoin(btn.cost);
+                SpecialEvents.GiveSantaHatToLocalAvatars();
             }
 
             if (desiredObject != null)

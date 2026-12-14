@@ -59,6 +59,9 @@ public class RainMeadowOptions : OptionInterface
     public readonly Configurable<bool> ArenaMonkShield;
     public readonly Configurable<bool> WeaponCollisionFix;
 
+    public readonly Configurable<bool> GourmandLethalRoll;
+    public readonly Configurable<bool> GourmandLethalImpact;
+
     public readonly Configurable<bool> EnableBombs;
     public readonly Configurable<bool> EnableCorpseGrab;
     public readonly Configurable<bool> EnableBees;
@@ -96,6 +99,7 @@ public class RainMeadowOptions : OptionInterface
 
     public readonly Configurable<bool> boughtGoldenSkin;
     public readonly Configurable<bool> boughtRainbowCape;
+    public readonly Configurable<bool> boughtSantaHat;
     public readonly Configurable<string> currentlyActiveCosmetic;
     public readonly Configurable<string> currentlyActiveCosmeticSkin;
     public readonly Configurable<Color> currentlyActiveCustomCosmeticColor;
@@ -242,6 +246,9 @@ public class RainMeadowOptions : OptionInterface
         AmoebaControl = config.Bind("AmoebaControl", false);
         FriendlyFire = config.Bind("FriendlyFire", false);
 
+        GourmandLethalRoll = config.Bind("GourmandLethalRoll", true);
+        GourmandLethalImpact = config.Bind("GourmandLethalImpact", true);
+
         ArenaWatcherRippleLevel = config.Bind("ArenaWatcherRippleLevel", 1);
         ArenaWatcherFullInvisibleInRippleSpace = config.Bind("ArenaWatcherFullInvisibleInRippleSpace", false);
 
@@ -294,6 +301,7 @@ public class RainMeadowOptions : OptionInterface
 
         boughtGoldenSkin = config.Bind("BoughtGoldenSkin", false);
         boughtRainbowCape = config.Bind("BoughtRainbowCape", false);
+        boughtSantaHat = config.Bind("BoughtSantaHat", false);
         currentlyActiveCosmetic = config.Bind("CurrentlyActiveCosmetic", "none");
         currentlyActiveCosmeticSkin = config.Bind("CurrentlyActiveCosmeticSkin", "solid");
         currentlyActiveCustomCosmeticColor = config.Bind("currentlyActiveCustomCosmeticColor", Color.red);
