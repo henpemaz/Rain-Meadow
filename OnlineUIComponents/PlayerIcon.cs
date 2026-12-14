@@ -57,7 +57,10 @@ public class PlayerIcon
 
     public void DrawSlugIcon(bool dead)
     {
-        if (RainMeadow.rainMeadowOptions.MinimalistSlugIcon.Value)
+        if (
+            RainMeadow.rainMeadowOptions.MinimalistSlugIcon.Value
+            || slugIcon.slugcatName == SlugcatStats.Name.Night.value
+        )
         {
             if (dead)
                 DrawSingleElement("Multiplayer_Death");

@@ -205,6 +205,9 @@ namespace RainMeadow
             IL.ArenaBehaviors.StartBump.Update += StartBump_Update_StartTheBumpWhenEveryoneIsReady;
 
             DrownHooks();
+
+            Arena.Nightcat.NightcatKnife.Apply();
+            Arena.Nightcat.NightcatSpeed.Apply();
         }
 
         private void StartBump_Update_StartTheBumpWhenEveryoneIsReady(ILContext il)
@@ -311,6 +314,7 @@ namespace RainMeadow
                 for (int i = 0; i < self.room.voidSpawns.Count; i++)
                 {
                     if (self.room.voidSpawns[i].variant == VoidSpawn.SpawnType.RippleAmoeba
+                        && !self.room.voidSpawns[i].startFadeOut
                         && Vector2.Distance(self.mainBodyChunk.pos, self.room.voidSpawns[i].firstChunk.pos) <= AmoebaSummonBehavior.stunDistance
                         && self.room.voidSpawns[i].abstractPhysicalObject.rippleLayer == self.abstractCreature.rippleLayer)
                     {
@@ -386,8 +390,11 @@ namespace RainMeadow
                 cursor.EmitDelegate(delegate (Player self, int i)
                 {
                     if (!isArenaMode(out var arena)) return true;
+                    if (AmoebaSummonBehavior.IsSafeFromAmoeba(self)) return false;
 
                     VoidSpawn spawn = self.room.voidSpawns[i];
+                    if (spawn.startFadeOut)
+                        return false; // fading out amoebas are harmless
                     if (!self.room.game.GetArenaGameSession.arenaSitting.gameTypeSetup.spearsHitPlayers
                             || (TeamBattleMode.IsTeamBattleMode(out _)
                                 && ArenaHelpers.CheckSameTeam(self.abstractCreature.GetOnlineCreature()?.owner, spawn.abstractPhysicalObject.GetOnlineObject()?.owner)
@@ -427,6 +434,11 @@ namespace RainMeadow
                             self.rippleDeathIntensity -= 0.008f;
                             return true;
                         }
+                if (isArenaMode(out _) && AmoebaSummonBehavior.IsSafeFromAmoeba(self))
+                {
+                    self.rippleDeathTime = Mathf.Min(self.rippleDeathTime, 79);
+                    return true;
+                }
                         return false;
                     });
                     cursor.Emit(OpCodes.Brtrue, skipDeathEffect);

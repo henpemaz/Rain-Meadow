@@ -14,9 +14,9 @@ namespace RainMeadow
         public Dictionary<OnlinePlayer, ClientSettings> clientSettings = new();
         public List<KeyValuePair<OnlinePlayer, OnlineEntity.EntityId>> playerAvatars = new(); // guess we can support multiple avatars per client
 
-        public string[] requiredmods;
-        public string[] bannedmods;
-        public bool whitelistmode;
+        public string[] requiredmods = [];
+        public string[] bannedmods = [];
+        public string[] whitelistmods = [];
         public DynamicOrderedPlayerIDs bannedUsers = new();
 
         public bool modsChecked;
@@ -67,10 +67,6 @@ namespace RainMeadow
 
             RainMeadowModInfoManager.RefreshDebugModInfo();
 
-            requiredmods = RainMeadowModManager.GetRequiredMods();
-            bannedmods = RainMeadowModManager.GetBannedMods();
-            whitelistmode = RainMeadowModManager.IsWhitelistActive();
-
             this.gameMode = OnlineGameMode.FromType(mode, this);
             this.gameModeType = mode;
             if (gameMode == null) throw new Exception($"Invalid game mode {mode}");
@@ -85,22 +81,23 @@ namespace RainMeadow
 
             // Clear chat logs
             ChatLogManager.ClearChatLog();
-            
+
             // Reset Enum Mapping
-            MeadowExtEnumSync.ResetEnumEntriesMapping();
+            ExtEnumSync.ResetEnumEntriesMapping();
 
             if (isOwner)
             {
+                requiredmods = RainMeadowModManager.GetRequiredMods();
+                bannedmods = RainMeadowModManager.GetBannedMods();
+                whitelistmods = RainMeadowModManager.GetWhitelistedMods().ToArray();
                 this.password = password;
                 (configurableBools, configurableFloats, configurableInts) = OnlineGameMode.GetHostRemixSettings(this.gameMode);
 
-                if (whitelistmode)
+                if (whitelistmods.Length > 0)
                 {
-                    var unlisted = ModManager.ActiveMods.Select(mod => mod.id).Except(requiredmods).ToList();
-                    if (unlisted.Count > 0)
-                    {
-                        RainMeadow.Error($"Whitelist lobby: host has active mods not on the whitelist, clients will not receive them: [ {string.Join(", ", unlisted)} ]");
-                    }
+                    var hostOnly = ModManager.ActiveMods.Select(mod => mod.id).Except(requiredmods).Except(whitelistmods).ToList();
+                    if (hostOnly.Count > 0)
+                        RainMeadow.Debug($"Whitelist lobby: host-only mods, not required or allowed on clients: [ {string.Join(", ", hostOnly)} ]");
                 }
             }
             else
@@ -115,7 +112,7 @@ namespace RainMeadow
         {
             RainMeadow.Debug("Requesting lobby enum list");
             enumSyncAttempts++;
-            joiningEvent = owner.InvokeRPC(MeadowExtEnumSync.RequestCompressedExtEnums).Then(ResolveEnumCompression);
+            joiningEvent = owner.InvokeRPC(ExtEnumSync.CompressedExtEnumsRequested).Then(ResolveEnumCompression);
         }
         public void ResolveEnumCompression(GenericResult requestResult)
         {
@@ -291,7 +288,7 @@ namespace RainMeadow
         public class LobbyState : ResourceWithSubresourcesState
         {
             [OnlineField]
-            public string timeline; 
+            public string timeline;
 
             [OnlineField]
             public ushort nextId;
@@ -300,7 +297,7 @@ namespace RainMeadow
             [OnlineField]
             public string[] bannedmods;
             [OnlineField]
-            public bool whitelistmode;
+            public string[] whitelistmods;
             [OnlineField(nullable = true)]
             public Generics.DynamicOrderedPlayerIDs bannedUsers;
             [OnlineField(nullable = true)]
@@ -325,7 +322,7 @@ namespace RainMeadow
                 inLobbyIds = new(lobby.participants.Select(p => p.inLobbyId).ToList());
                 requiredmods = lobby.requiredmods;
                 bannedmods = lobby.bannedmods;
-                whitelistmode = lobby.whitelistmode;
+                whitelistmods = lobby.whitelistmods;
                 bannedUsers = lobby.bannedUsers;
                 onlineBoolRemixSettings = lobby.configurableBools;
                 onlineFloatRemixSettings = lobby.configurableFloats;
@@ -384,11 +381,11 @@ namespace RainMeadow
                 {
                     string rejoinCode = MatchmakingManager.currentInstance.GetCurrentLobbyJoinCode(lobby.password ?? lobby.enteredPassword);
 
-                    RainMeadowModManager.CheckMods(requiredmods, bannedmods, null, true, rejoinCode, whitelistmode);
+                    RainMeadowModManager.CheckMods(requiredmods, bannedmods, null, true, rejoinCode, whitelistmods);
 
                     lobby.requiredmods = requiredmods;
                     lobby.bannedmods = bannedmods;
-                    lobby.whitelistmode = whitelistmode;
+                    lobby.whitelistmods = whitelistmods;
                     if (ModManager.MMF && lobby.gameMode.nonGameplayRemixSettings != null)
                     {
                         OnlineGameMode.SetClientRemixSettings(onlineBoolRemixSettings, onlineFloatRemixSettings, onlineIntRemixSettings);
@@ -400,7 +397,7 @@ namespace RainMeadow
 
                     lobby.modsChecked = true;
                 }
-                
+
                 lobby.eventGags = eventGags;
                 lobby.cheats = cheats;
                 base.ReadTo(resource);

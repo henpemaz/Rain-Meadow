@@ -831,7 +831,7 @@ Scavenger Bomb|Bomba
 Joke Rifle|Rifle de broma
 Meadow Coin|Meadow moneda
 Rainbow Cape|Capa arcoíris
-Event Gags:|Chistes de evento:
+Events:|Eventos:
 Days remaining|Días restantes
 Special event|Evento especial
 The Steam invite feature is currently unstable, and may not work properly. <LINE> Consider using a public lobby with a password instead.|La funcionalidad para invitar de Steam es inestable y puedo no funcionar adecuadamente.<LINE>Considera crear una sala pública con una contraseña.

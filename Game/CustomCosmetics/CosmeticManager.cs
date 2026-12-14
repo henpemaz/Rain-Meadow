@@ -346,7 +346,7 @@ namespace RainMeadow
 
             var skins = new List<string>();
             if (player == OnlineManager.mePlayer.id? MatchmakingManager.instances.Values.Any(x => x.IsDev(player)) : MatchmakingManager.currentInstance.IsDev(player)) skins.Add("cosmic");
-            if (SpecialEvents.AprilFoolsEvent.IsActive)
+            if (SpecialEvents.AprilFoolsEvent.IsActive || SpecialEvents.AnniversaryEvent.IsActive)
             {
                 skins.Add("rainbow");
             }

@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
+using BepInEx.Bootstrap;
 using UnityEngine;
 
 namespace RainMeadow
@@ -39,7 +40,7 @@ namespace RainMeadow
 
         public static OnlineState ParsePolymorph(Serializer serializer)
         {
-            return handlersByEnum[new StateType(MeadowExtEnumSync.GetExtEnumValue<StateType>(serializer.reader.ReadByte()))].factory();
+            return handlersByEnum[new StateType(ExtEnumSync.GetExtEnumValue<StateType>(serializer.reader.ReadByte()))].factory();
         }
 
         public void WritePolymorph(Serializer serializer)
@@ -50,43 +51,26 @@ namespace RainMeadow
         private static Dictionary<StateType, StateHandler> handlersByEnum = new Dictionary<StateType, StateHandler>();
         private static Dictionary<Type, StateHandler> handlersByType = new Dictionary<Type, StateHandler>();
 
-        public static void RegisterState(Type type)
-        {
-            if (!type.IsAbstract && typeof(OnlineState).IsAssignableFrom(type))
-            {
-                StateType stateType = new StateType(type.FullName, true);
-                handlersByEnum[stateType] = handlersByType[type] = new StateHandler(stateType, type);
-            }
-        }
-
-        internal static void InitializeBuiltinTypes()
+        internal static void InitializeBuiltinTypes(IEnumerable<Assembly> assemblies)
         {
             _ = StateType.Unknown; // runs static init
-            foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies().ToList())
+            foreach (Type type in assemblies.SelectMany(assembly => assembly.GetTypesSafely()))
             {
-                bool isMain = assembly == Assembly.GetExecutingAssembly();
-                bool hasState = false; // wether this assembly tried to register any onlinestates
+                if (type.IsAbstract || !typeof(OnlineState).IsAssignableFrom(type))
+                    continue;
                 try
                 {
-                    foreach (var type in assembly.GetTypesSafely().ToList())
-                    {
-                        try
-                        {
-                            hasState |= typeof(OnlineState).IsAssignableFrom(type);
-                            OnlineState.RegisterState(type);
-                        }
-                        catch (Exception e)
-                        {
-                            RainMeadow.Error(assembly.FullName + ":" + type.FullName);
-                            if (isMain || hasState) throw e;
-                            RainMeadow.Error(e);
-                        }
-                    }
+                    StateType stateType = new(type.FullName!, true);
+                    handlersByEnum[stateType] = handlersByType[type] = new StateHandler(stateType, type);
                 }
-                catch (Exception e)
+                catch (Exception)
                 {
-                    if (isMain || hasState) throw e;
-                    RainMeadow.Error(e);
+                    RainMeadow.Error(
+                        type.Assembly == Assembly.GetExecutingAssembly() ?
+                            $"Error registering OnlineState for builtin type: {type.FullName}" :
+                            $"{type.Assembly.FullName}:{type.FullName}"
+                    );
+                    throw;
                 }
             }
         }
@@ -135,7 +119,7 @@ namespace RainMeadow
         public virtual OnlineState ApplyDelta(OnlineState incoming)
         {
             if (incoming == null) throw new ArgumentNullException();
-            
+
             if (incoming.IsDelta)
             {
                 if (incoming.handler != this.handler) throw new InvalidProgrammerException("Incoming changed types but sent a delta");
@@ -223,7 +207,7 @@ namespace RainMeadow
             public OnlineFieldHalf(string group = "default", bool nullable = false, bool polymorphic = false, bool always = false) : base(group, nullable, polymorphic, always) { }
             public override Expression SerializerCallMethod(FieldInfo f, Expression serializerRef, Expression fieldRef)
             {
-                return Expression.Call(serializerRef, typeof(Serializer).GetMethods().First(m => 
+                return Expression.Call(serializerRef, typeof(Serializer).GetMethods().First(m =>
                 nullable ? m.Name == nameof(Serializer.SerializeHalfNullable)
                 : m.Name == nameof(Serializer.SerializeHalf) && m.GetParameters()[0].ParameterType == f.FieldType.MakeByRefType()), fieldRef);
             }
@@ -303,10 +287,10 @@ namespace RainMeadow
             {
                 get
                 {
-                    if (MeadowExtEnumSync.OnlineStateTypeMap.version != _stateTypeIndexVersion)
+                    if (ExtEnumSync.OnlineStateTypeMap.version != _stateTypeIndexVersion)
                     {
-                        _stateTypeIndexVersion = MeadowExtEnumSync.OnlineStateTypeMap.version;
-                        _stateTypeIndex = this.stateType.MeadowIndex();
+                        _stateTypeIndexVersion = ExtEnumSync.OnlineStateTypeMap.version;
+                        _stateTypeIndex = this.stateType.MappedIndex();
                     }
                     return _stateTypeIndex;
                 }
@@ -336,8 +320,8 @@ namespace RainMeadow
                 {
                     if (!type.IsValueType && !type.IsClass) throw new InvalidProgrammerException("not class or struct");
                     this.stateType = stateType;
-                    this._stateTypeIndexVersion = MeadowExtEnumSync.OnlineStateTypeMap.version;
-                    this._stateTypeIndex = stateType.MeadowIndex();
+                    this._stateTypeIndexVersion = ExtEnumSync.OnlineStateTypeMap.version;
+                    this._stateTypeIndex = stateType.MappedIndex();
                     this.type = type;
                     this.deltaSupport = type.GetCustomAttribute<DeltaSupportAttribute>()?.level ?? DeltaSupport.None;
 
@@ -427,7 +411,7 @@ namespace RainMeadow
                                         Expression.ArrayAccess(Expression.Field(selfConverted, valueFlagsAcessor), Expression.Constant(i))),
 #if TRACING
                                     Expression.Block(Expression.Invoke(Expression.Constant((Serializer s) => { if (s.IsWriting) RainMeadow.Trace("sending " + deltagroupname); }), serializer),
-#endif                                   
+#endif
                                     Expression.Block(deltaGroups[deltaGroups.Keys.ToList()[i]].Select(
                                         f =>
 #if TRACING
@@ -491,9 +475,9 @@ namespace RainMeadow
                         // var output = DeepCopy();
                         // **output.IsDelta = true;
                         // **output.baseline = baseline.tick;
-                        // 
+                        //
                         // output.fieldWithDelta = this.fieldWithDelta?.Delta(baseline.fieldWithDelta);
-                        // 
+                        //
                         // output.hasGroupValue = field != baseline.field || field2 != baseline.field2;
 
                         expressions = new List<Expression>();
@@ -550,7 +534,7 @@ namespace RainMeadow
                                             : f.GetCustomAttribute<OnlineFieldAttribute>().ComparisonMethod(f, Expression.Field(selfConverted, f), Expression.Field(baselineConverted, f))
                                             )
                                     ).Where(e => e != null).ToArray())
-                                )); 
+                                ));
 #if TRACING
                             expressions.Add(Expression.Block(
                                 deltaGroups[deltaGroups.Keys.ToList()[i]].Select(

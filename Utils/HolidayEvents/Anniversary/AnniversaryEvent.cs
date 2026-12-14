@@ -32,6 +32,7 @@ namespace RainMeadow
                 string m1 = self.Translate("number");
                 string m2 = self.Translate("Event days remaining:");
                 string message = Regex.Replace($"{m0} {Name} {m1} {yearsSince}!<LINE>>{m2} {AnniversaryEvent.DaysRemaining}", "<LINE>", "\r\n");
+                message += "\r\n" + self.Translate("A new cosmetic color for Playtesters is available in Remix");
 
                 DialogNotify dialog = new DialogNotify(message, self.manager, null);
                 dialog.okButton.size = new Vector2(100f, 30f);

@@ -83,7 +83,8 @@ namespace RainMeadow
                         {
                             if (!cosmeticed_avatars.TryGetValue(self, out var old_cosmetic))
                             {
-                                if (self.player.abstractCreature.GetOnlineCreature() is OnlineCreature critter && critter.isAvatar)
+                                bool arenaCosmeticsDisabled = RainMeadow.isArenaMode(out ArenaOnlineGameMode arena) && !arena.enableMeadowCosmetics;
+                                if (!arenaCosmeticsDisabled && self.player.abstractCreature.GetOnlineCreature() is OnlineCreature critter && critter.isAvatar)
                                 {
                                     if (critter.TryGetData<SlugcatCustomization>(out var customization) && customization.cosmetic != null && CosmeticManager.AvailableCosmetics(critter.owner.id).Contains(customization.cosmetic))
                                     {

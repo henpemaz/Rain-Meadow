@@ -12,7 +12,7 @@ namespace RainMeadow.UI.Components;
 
 public class GameSettings : OnlineSlugcatSettings<GameSettings>
 {
-    public const string SCORING = "Scoring", DENS = "Dens", IMPORTEXPORT = "Import & Export";
+    public const string SCORING = "Scoring", DENS = "Dens", COSMETICS = "Cosmetics", IMPORTEXPORT = "Import & Export";
     public override string Name => "Game Settings";
     private readonly OnlineSettingIntValue? spearHitScoreSetting;
     private OnlineSettingButtons? playlistButtons;
@@ -23,6 +23,7 @@ public class GameSettings : OnlineSlugcatSettings<GameSettings>
     {
         AddSlugcatSettingsTab(new(SCORING, "Kill_Bat", new(1f, 0.95f, 0.45f)));
         AddSlugcatSettingsTab(new(DENS, "Meadow_Menu_ShelterIconBig", new(0.45f, 0.55f, 1f)));
+        AddSlugcatSettingsTab(new(COSMETICS, "Kill_Slugcat", new(1f, 0.6f, 0.85f)));
         AddSlugcatSettingsTab(new(IMPORTEXPORT, "Meadow_Menu_DisketteBig", new(0.95f, 0.95f, 0.95f)));
 
         AddSlugcatSettingsConfigurable(new(
@@ -80,6 +81,13 @@ public class GameSettings : OnlineSlugcatSettings<GameSettings>
             RainMeadow.rainMeadowOptions.ChallengeDenEjection,
             nameof(ArenaOnlineGameMode.challengeDenEjection),
             "Dens eject and block players after some time")
+        );
+        AddSlugcatSettingsConfigurable(new(
+            "Enable Meadow Cosmetics",
+            COSMETICS,
+            RainMeadow.rainMeadowOptions.EnableMeadowCosmetics,
+            nameof(ArenaOnlineGameMode.enableMeadowCosmetics),
+            "Show Meadow cosmetics and flairs in this lobby")
         );
     }
 

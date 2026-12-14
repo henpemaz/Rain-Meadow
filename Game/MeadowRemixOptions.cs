@@ -29,6 +29,9 @@ public class RainMeadowOptions : OptionInterface
     public readonly Configurable<int> ArenaCountDownTimer;
     public readonly Configurable<int> ArenaSaintAscendanceTimer;
     public readonly Configurable<int> ArenaWatcherCamoTimer;
+    public readonly Configurable<int> ArenaNightcatPoisonDuration;
+    public readonly Configurable<int> ArenaNightcatBombCooldown;
+    public readonly Configurable<bool> ArenaNightcatChanges;
 
     public readonly Configurable<bool> ProfanityFilter;
 
@@ -50,7 +53,6 @@ public class RainMeadowOptions : OptionInterface
     public readonly Configurable<bool> ArtificerParryLeniency;
     public readonly Configurable<bool> BlockMaul;
     public readonly Configurable<bool> ArenaAllowMidJoin;
-    public readonly Configurable<bool> WearingCape;
     public readonly Configurable<bool> SlugpupHellBackground;
     public readonly Configurable<bool> StoryItemSteal;
     public readonly Configurable<bool> ArenaItemSteal;
@@ -218,6 +220,9 @@ public class RainMeadowOptions : OptionInterface
 
         ArenaSaintAscendanceTimer = config.Bind("ArenaSaintAscendanceTimer", 3);
         ArenaWatcherCamoTimer = config.Bind("ArenaWatcherCamoTimer", 12);
+        ArenaNightcatPoisonDuration = config.Bind("ArenaNightcatPoisonDuration", 10);
+        ArenaNightcatBombCooldown = config.Bind("ArenaNightcatBombCooldown", 20);
+        ArenaNightcatChanges = config.Bind("ArenaNightcatChanges", true);
 
         ArenaSAINOT = config.Bind("ArenaSAINOT", false);
         ArenaAllowMidJoin = config.Bind("ArenaAllowMidJoin", true);
@@ -264,7 +269,6 @@ public class RainMeadowOptions : OptionInterface
         ShowPing = config.Bind("ShowPing", false);
         ShowPingLocation = config.Bind("ShowPingLocation", 0);
         ScrollSpeed = config.Bind("ScrollSpeed", 10f);
-        WearingCape = config.Bind("WearingCape", true);
 
         StoryItemSteal = config.Bind("StoryItemSteal", false);
         ArenaItemSteal = config.Bind("ArenaItemSteal", false);
@@ -486,14 +490,11 @@ public class RainMeadowOptions : OptionInterface
                 new OpLabel(440f, 535f, Translate("Nightsky Skin")),
 
 
-                new OpLabel(10f, 490f, RWCustom.Custom.ReplaceLineDelimeters(Translate("Control which mods are permitted on clients by editing the files below.<LINE>Instructions included within. A non-empty whitelist replaces the other two lists."))),
+                new OpLabel(10f, 490f, RWCustom.Custom.ReplaceLineDelimeters(Translate("Control which mods are permitted on clients by editing the files below.<LINE>Instructions included within. A non-empty whitelist replaces the banned list."))),
                 editSyncRequiredModsButton = new OpSimpleButton(new Vector2(10f, 450f), new Vector2(150f, 30f), Translate("Edit High-Impact Mods")),
                 editBannedModsButton = new OpSimpleButton(new Vector2(185f, 450f), new Vector2(150f, 30f), Translate("Edit Banned Mods")),
                 editWhitelistModsButton = new OpSimpleButton(new Vector2(360f, 450f), new Vector2(150f, 30f), Translate("Edit Whitelist")),
 
-
-                new OpLabel(10, 420, Translate("Playtesting Gift")),
-                new OpCheckBox(WearingCape, new Vector2(10, 390f)),
 
                 new OpLabel(10, 370, Translate("Introroll")),
                 introroll = new OpComboBox2(PickedIntroRoll, new Vector2(10, 340f), 160f, OpResourceSelector.GetEnumNames(null, typeof(IntroRoll)).Select(li => { li.displayName = Translate(li.displayName); return li; }).ToList()) { colorEdge = Menu.MenuColorEffect.rgbWhite },
@@ -738,11 +739,8 @@ public class RainMeadowOptions : OptionInterface
                     colorEdge = Menu.MenuColorEffect.rgbWhite
                 },
 
-                new OpLabel(10f, 340, Translate("Enable Meadow Cosmetics")),
-                new OpCheckBox(EnableMeadowCosmetics, new Vector2(10f, 315f)),
-
-                new OpLabel(210f, 340, Translate("Toggle Show Score")),
-                new OpKeyBinder(ArenaToggleShowScoreKey, new Vector2(210f, 310f), new Vector2(150f, 30f), false),
+                new OpLabel(10f, 340, Translate("Toggle Show Score")),
+                new OpKeyBinder(ArenaToggleShowScoreKey, new Vector2(10f, 310f), new Vector2(150f, 30f), false),
 
                 new OpLabel(10f, 280, Translate("Countdown Safety Time (ticks)")),
                 new OpTextBox(CountdownSafetyCatchTimer, new Vector2(10f, 250), 160f)

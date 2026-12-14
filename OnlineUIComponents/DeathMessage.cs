@@ -1,4 +1,5 @@
 using MoreSlugcats;
+using RainMeadow.Arena.Nightcat;
 using RainMeadow.Game;
 using System;
 using System.Linq;
@@ -10,29 +11,25 @@ public static class DeathMessage
 {
     public static void EnvironmentalRPC(Player player, DeathType cause)
     {
-        if (player == null) return;
+        if (player == null || player.dead) return;
         var opo = player.abstractPhysicalObject.GetOnlineObject();
-        if (opo == null) return;
-        OnlinePhysicalObject? blame = null;
-        if (player.killTag?.GetOnlineObject() != null)
-        {
-            blame = player.killTag?.GetOnlineObject();
-        }
+        if (opo == null || !opo.isMine) return;
+        string blameName = (player.killTag?.GetOnlineObject()?.owner ?? player.killTag?.GetAvatarOwner())?.id.DisplayName ?? "";
         foreach(var op in OnlineManager.players)
         {
-            op.InvokeRPC(RPCs.KillFeedEnvironment, opo, (int)cause, blame);
+            op.InvokeRPC(RPCs.KillFeedEnvironment, opo, (int)cause, blameName);
         }
     }
     public static void PvPRPC(Player killer, Creature target, int context)
     {
         if (killer == null) return;
-        var kopo = killer.abstractPhysicalObject.GetOnlineObject();
+        var killerOwner = killer.abstractCreature.GetAvatarOwner();
         var topo = target.abstractPhysicalObject.GetOnlineObject();
-        if (kopo == null || topo == null) return;
+        if (killerOwner == null || topo == null) return;
         if (target is not Player && target.TotalMass < 0.2f) return;
         foreach (var op in OnlineManager.players)
         {
-            op.InvokeRPC(RPCs.KillFeedPvP, kopo, topo, context);
+            op.InvokeRPC(RPCs.KillFeedPvP, killerOwner, topo, context);
         }
     }
     public static void CvPRPC(Creature killer, Player target)
@@ -40,7 +37,7 @@ public static class DeathMessage
         if (killer == null) return;
         var kopo = killer.abstractPhysicalObject.GetOnlineObject();
         var topo = target.abstractPhysicalObject.GetOnlineObject();
-        if (kopo == null || topo == null) return;
+        if (kopo == null || topo == null || !topo.isMine) return;
         foreach (var op in OnlineManager.players)
         {
             op.InvokeRPC(RPCs.KillFeedCvP, kopo, topo);
@@ -63,7 +60,7 @@ public static class DeathMessage
         }
         return false;
     }
-    public static void EnvironmentalDeathMessage(OnlinePhysicalObject opo, DeathType cause, OnlinePhysicalObject? blame = null)
+    public static void EnvironmentalDeathMessage(OnlinePhysicalObject opo, DeathType cause, string blameName = "")
     {
         try
         {
@@ -73,8 +70,7 @@ public static class DeathMessage
                 return;
             }
             var t = opo.owner.id.DisplayName;
-            string k = "";
-            if (blame != null) k = blame.owner.id.DisplayName;
+            string k = blameName ?? "";
 
             switch (cause)
             {
@@ -98,6 +94,7 @@ public static class DeathMessage
                     if (!string.IsNullOrEmpty(k))
                     {
                         ChatLogManager.LogSystemMessage(t + " " + Utils.Translate("was drowned by") + " " + k + ".", ChatLogManager.SystemMessageType.CreatureDeath);
+                        break;
                     }
                     if ((opo.apo as AbstractCreature).realizedCreature != null && (opo.apo as AbstractCreature).realizedCreature.grabbedBy.Count > 0)
                     {
@@ -200,7 +197,7 @@ public static class DeathMessage
             RainMeadow.Error("Error displaying death message. " + e);
         }
     }
-    public static void PlayerKillPlayer(OnlinePhysicalObject killer, OnlinePhysicalObject target, PvPContext context)
+    public static void PlayerKillPlayer(OnlinePlayer killer, OnlinePhysicalObject target, PvPContext context)
     {
         try
         {
@@ -209,7 +206,7 @@ public static class DeathMessage
             {
                 return;
             }
-            var k = killer.owner.id.DisplayName;
+            var k = killer.id.DisplayName;
             var t = target.owner.id.DisplayName;
             switch(context)
             {
@@ -221,6 +218,9 @@ public static class DeathMessage
                     break;
                 case PvPContext.Explosion:
                     ChatLogManager.LogSystemMessage(t + " " + Utils.Translate("was blown up by") + $" {k}.", ChatLogManager.SystemMessageType.CreatureDeath);
+                    break;
+                case PvPContext.Poison:
+                    ChatLogManager.LogSystemMessage(t + " " + Utils.Translate("was poisoned by") + $" {k}.", ChatLogManager.SystemMessageType.CreatureDeath);
                     break;
             }
             
@@ -267,7 +267,7 @@ public static class DeathMessage
         }
     }
 
-    public static void PlayerKillCreature(OnlinePhysicalObject killer, OnlinePhysicalObject target, PvPContext context)
+    public static void PlayerKillCreature(OnlinePlayer killer, OnlinePhysicalObject target, PvPContext context)
     {
         /* don't think we need this anymore...
         if (target.creatureTemplate.type == CreatureTemplate.Type.Slugcat)
@@ -279,7 +279,7 @@ public static class DeathMessage
         try
         {
             if (RWCustom.Custom.rainWorld.processManager.currentMainLoop is not RainWorldGame game) return;
-            var k = killer.owner.id.DisplayName;
+            var k = killer.id.DisplayName;
             var t = (target.apo as AbstractCreature).creatureTemplate.name;
             var realized = (target.apo as AbstractCreature).realizedCreature;
             if (!ShouldShowDeath(target)) return;
@@ -293,6 +293,9 @@ public static class DeathMessage
                     break;
                 case PvPContext.Explosion:
                     ChatLogManager.LogSystemMessage(Utils.Translate(t) + " " + Utils.Translate("was blown up by") + $" {k}.", ChatLogManager.SystemMessageType.CreatureDeath);
+                    break;
+                case PvPContext.Poison:
+                    ChatLogManager.LogSystemMessage(Utils.Translate(t) + " " + Utils.Translate("was poisoned by") + $" {k}.", ChatLogManager.SystemMessageType.CreatureDeath);
                     break;
             }
 
@@ -350,12 +353,26 @@ public static class DeathMessage
 
     public static void CreatureDeath(Creature crit)
     {
+        if (PoisonEffects.KilledByPoison(crit) && crit.killTag != null && crit.killTag.realizedCreature == null)
+        {
+            var poisonOwner = crit.killTag.GetAvatarOwner();
+            var poisonTarget = crit.abstractPhysicalObject.GetOnlineObject();
+            if (poisonOwner != null && poisonTarget != null)
+            {
+                if (crit is not Player && crit.TotalMass < 0.2f) return;
+                foreach (var op in OnlineManager.players)
+                {
+                    op.InvokeRPC(RPCs.KillFeedPvP, poisonOwner, poisonTarget, (int)PvPContext.Poison);
+                }
+                return;
+            }
+        }
         if (crit.killTag != null && crit.killTag.realizedCreature != null)
         {
             if (crit.killTag.realizedCreature is Player)
             {
                 // TODO: add method to get context beyond default & saint
-                PvPRPC(crit.killTag.realizedCreature as Player, crit, 0);
+                PvPRPC(crit.killTag.realizedCreature as Player, crit, PoisonEffects.KilledByPoison(crit) ? (int)PvPContext.Poison : 0);
             }
             else if (crit is Player)
             {
@@ -492,5 +509,6 @@ public static class DeathMessage
         Default,
         Saint,
         Explosion,
+        Poison,
     }
 }

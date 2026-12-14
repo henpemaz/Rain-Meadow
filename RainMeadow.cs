@@ -1,8 +1,9 @@
-using BepInEx;
+﻿using BepInEx;
 using Newtonsoft.Json.Linq;
 using RainMeadow.Game;
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Reflection;
@@ -18,7 +19,7 @@ namespace RainMeadow
     [BepInPlugin("henpemaz.rainmeadow", "RainMeadow", MeadowVersionStr)]
     public partial class RainMeadow : BaseUnityPlugin
     {
-        public const string MeadowVersionStr = "0.1.16.0";
+        public const string MeadowVersionStr = "0.1.16.3";
         public const string ReleaseUrl = "https://api.github.com/repos/henpemaz/Rain-Meadow/releases/latest";
         public static string NewVersionAvailable = "";
         public static RainMeadow instance;
@@ -192,10 +193,15 @@ namespace RainMeadow
 
                 StartCoroutine(CheckForUpdates());
 
+                List<Assembly> referencingAssembliesWithSelf = Assembly.GetExecutingAssembly()
+                    .FindReferencingAssemblies()
+                    .Prepend(Assembly.GetExecutingAssembly()) // our own first
+                    .ToList();
+
                 UsernameGenerator.Timestamp = DateTime.Now.Ticks;
 
                 var sw = Stopwatch.StartNew();
-                OnlineState.InitializeBuiltinTypes();
+                OnlineState.InitializeBuiltinTypes(referencingAssembliesWithSelf);
                 sw.Stop();
                 RainMeadow.Debug($"OnlineState.InitializeBuiltinTypes: {sw.Elapsed}");
 
@@ -210,7 +216,7 @@ namespace RainMeadow
                 RainMeadow.Debug($"MeadowProgression.InitializeBuiltinTypes: {sw.Elapsed}");
 
                 sw = Stopwatch.StartNew();
-                RPCManager.SetupRPCs();
+                RPCManager.SetupRPCs(referencingAssembliesWithSelf);
                 sw.Stop();
                 RainMeadow.Debug($"RPCManager.SetupRPCs: {sw.Elapsed}");
 
@@ -259,6 +265,11 @@ namespace RainMeadow
                 ItemHooks();
                 ObjectHooks();
                 JollyHooks();
+                ExpeditionHooks();
+
+                ExtEnumSync.ApplyHooks();
+
+                Moderation.ReloadAll();
 
                 CosmeticManager.FetchCosmetics();
                 CosmeticManager.ParseAvailableCosmetics();

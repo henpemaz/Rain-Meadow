@@ -11,8 +11,8 @@ namespace RainMeadow
     public class SteamLobbyInfo : LobbyInfo
     {
         public CSteamID iD;
-        public SteamLobbyInfo(CSteamID id, string name, string mode, int playerCount, bool hasPassword, int? maxPlayerCount, string highImpactMods = "", string bannedMods = "", string activeTimeline = "", bool whitelistMode = false) :
-            base(name, mode, playerCount, hasPassword, maxPlayerCount, highImpactMods, bannedMods, activeTimeline, whitelistMode)
+        public SteamLobbyInfo(CSteamID id, string name, string mode, int playerCount, bool hasPassword, int? maxPlayerCount, string highImpactMods = "", string bannedMods = "", string activeTimeline = "", string whitelistMods = "") :
+            base(name, mode, playerCount, hasPassword, maxPlayerCount, highImpactMods, bannedMods, activeTimeline, whitelistMods)
         {
             iD = id;
 
@@ -155,7 +155,7 @@ namespace RainMeadow
                             SteamMatchmaking.GetLobbyData(id, MODS_KEY),
                             SteamMatchmaking.GetLobbyData(id, BANNED_MODS_KEY),
                             SteamMatchmaking.GetLobbyData(id, CAMPAIGN_KEY),
-                            bool.TryParse(SteamMatchmaking.GetLobbyData(id, WHITELIST_KEY), out var isWhitelist) && isWhitelist
+                            SteamMatchmaking.GetLobbyData(id, WHITELIST_KEY)
                         );
                     }
                 }
@@ -193,7 +193,8 @@ namespace RainMeadow
             "3aA5+Ga/lMY848/EcCZLBnO93TS1RhPfSMgAGtf7MQY=",
             "5eD7MQy+i6B6862JCgkjFXRevE7UFU+kvvBGPXJ4hGQ=",
             "iJFBCXhwwaHxbJ5uXfmZsK7Ad9a7vZgT1ZwiofO0aMg=",
-            "M3smpDDQz/tATCx0pV4fdW1GDsSWgdbCaAxPhT46cH0="
+            "M3smpDDQz/tATCx0pV4fdW1GDsSWgdbCaAxPhT46cH0=",
+            "wlW3h3jY4lahvP9jHw3CfIB5eegicBr3OVmEu+ZTp2U="
         };
 
         public override bool IsDev(MeadowPlayerId player)
@@ -291,7 +292,7 @@ namespace RainMeadow
                     SteamMatchmaking.SetLobbyData(lobbyID, MODE_KEY, creatingWithMode);
                     SteamMatchmaking.SetLobbyData(lobbyID, MODS_KEY, RainMeadowModManager.ModArrayToString(RainMeadowModManager.GetRequiredMods()));
                     SteamMatchmaking.SetLobbyData(lobbyID, BANNED_MODS_KEY, RainMeadowModManager.ModArrayToString(RainMeadowModManager.GetBannedMods()));
-                    SteamMatchmaking.SetLobbyData(lobbyID, WHITELIST_KEY, RainMeadowModManager.IsWhitelistActive() ? "true" : "false");
+                    SteamMatchmaking.SetLobbyData(lobbyID, WHITELIST_KEY, RainMeadowModManager.ModArrayToString(RainMeadowModManager.GetWhitelistedMods().ToArray()));
                     SteamMatchmaking.SetLobbyData(lobbyID, PASSWORD_KEY, lobbyPassword != null ? "true" : "false");
                     SteamMatchmaking.SetLobbyData(lobbyID, PINNED_KEY, creatingPinned ? "true" : "false");
                     SteamMatchmaking.SetLobbyMemberLimit(lobbyID, MAX_LOBBY);
@@ -325,6 +326,7 @@ namespace RainMeadow
                     RainMeadow.Debug("success");
                     lobbyID = new CSteamID(param.m_ulSteamIDLobby);
                     UpdatePlayersList();
+                    Moderation.AddLobbyList(OnlineManager.players.ToArray());
                     var mode = new OnlineGameMode.OnlineGameModeType(SteamMatchmaking.GetLobbyData(lobbyID, MODE_KEY));
                     var owner = GetLobbyOwner();
                     if (owner == OnlineManager.mePlayer)
@@ -414,6 +416,7 @@ namespace RainMeadow
             OnlineManager.players.Add(player);
 
             HandleJoin(player);
+            Moderation.AddRecent(new RecentPlayer(player, null));
         }
 
         private void PlayerLeft(CSteamID p)

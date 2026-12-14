@@ -1,0 +1,201 @@
+using HUD;
+using UnityEngine;
+
+namespace RainMeadow.Arena.Nightcat
+{
+    // basically camo timer but grenade timer instead
+    public class NightcatKnifeMeter : HudPart
+    {
+        private const int Segments = 24;
+        private const float FallbackRadius = 28f;
+        private const int IdleFadeTicks = 200;
+
+        public AbstractCreature owner;
+        public FSprite[] segments = new FSprite[Segments];
+        public Vector2 pos;
+        public float fade;
+        public float lastFade;
+        public float karmaFade = 1f;
+        public float lastKarmaFade = 1f;
+        public float radius = FallbackRadius;
+        public float fraction;
+        public float lastFraction;
+        public float pulse;
+        public float lastPulse;
+        public bool ready;
+        public Color baseColor = Color.white;
+        private int stateKey = -1;
+        private int stableTicks;
+
+        public static void Apply()
+        {
+            On.Player.Update += Player_Update;
+        }
+
+        private static void Player_Update(On.Player.orig_Update orig, Player self, bool eu)
+        {
+            orig(self, eu);
+            if (!NightcatKnife.TryGetState(self, out _) || self.room?.game?.cameras == null || self.room.game.cameras.Length == 0)
+            {
+                return;
+            }
+            var hud = self.room.game.cameras[0].hud;
+            if (hud == null)
+            {
+                return;
+            }
+            for (int i = 0; i < hud.parts.Count; i++)
+            {
+                if (hud.parts[i] is NightcatKnifeMeter meter && meter.owner == self.abstractCreature && !meter.slatedForDeletion)
+                {
+                    return;
+                }
+            }
+            // todo: this is boring and dumb
+            hud.AddPart(new NightcatKnifeMeter(hud, self.abstractCreature));
+        }
+
+        public NightcatKnifeMeter(HUD.HUD hud, AbstractCreature owner)
+            : base(hud)
+        {
+            this.owner = owner;
+            for (int i = 0; i < Segments; i++)
+            {
+                var sprite = new FSprite("pixel")
+                {
+                    scaleX = 3f,
+                    scaleY = 6f,
+                    alpha = 0f,
+                };
+                segments[i] = sprite;
+                hud.fContainers[1].AddChild(sprite);
+            }
+            pos = ComputePos();
+            if (owner.GetOnlineCreature() is OnlineCreature oc && owner.realizedCreature is Player p)
+            {
+                baseColor = Color.Lerp(NightcatKnife.KnifeColor(p, oc), Color.white, 0.35f);
+            }
+        }
+
+        private Vector2 ComputePos()
+        {
+            var options = hud.rainWorld.options;
+            if (RainMeadow.isArenaMode(out _))
+            {
+                return new Vector2(
+                    Mathf.Max(55.01f, options.SafeScreenOffset.x + 22.51f),
+                    Mathf.Max(45.01f, options.SafeScreenOffset.y + 22.51f)
+                );
+            }
+            if (hud.karmaMeter != null)
+            {
+                return hud.karmaMeter.pos;
+            }
+            return new Vector2(
+                Mathf.Max(55.01f, options.SafeScreenOffset.x + 22.51f),
+                Mathf.Max(45.01f, options.SafeScreenOffset.y + 22.51f)
+            );
+        }
+
+        private float ComputeRadius()
+        {
+            if (hud.karmaMeter != null)
+            {
+                return hud.karmaMeter.Radius + (RainMeadow.isArenaMode(out _) ? 6f : 26f);
+            }
+            return FallbackRadius;
+        }
+
+        public override void Update()
+        {
+            base.Update();
+            lastFade = fade;
+            lastKarmaFade = karmaFade;
+            lastPulse = pulse;
+            lastFraction = fraction;
+
+            var player = owner.realizedCreature as Player;
+            if (player == null || player.dead || owner.slatedForDeletion || !NightcatKnife.TryGetState(player, out var state))
+            {
+                slatedForDeletion = true;
+                return;
+            }
+
+            pos = ComputePos();
+            radius = ComputeRadius();
+            karmaFade = !RainMeadow.isArenaMode(out _) && hud.karmaMeter != null ? hud.karmaMeter.fade : 1f;
+            ready = state.Ready;
+            fraction = state.CooldownFraction;
+            pulse += 0.06f;
+
+            int key = ready ? 1 : 0;
+            if (key != stateKey)
+            {
+                stateKey = key;
+                stableTicks = 0;
+                if (!RainMeadow.isArenaMode(out _) && hud.karmaMeter != null)
+                {
+                    hud.karmaMeter.forceVisibleCounter = Mathf.Max(hud.karmaMeter.forceVisibleCounter, 120);
+                }
+            }
+            else
+            {
+                stableTicks++;
+            }
+
+            float target = 1f;
+            if (hud.HideGeneralHud)
+            {
+                target = 0f;
+            }
+            else if (!RainMeadow.isArenaMode(out _) && ready && stableTicks > IdleFadeTicks)
+            {
+                target = 0f;
+            }
+            fade = Mathf.MoveTowards(fade, target, 0.05f);
+        }
+
+        public override void Draw(float timeStacker)
+        {
+            float f = Mathf.Lerp(lastFade, fade, timeStacker) * Mathf.Lerp(lastKarmaFade, karmaFade, timeStacker);
+            float frac = Mathf.Lerp(lastFraction, fraction, timeStacker);
+            float pul = 0.5f + 0.5f * Mathf.Sin(Mathf.Lerp(lastPulse, pulse, timeStacker) * Mathf.PI * 2f);
+
+            Color lit;
+            int litCount;
+            if (ready)
+            {
+                lit = Color.Lerp(baseColor, NightcatKnife.PoisonGreen, Mathf.Lerp(0.5f, 1f, pul));
+                litCount = Segments;
+            }
+            else
+            {
+                lit = Color.Lerp(baseColor * 0.55f, NightcatKnife.PoisonGreen, 0.25f);
+                litCount = Mathf.FloorToInt(frac * Segments);
+            }
+
+            Color unlit = new Color(0.25f, 0.25f, 0.25f);
+            for (int i = 0; i < Segments; i++)
+            {
+                float angle = i * (360f / Segments);
+                Vector2 dir = new Vector2(Mathf.Sin(angle * Mathf.Deg2Rad), Mathf.Cos(angle * Mathf.Deg2Rad));
+                var s = segments[i];
+                s.SetPosition(pos + dir * radius);
+                s.rotation = angle;
+                // its lit
+                bool isLit = i < litCount;
+                s.color = isLit ? lit : unlit;
+                s.alpha = f * (isLit ? 1f : 0.45f);
+            }
+        }
+
+        public override void ClearSprites()
+        {
+            base.ClearSprites();
+            for (int i = 0; i < segments.Length; i++)
+            {
+                segments[i].RemoveFromContainer();
+            }
+        }
+    }
+}

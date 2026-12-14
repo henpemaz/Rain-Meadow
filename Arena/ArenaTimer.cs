@@ -19,6 +19,7 @@ namespace RainMeadow
         public TimerMode matchMode = TimerMode.Waiting; // mode at start of match
         public FLabel timerLabel;
         public FLabel modeLabel;
+        public FLabel roundLabel;
         public Vector2 pos, lastPos;
         public float fade, lastFade;
         public ArenaOnlineGameMode arena;
@@ -46,14 +47,21 @@ namespace RainMeadow
                 scale = 1.6f,
                 alignment = FLabelAlignment.Left
             };
+            roundLabel = new FLabel(Custom.GetFont(), currentMode.ToString())
+            {
+                scale = 1.6f,
+                alignment = FLabelAlignment.Left
+            };
 
             pos = new Vector2(80f, hud.rainWorld.options.ScreenSize.y - 60f);
             lastPos = pos;
             timerLabel.SetPosition(DrawPos(1f));
             modeLabel.SetPosition(DrawPos(1f) + new Vector2(timerLabel.textRect.width * timerLabel.scaleX + 5.4f, 0f)); //135f
+            roundLabel.SetPosition(DrawPos(1f) - new Vector2(0f, timerLabel.textRect.height * timerLabel.scaleY + 1.4f));
 
             fContainer.AddChild(timerLabel);
             fContainer.AddChild(modeLabel);
+            fContainer.AddChild(roundLabel);
             this.arena = arena;
             countdownInitiated = false;
             safetyCatchTimer = 0;
@@ -81,6 +89,7 @@ namespace RainMeadow
                     showMode = TimerMode.Waiting;
                     matchMode = TimerMode.Waiting;
                     modeLabel.text = Utils.Translate(showMode.ToString());
+                    roundLabel.text = "";
                 }
                 else
                 {
@@ -94,6 +103,7 @@ namespace RainMeadow
                 {
                     matchMode = TimerMode.Countdown;
                     modeLabel.text = arenaOnline.externalArenaGameMode.TimerText();
+                    roundLabel.text = arenaOnline.externalArenaGameMode.RoundText(arenaOnline);
                 }
 
                 if (arenaOnline.setupTime <= 0 && !countdownInitiated)
@@ -122,6 +132,7 @@ namespace RainMeadow
             base.ClearSprites();
             timerLabel.RemoveFromContainer();
             modeLabel.RemoveFromContainer();
+            roundLabel.RemoveFromContainer();
 
             arena.arenaPrepTimer = null!;
         }

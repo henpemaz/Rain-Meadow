@@ -68,6 +68,7 @@ namespace RainMeadow
             On.MoreSlugcats.MSCRoomSpecificScript.LC_FINAL.TriggerBossFight += MoreSlugcats_MSCRoomSpecificScript_LC_FINAL_TriggerBossFight;
             On.MoreSlugcats.MSCRoomSpecificScript.LC_FINAL.TriggerFadeToEnding += MoreSlugcats_MSCRoomSpecificScript_LC_FINAL_TriggerFadeToEnding;
             On.MoreSlugcats.MSCRoomSpecificScript.LC_FINAL.SummonScavengers += MoreSlugcats_MSCRoomSpecificScript_LC_FINAL_SummonScavengers;
+            On.MoreSlugcats.MSCRoomSpecificScript.MS_CORESTARTUPHEART.Update += MoreSlugcats_MSCRoomSpecificScript_MS_CORESTARTUPHEART_Update;
             IL.RegionGate.Update += RegionGate_Update;
             On.RegionGate.PlayersInZone += RegionGate_PlayersInZone;
             On.RegionGate.PlayersStandingStill += RegionGate_PlayersStandingStill;
@@ -167,6 +168,99 @@ namespace RainMeadow
                     //throw; nonfatal
                 }
             };
+
+            IL.AbstractRoom.RealizeRoom += DelayPupSpawn;
+            On.World.SpawnPupNPCs += World_SpawnPupNPCs;
+            IL.Player.ctor += FixPupGate;
+        }
+
+        private void FixPupGate(ILContext il)
+        {
+            try
+            {
+                var c = new ILCursor(il);
+                var skip = c.DefineLabel();
+
+                // if (this.AI == null) --> if (this.AI == null && abstractCreature.abstractAI == null)
+
+                c.GotoNext(MoveType.After,
+                    x => x.MatchBrfalse(out _),
+                    x => x.MatchLdarg(0),
+                    x => x.MatchCall<Player>("get_AI"),
+                    x => x.MatchBrtrue(out skip));
+
+                c.Emit(OpCodes.Ldarg_1);
+
+                c.EmitDelegate((AbstractCreature abstractCreature) => {
+                    if (isStoryMode(out _) && abstractCreature.abstractAI != null) return true;
+                    return false;
+                });
+                c.Emit(OpCodes.Brtrue, skip);
+            }
+            catch (Exception e)
+            {
+                Logger.LogError(e);
+            }
+        }
+
+        private int World_SpawnPupNPCs(On.World.orig_SpawnPupNPCs orig, World self)
+        {
+            if (isStoryMode(out _) && !OnlineManager.lobby.isOwner) return 0;
+            return orig(self);
+        }
+
+        private void DelayPupSpawn(ILContext il)
+        {
+            try
+            {
+                var c = new ILCursor(il);
+
+                var skip = c.DefineLabel();
+
+                // if (global::ModManager.MSC && this.shelter && (...) && this.name != game.GetStorySession.saveState.denPosition)
+
+                c.GotoNext(MoveType.After,
+                    x => x.MatchLdfld<SaveState>(nameof(SaveState.denPosition)),
+                    x => x.MatchCall<String>("op_Inequality"),
+                    x => x.MatchBrfalse(out skip)
+                    );
+
+                c.Emit(OpCodes.Ldarg_0);
+                c.Emit(OpCodes.Ldarg_1);
+
+                c.EmitDelegate((AbstractRoom self, World world) =>
+                {
+                    if (isStoryMode(out _))
+                    {
+                        StartCoroutine(SpawnPup(self, world));
+                        return true;
+                    }
+                    return false;
+                });
+
+                c.Emit(OpCodes.Brtrue, skip);
+            }
+            catch (Exception e)
+            {
+                Logger.LogError(e);
+            }
+        }
+
+        System.Collections.IEnumerator SpawnPup(AbstractRoom self, World world)
+        {
+            while (RoomSession.map.TryGetValue(self, out var _rs) && _rs.owner == null) yield return null;
+            if (!self.GetResource().isOwner) yield break;
+
+            WorldCoordinate worldCoordinate = new WorldCoordinate(self.index, -1, -1, 0);
+
+            AbstractCreature abstractCreature = new AbstractCreature(
+                world, StaticWorld.GetCreatureTemplate(MoreSlugcats.MoreSlugcatsEnums.CreatureTemplateType.SlugNPC),
+                null, worldCoordinate, world.game.GetNewID()
+                );
+            self.AddEntity(abstractCreature);
+
+            ((MoreSlugcats.PlayerNPCState)abstractCreature.state).foodInStomach = 1;
+            world.game.GetStorySession.saveState.miscWorldSaveData.cyclesSinceLastSlugpup = 0;
         }
 
         // Always show "Sync Save" to clients
@@ -1380,6 +1474,19 @@ namespace RainMeadow
             orig(self);
         }
 
+        private void MoreSlugcats_MSCRoomSpecificScript_MS_CORESTARTUPHEART_Update(On.MoreSlugcats.MSCRoomSpecificScript.MS_CORESTARTUPHEART.orig_Update orig, MoreSlugcats.MSCRoomSpecificScript.MS_CORESTARTUPHEART self, bool eu)
+        {
+            bool wasFinal = self.finalPhase;
+            orig(self, eu);
+            if (isStoryMode(out _) && !wasFinal && self.finalPhase)
+            {
+                foreach (var player in OnlineManager.players)
+                {
+                    if (!player.isMe) player.InvokeOnceRPC(StoryRPCs.RestoreMoonHeart);
+                }
+            }
+        }
+
         private void HUD_InitSinglePlayerHud(On.HUD.HUD.orig_InitSinglePlayerHud orig, HUD.HUD self, RoomCamera cam)
         {
             orig(self, cam);
@@ -1402,8 +1509,7 @@ namespace RainMeadow
             if (OnlineManager.lobby != null && isStoryMode(out var story))
             {
                 if (!OnlineManager.lobby.isOwner)
-                {
-
+                {                    
                     // base game checks copied over
                     if (ModManager.MSC &&
                         !self.IsPupFoodMeter && self.pupBars == null &&
@@ -1413,8 +1519,10 @@ namespace RainMeadow
                         self.pupBars = new();
                         int num = 1;
                         if (story.pups is not null)
-                            foreach (AbstractCreature pup in story.pups)
-                            {
+                            foreach (OnlineEntity.EntityId pupid in story.pups)
+                            {                     
+                                OnlineCreature opup = (OnlineCreature)pupid.FindEntity();
+                                AbstractCreature pup = (AbstractCreature)opup.apo;
                                 if (self.pupBars.FirstOrDefault(x => x.abstractPup == pup) is not null)
                                 {
                                     continue;
@@ -1438,40 +1546,48 @@ namespace RainMeadow
             orig(self);
         }
 
-        private void FoodMeter_TrySpawnPupBars_LobbyOwner(ILContext context)
+        private void FoodMeter_TrySpawnPupBars_LobbyOwner(ILContext il)
         {
             try
             {
-                ILCursor cursor = new(context);
-                cursor.EmitDelegate(() =>
+                var c = new ILCursor(il);
+
+                // this.pupBars = new global::System.Collections.Generic.List<global::HUD.FoodMeter>();
+
+                c.GotoNext(MoveType.Before,x => x.MatchNewobj<List<FoodMeter>>());
+
+                c.EmitDelegate(() =>
                 {
-                    if (OnlineManager.lobby != null && isStoryMode(out var story))
+                    if (isStoryMode(out var story))
                     {
                         if (!OnlineManager.lobby.isOwner) return;
-                        story.pups.Clear();
+                        story.pups = new(); // recreating here to be send in StoryLobbyData
                     }
                 });
-                cursor.GotoNext(x => x.MatchNewobj<FoodMeter>());
-                cursor.GotoPrev(MoveType.After, x => x.OpCode == OpCodes.Brfalse_S || x.OpCode == OpCodes.Brfalse);
+
+                // if ((this.hud.owner as global::Player).abstractCreature.Room.creatures[i].state.alive && (this.hud.owner as global::Player).abstractCreature.Room.creatures[i].creatureTemplate.type == global::MoreSlugcats.MoreSlugcatsEnums.CreatureTemplateType.SlugNPC)
+
+                c.GotoNext(MoveType.Before, x => x.MatchNewobj<FoodMeter>());
+                c.GotoPrev(MoveType.After, x => x.OpCode == OpCodes.Brfalse_S || x.OpCode == OpCodes.Brfalse);
 
                 // Add pups to gamemode list
-                cursor.Emit(OpCodes.Ldarg_0);
-                cursor.Emit(OpCodes.Ldloc_1);
-                cursor.EmitDelegate((FoodMeter self, int i) =>
+                c.Emit(OpCodes.Ldarg_0);
+                c.Emit(OpCodes.Ldloc_1);
+                c.EmitDelegate((FoodMeter self, int i) =>
                 {
-                    if (OnlineManager.lobby != null && isStoryMode(out var story))
+                    if (isStoryMode(out var story))
                     {
                         if (!OnlineManager.lobby.isOwner) return;
 
-                        var pup = (self.hud.owner as Player)?.abstractCreature?.Room?.creatures[i];
-                        if (pup != null) story.pups.Add(pup);
+                        var pup = (self.hud.owner as Player)?.abstractCreature?.Room?.creatures[i]; // maybe extend this to pups with players on other sheltrs too
+                        if (pup != null) story.pups.Add(pup.GetOnlineCreature().id);
                     }
                 });
 
             }
-            catch (Exception except)
+            catch (Exception ex)
             {
-                Logger.LogError(except);
+                Logger.LogError(ex);
             }
         }
 

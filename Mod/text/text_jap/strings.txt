@@ -897,3 +897,9 @@ Load a level playlist from your clipboard|クリップボードからロード�
 Team Totals:|チーム合計
 fade gradient|フェード
 Me|自分
+
+// Expedition 0.1.17.0
+RETRY<LINE>EXPEDITION|遠征<LINE>やり直す
+ABANDON|諦める
+Expedition mod needs to be enabled on remix|リミックスで「遠征」MODを有効にする
+Story lobby is null! Exiting...|ロビーがNULL. 終了...

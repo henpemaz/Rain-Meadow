@@ -48,6 +48,9 @@ namespace RainMeadow
         // Just used to manage watcher crap when invoking RainWorldGame_ForceSaveNewDenLocation
         public bool applyingRemoteDenLocation = false;
         public bool hasSheltered = false;
+
+        // used to control jolly avatar updates
+        public int readyResetClock = -1;
         public float rippleLevel;
         public float minimumRippleLevel;
         public float maximumRippleLevel;
@@ -57,7 +60,7 @@ namespace RainMeadow
 
         public Dictionary<int, Vector2> hostRippleRaiser = new();
 
-        public List<AbstractCreature> pups;
+        public List<OnlineEntity.EntityId> pups;
 
         public StoryLobbyData.MenuSaveStateState? menuSaveState;
         public SlugcatSelectMenu.SaveGameData? menuSaveGameData;
@@ -70,6 +73,7 @@ namespace RainMeadow
         public void Sanitize()
         {
             hasSheltered = false;
+            readyResetClock = -1;
             isInGame = false;
             changedRegions = false;
             readyForWin = false;
@@ -349,6 +353,7 @@ namespace RainMeadow
             base.PreGameStart();
             changedRegions = false;
             hasSheltered = false;
+            readyResetClock = -1;
             readyForWin = false;
             readyForTransition = ReadyForTransition.Closed;
             storyClientData.Sanitize();
