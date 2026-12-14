@@ -236,7 +236,7 @@ namespace RainMeadow
 
             public override string ToString() => "body color gradient";
         }
-        public class EeyeAndBodyGradientCapeColor() : GradientColor
+        public class EyeAndBodyGradientCapeColor() : GradientColor
         {
             public override bool UsesCustomColor => false;
             public override bool UsesCustomFadeColor => false;
@@ -399,7 +399,7 @@ namespace RainMeadow
                 "fade gradient" => new FadeGradientCapeColor(),
                 "eye color gradient" => new EyeGradientCapeColor(),
                 "body color gradient" => new BodyGradientCapeColor(),
-                "body & eye gradient" => new EeyeAndBodyGradientCapeColor(),
+                "body & eye gradient" => new EyeAndBodyGradientCapeColor(),
                 _ => null,
             };
         }
