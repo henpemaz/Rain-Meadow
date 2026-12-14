@@ -27,7 +27,7 @@ public class SlugIcon
             { "White", ["basic_head", "basic_face"] },
             { "Yellow", ["basic_head", "monk_face"] },
             { "Red", ["hunter_head", "hunter_face"] },
-            { "Night", ["Kill_Slugcat"] },
+            { "Night", ["basic_head", "night_face"] },
             { "Artificer", ["basic_head", "artificer_feature", "artificer_face"] },
             { "Gourmand", ["gourmand_head", "basic_face"] },
             { "Spear", ["spearmaster_feature", "basic_head", "basic_face"] },
@@ -46,7 +46,9 @@ public class SlugIcon
     /// an override is present, so be sure to add "dead_face" yourself if you have other overrides.
     /// </summary>
     public static Dictionary<string, List<string>> SlugcatNameToDeathSpriteNames { get; set; } =
-        new() { { "Slugpup", ["slugpup_dead_face"] } };
+        new() {
+            { "Night", ["night_dead_face"] },
+            { "Slugpup", ["slugpup_dead_face"] } };
 
     /// <summary>
     /// First hex is head colour, second is face colour, third is an optional feature colour. Don't<br/>
