@@ -27,7 +27,7 @@ public class SlugIcon
             { "White", ["basic_head", "basic_face"] },
             { "Yellow", ["basic_head", "monk_face"] },
             { "Red", ["hunter_head", "hunter_face"] },
-            { "Night", ["basic_head", "basic_face", "watcher_feature"] },
+            { "Night", ["Kill_Slugcat"] },
             { "Artificer", ["basic_head", "artificer_feature", "artificer_face"] },
             { "Gourmand", ["gourmand_head", "basic_face"] },
             { "Spear", ["spearmaster_feature", "basic_head", "basic_face"] },

@@ -1369,8 +1369,11 @@ public partial class RainMeadow
 
         if (OnlineManager.lobby != null && self.objectInStomach != null)
             self.objectInStomach.pos = self.abstractCreature.pos;
-        if (isStoryMode(out var gameMode) && self.abstractCreature.IsLocal() && !self.isNPC)
+        if (isStoryMode(out var gameMode) && self.abstractCreature.IsLocal() && !self.isNPC && gameMode.readyResetClock != self.abstractCreature.world.game.clock)
+        {
             gameMode.storyClientData.readyForWin = false;
+            gameMode.readyResetClock = self.abstractCreature.world.game.clock;
+        }
         float wasSleepCurlUp = self.sleepCurlUp;
 
         orig(self, eu);

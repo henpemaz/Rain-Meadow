@@ -67,6 +67,9 @@ namespace RainMeadow
             new ExternalArenaGameModeFieldSetting(nameof(ArenaOnlineGameMode.itemSteal)),
             new ExternalArenaGameModeFieldSetting(nameof(ArenaOnlineGameMode.killScore)),
             new ExternalArenaGameModeFieldSetting(nameof(ArenaOnlineGameMode.arenaMonkShield)),
+            new ExternalArenaGameModeFieldSetting(nameof(ArenaOnlineGameMode.nightcatPoisonDuration)),
+            new ExternalArenaGameModeFieldSetting(nameof(ArenaOnlineGameMode.nightcatBombCooldown)),
+            new ExternalArenaGameModeFieldSetting(nameof(ArenaOnlineGameMode.nightcatChangesEnabled)),
             new ExternalArenaGameModeFieldSetting(nameof(ArenaOnlineGameMode.painCatEgg)),
             new ExternalArenaGameModeFieldSetting(nameof(ArenaOnlineGameMode.painCatLizard)),
             new ExternalArenaGameModeFieldSetting(nameof(ArenaOnlineGameMode.painCatThrows)),
@@ -767,6 +770,10 @@ namespace RainMeadow
             if (ModManager.MSC && owner.abstractPlayer != null && owner.abstractPlayer.realizedCreature != null && owner.abstractPlayer.realizedCreature is Player p && p.rippleDeathIntensity > 0.4f)
             {
                 return "warpIconSealed";
+            }
+            if (Arena.Nightcat.PoisonEffects.ShowsPoisoned(owner.abstractPlayer))
+            {
+                return Arena.Nightcat.PoisonEffects.PoisonIcon;
             }
             if (customization.globalMute)
             {

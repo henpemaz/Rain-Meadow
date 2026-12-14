@@ -68,6 +68,7 @@ namespace RainMeadow
             On.MoreSlugcats.MSCRoomSpecificScript.LC_FINAL.TriggerBossFight += MoreSlugcats_MSCRoomSpecificScript_LC_FINAL_TriggerBossFight;
             On.MoreSlugcats.MSCRoomSpecificScript.LC_FINAL.TriggerFadeToEnding += MoreSlugcats_MSCRoomSpecificScript_LC_FINAL_TriggerFadeToEnding;
             On.MoreSlugcats.MSCRoomSpecificScript.LC_FINAL.SummonScavengers += MoreSlugcats_MSCRoomSpecificScript_LC_FINAL_SummonScavengers;
+            On.MoreSlugcats.MSCRoomSpecificScript.MS_CORESTARTUPHEART.Update += MoreSlugcats_MSCRoomSpecificScript_MS_CORESTARTUPHEART_Update;
             IL.RegionGate.Update += RegionGate_Update;
             On.RegionGate.PlayersInZone += RegionGate_PlayersInZone;
             On.RegionGate.PlayersStandingStill += RegionGate_PlayersStandingStill;
@@ -1471,6 +1472,19 @@ namespace RainMeadow
         {
             if (isStoryMode(out _) && !(self.room.abstractRoom.GetResource()?.isOwner ?? true)) return;
             orig(self);
+        }
+
+        private void MoreSlugcats_MSCRoomSpecificScript_MS_CORESTARTUPHEART_Update(On.MoreSlugcats.MSCRoomSpecificScript.MS_CORESTARTUPHEART.orig_Update orig, MoreSlugcats.MSCRoomSpecificScript.MS_CORESTARTUPHEART self, bool eu)
+        {
+            bool wasFinal = self.finalPhase;
+            orig(self, eu);
+            if (isStoryMode(out _) && !wasFinal && self.finalPhase)
+            {
+                foreach (var player in OnlineManager.players)
+                {
+                    if (!player.isMe) player.InvokeOnceRPC(StoryRPCs.RestoreMoonHeart);
+                }
+            }
         }
 
         private void HUD_InitSinglePlayerHud(On.HUD.HUD.orig_InitSinglePlayerHud orig, HUD.HUD self, RoomCamera cam)

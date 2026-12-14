@@ -205,6 +205,9 @@ namespace RainMeadow
             IL.ArenaBehaviors.StartBump.Update += StartBump_Update_StartTheBumpWhenEveryoneIsReady;
 
             DrownHooks();
+
+            Arena.Nightcat.NightcatKnife.Apply();
+            Arena.Nightcat.NightcatSpeed.Apply();
         }
 
         private void StartBump_Update_StartTheBumpWhenEveryoneIsReady(ILContext il)

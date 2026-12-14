@@ -32,8 +32,12 @@
   - Optimized registering RPCs (up to ~2700% faster) and online states (up to ~100% faster)
   - Total Rain Meadow load time up to ~20% faster 
 - Added the rainbow for capes and scarves during the Anniversary event
+- Updated the Credits button to have artwork and a list of playtesters
 
 ## Story
+- Fixed players sometimes waking up in a different shelter than the one they slept in
+- Fixed shelters not closing for players with multiple slugcats when one of them was dead (Jolly)
+- Fixed a starving host closing every shelter before the other players were inside
 - Fixed players losing control when swimming from Moon's heart to Bitter Aerie
 - Fixed an extra food pip being awarded when a guest fills a pip with fractional food
 - Significantly cut network bandwidth, especially when playing on larger save files
@@ -43,9 +47,11 @@
 - Pups no longer duplicate per player
 - Synced pup's foodbar 
 - Fixed karma, food and cycle resetting for players still in the cycle while the host waits in a menu
+- Fixed Rivulet's heart restoration starting only for the player who used the cell, which left the other players' heart powered off on their screens
 
 ## Meadow
 - Fixed collectibles not respawning when re-entering a region occupied by other users
+- Fixed loading into regions no longer present crashing the game
 
 ## Moderation
 - Added a new Moderation button on the Lobby Select Menu (next to Credits), and in Arena (near bottom right)
