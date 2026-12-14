@@ -124,7 +124,7 @@ namespace RainMeadow
             if (SantaChallenge.EventMode() && ExpeditionData.slugcatPlayer == SlugcatStats.Name.White && self.slugcatDescription != null)
             {
                 string christmas = self.menu.Translate("5 Pebbles Stole Christmas");
-                if (self.menu.manager.rainWorld.progression.IsThereASavedGame(ExpeditionData.slugcatPlayer))
+                if (SantaHasSave(self))
                 {
                     if (self.slugcatDescription.text == christmas) self.slugcatDescription.text = "";
                 }
@@ -187,6 +187,23 @@ namespace RainMeadow
 
         static readonly UnityEngine.Color SantaRed = new(0.78f, 0.08f, 0.1f);
         static readonly UnityEngine.Color SantaWhite = new(0.96f, 0.96f, 0.96f);
+
+        static CharacterSelectPage? santaSavePage;
+        static SlugcatStats.Name? santaSaveSlug;
+        static bool santaHasSave;
+
+        static bool SantaHasSave(CharacterSelectPage page)
+        {
+            var slug = ExpeditionData.slugcatPlayer;
+            if (OnlineManager.lobby?.isOwner != true) return page.menu.manager.rainWorld.progression.IsThereASavedGame(slug);
+            if (santaSavePage != page || santaSaveSlug != slug)
+            {
+                santaSavePage = page;
+                santaSaveSlug = slug;
+                santaHasSave = page.menu.manager.rainWorld.progression.IsThereASavedGame(slug);
+            }
+            return santaHasSave;
+        }
 
         static bool SantaOracle(OracleGraphics graphics)
         {

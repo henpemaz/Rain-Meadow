@@ -6,7 +6,11 @@ public static class SantasListRPC
 {
     static bool HostInGame()
     {
-        return RainMeadow.isExpeditionMode(out var e) && e.isInGame && OnlineManager.lobby.isOwner;
+        return OnlineManager.lobby != null
+            && OnlineManager.lobby.isOwner
+            && RainMeadow.isExpeditionMode(out _)
+            && RWCustom.Custom.rainWorld.processManager.currentMainLoop is RainWorldGame
+            && RWCustom.Custom.rainWorld.processManager.upcomingProcess is null;
     }
 
     public static void Report(Action hostAction, Delegate rpc, params object[] args)
