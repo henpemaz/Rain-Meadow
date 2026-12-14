@@ -1,4 +1,5 @@
 using MoreSlugcats;
+using RWCustom;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -607,20 +608,50 @@ namespace RainMeadow
             }
         }
 
-
+        public bool ArtiParryRPCExcept => this.apo.realizedObject is ScavengerBomb; // to be hooked by other mods
         [RPCMethod]
         public void WeaponHitSomething(RealizedWeaponState statewhenhit, OnlineCollisionResult hit)
         {
             if (this.IsLocked("parry")) return;
-            if (this.apo.realizedObject != null)
+            if (this.apo?.realizedObject is Weapon weapon)
             {
                 statewhenhit.ReadTo(this);
-                SharedPhysics.CollisionResult? result = null;
-                hit.BuildCollisionResult(out result);
+                hit.BuildCollisionResult(out SharedPhysics.CollisionResult? result);
                 if (result.HasValue)
                 {
-                    OnlinePhysicalObject? onlineResult = result.Value.obj.abstractPhysicalObject.GetOnlineObject();
-                    (this.apo.realizedObject as Weapon)!.HitSomething(result.Value, true);
+                    if (ModManager.MSC
+                        && result.Value.obj is Player player
+                        && player.SlugCatClass == MoreSlugcatsEnums.SlugcatStatsName.Artificer
+                        && RainMeadow.IsArtiInLenientParryFrames(player)
+                        && !ArtiParryRPCExcept)
+                    {
+                        // Anti Arti parry bypass (with state lag weapon could bypass the parry range)
+                        RainMeadow.Debug($"ARTI PARRY (almost bypassed by RPC) !! {player.abstractCreature.GetOnlineCreature()}, {this}, {owner}, Frame {Mathf.RoundToInt(RainMeadow.ARTI_PARRY_MAX_COOLDOWN - player.pyroParryCooldown + 1)}");
+                        weapon.ChangeMode(Weapon.Mode.Free);
+                        weapon.firstChunk.vel = Custom.DegToVec(Custom.AimFromOneVectorToAnother(player.mainBodyChunk.pos, weapon.firstChunk.pos)) * 20f;
+                        weapon.SetRandomSpin();
+
+                        RainMeadow.PlayArtiParryCustomSound(weapon);
+                        
+                        RealizedWeaponState? realizedWeaponState = RainMeadow.GetAppropriateWeaponState(this);
+                        if (realizedWeaponState is null)
+                        {
+                            RainMeadow.Error($"Failed to create the appropriate weapon state for obj {this}");
+                            return;
+                        }
+                        Lock("parry", owner.InvokeRPC(RPCs.Weapon_CreatureDeflect, this, realizedWeaponState, true, false));
+                        
+                        foreach (OnlinePlayer otherplayer in roomSession?.participants ?? [])
+                        {
+                            if (otherplayer is not null && otherplayer != owner && !otherplayer.isMe)
+                            {
+                                otherplayer.InvokeRPC(RPCs.Weapon_CreatureDeflect, this, realizedWeaponState, true, false);
+                            }
+                        }
+                        return;
+                    }
+
+                    weapon.HitSomething(result.Value, true);
                 }
             }
         }

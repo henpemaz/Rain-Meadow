@@ -48,6 +48,21 @@ public class MSCSlugcatSettings : OnlineSlugcatSettings<MSCSlugcatSettings>
         );
 
         AddSlugcatSettingsConfigurable(new(
+            "Lethal Gourmand Roll",
+            MoreSlugcats.MoreSlugcatsEnums.SlugcatStatsName.Gourmand,
+            RainMeadow.rainMeadowOptions.GourmandLethalRoll,
+            nameof(ArenaOnlineGameMode.gourmLethalRoll),
+            "If false, Gourmand rolls will not damage slugcats and have greater knockback & heavy stun instead.")
+        );
+        AddSlugcatSettingsConfigurable(new(
+            "Lethal Gourmand Impact",
+            MoreSlugcats.MoreSlugcatsEnums.SlugcatStatsName.Gourmand,
+            RainMeadow.rainMeadowOptions.GourmandLethalImpact,
+            nameof(ArenaOnlineGameMode.gourmLethalImpact),
+            "If false, stomp and momentum impact will not damage slugcats and have greater knockback & heavy stun instead.")
+        );
+
+        AddSlugcatSettingsConfigurable(new(
             "Sain't",
             MoreSlugcats.MoreSlugcatsEnums.SlugcatStatsName.Saint,
             RainMeadow.rainMeadowOptions.ArenaSAINOT,

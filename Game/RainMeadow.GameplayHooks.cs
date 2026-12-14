@@ -209,7 +209,7 @@ namespace RainMeadow
             }
         }
 
-        private RealizedWeaponState? GetAppropriateWeaponState(OnlinePhysicalObject obj) => obj.apo.realizedObject switch
+        public static RealizedWeaponState? GetAppropriateWeaponState(OnlinePhysicalObject obj) => obj.apo.realizedObject switch
         {
             Spear => new RealizedSpearState(obj),
             Weapon => new RealizedWeaponState(obj),
