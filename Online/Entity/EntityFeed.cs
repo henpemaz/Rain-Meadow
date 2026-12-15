@@ -10,7 +10,8 @@ namespace RainMeadow
         public OnlineEntity entity;
         public OnlinePlayer player;
         public Queue<OnlineStateMessage> OutgoingStates = new(32);
-        public OnlineEntity.EntityState lastAcknoledgedState;
+        public OnlineEntity.EntityState? lastAcknoledgedState;
+        public bool sendDeltaNextTick;
 
         public EntityFeed(OnlineResource resource, OnlineEntity oe)
         {
@@ -56,10 +57,14 @@ namespace RainMeadow
             {
                 RainMeadow.Trace($"sending delta for tick {newState.tick} from reference {lastAcknoledgedState.tick}");
                 var delta = (OnlineEntity.EntityState)newState.Delta(lastAcknoledgedState);
-                RainMeadow.Trace($"State {newState.GetType()} from {entity} has changed ? delta? : <{delta.IsDelta}>, flags : [{string.Join(", ", delta.valueFlags)}]. You shall feed.");
+                RainMeadow.Trace($"State {newState.GetType()} from {entity} has changed ? Force send? : <{sendDeltaNextTick}>, Empty Delta? : <{delta.IsEmptyDelta}>, Ressource Changed ? : <{lastResource is null || lastResource.Id() != resource.Id()}>. You shall feed.");
 
-                if (!delta.IsEmptyDelta && (lastResource is null || lastResource.Id() == resource.Id()))
+                if (sendDeltaNextTick 
+                    || !delta.IsEmptyDelta
+                    || lastResource is null 
+                    || lastResource.Id() != resource.Id())
                 {
+                    sendDeltaNextTick = false;
                     OutgoingStates.Enqueue(player.QueueStateMessage(
                         new OnlineStateMessage(new EntityFeedState(delta, resource), newState, this, true, tick, delta.baseline)
                     ));
@@ -69,6 +74,7 @@ namespace RainMeadow
             {
                 RainMeadow.Trace($"sending absolute state for tick {newState.tick}");
                 //RainMeadow.Trace("Sending full:\n" + newState.DebugPrint(0));
+                sendDeltaNextTick = false;
                 OutgoingStates.Enqueue(player.QueueStateMessage(new OnlineStateMessage(new EntityFeedState(newState, resource), newState, this, false, tick, 0)));
             }
         }

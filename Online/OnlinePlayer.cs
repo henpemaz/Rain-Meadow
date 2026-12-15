@@ -260,6 +260,10 @@ namespace RainMeadow
         }
         public void UpdateTrackedStates()
         {
+            // Failsafe to remove erroring entities from tracking
+            List<int> erroredEntity = [];
+            List<int> erroredRessource = [];
+
             // Entities
             trackedOnlineEntities.RemoveAll(x => x.owner != this || x.currentlyJoinedResource is null); // I don't own this, remove it from the track
             RainMeadow.Trace($"Verifying that all {trackedOnlineEntities.Count} entities are fed.");
@@ -278,6 +282,7 @@ namespace RainMeadow
                     catch (Exception ex)
                     {
                         RainMeadow.Error($"Could not read previous state to {trackedOnlineEntities[i]} : {ex}");
+                        if (erroredEntity.Count < 255) erroredEntity.Add(i);
                     }
                 }
                 trackedOnlineEntities[i].wasFeed = false;
@@ -301,9 +306,28 @@ namespace RainMeadow
                     catch (Exception ex)
                     {
                         RainMeadow.Error($"Could not read previous state to {trackedOnlineRessources[i]} : {ex}");
+                        if (erroredRessource.Count < 255) erroredRessource.Add(i);
                     }
                 }
                 trackedOnlineRessources[i].wasFeed = false;
+            }
+
+            // Ask the client to send the delta again
+            if (erroredEntity.Any() || erroredRessource.Any())
+            {
+                List<OnlineEntity.EntityId> entityIds = [];
+                List<string> resourcesIds = [];
+                for (int i = 0; i < erroredEntity.Count; i++)
+                {
+                    entityIds.Add(trackedOnlineEntities[erroredEntity[i]].id);
+                    trackedOnlineEntities.RemoveAt(erroredEntity[i]);
+                }
+                for (int i = 0; i < erroredRessource.Count; i++)
+                {
+                    resourcesIds.Add(trackedOnlineRessources[erroredRessource[i]].Id());
+                    trackedOnlineRessources.RemoveAt(erroredRessource[i]);
+                }
+                this.InvokeRPC(RPCs.SendDeltasAgain, entityIds, resourcesIds);
             }
         }
 
