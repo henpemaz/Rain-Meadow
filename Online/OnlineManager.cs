@@ -81,6 +81,7 @@ namespace RainMeadow
 
         public static void LeaveLobby()
         {
+            RMOverlayHUD.GetOverlay()?.DestroyChatHUD();
             ChatLogManager.ResetPlayerColors();
             MatchmakingManager.currentInstance.LeaveLobby();
             netIO?.ForgetEverything();
