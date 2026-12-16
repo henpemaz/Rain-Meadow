@@ -250,7 +250,7 @@ public class ModerationDialog : Dialog
         public MenuTabWrapper tabWrapper;
         public event Action<string, string>? OnConfirm;
         private readonly OpTextBox nameBox;
-        private readonly OpTextBox idBox;
+        private readonly OpSteamIdBox idBox;
 
         private ModerationDialog owner;
 
@@ -277,11 +277,7 @@ public class ModerationDialog : Dialog
                 allowSpace = true,
             };
             nameBox.label.text = "Name";
-            idBox = new(new Configurable<string>(""), center - new Vector2(80f, 65f), 160f)
-            {
-                accept = OpTextBox.Accept.Int,
-                allowSpace = true,
-            };
+            idBox = new OpSteamIdBox(new Configurable<string>(""), center - new Vector2(80f, 65f), 160f);
             idBox.label.text = "Steam ID";
 
             OnConfirm += (name, idString) =>

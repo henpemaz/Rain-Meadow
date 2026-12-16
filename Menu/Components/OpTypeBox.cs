@@ -36,8 +36,8 @@ namespace RainMeadow.UI.Components
         {
             base.Update();
             if (!Focused) return;
-            bool leftctrl = Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.LeftCommand);
-            bool cpy = Input.GetKey(KeyCode.C) && leftctrl, pste = Input.GetKey(KeyCode.V) && leftctrl;
+            bool ctrl = Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl) || Input.GetKey(KeyCode.LeftCommand) || Input.GetKey(KeyCode.RightCommand);
+            bool cpy = Input.GetKey(KeyCode.C) && ctrl, pste = Input.GetKey(KeyCode.V) && ctrl;
             if (pste && !lastPasteHeld)
             {
                 if (!CopyFromClipboard(UniClipboard.GetText()))
