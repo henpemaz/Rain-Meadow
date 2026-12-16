@@ -1,8 +1,10 @@
 ﻿using Menu;
 using Menu.Remix;
+using Menu.Remix.MixedUI;
 using RainMeadow.UI.Components;
 using RainMeadow.UI.Interfaces;
 using RWCustom;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using static RainMeadow.UI.Dialogs.ModerationDialog.RecentPlayerDisplayer;
@@ -12,12 +14,12 @@ namespace RainMeadow.UI.Dialogs;
 public class ModerationDialog : Dialog
 {
     bool isClosed, queuedToClose;
-    float desiredSelectPagePosY;
+    float desiredSelectPagePosY = 0f;
     public Page selectPage;
     public FLabel title, recentLabel, blockedLabel;
 
     public RecentPlayerDisplayer recentsDisplay, blockedDisplay;
-
+    public ButtonScroller.SideButton addBlocked;
     public ButtonScroller.ScrollerButton continueButton;
 
     public ModerationDialog(ProcessManager manager) : base(manager)
@@ -51,6 +53,15 @@ public class ModerationDialog : Dialog
 
         recentsDisplay = new(this, selectPage, new(center.x + 180, center.y - 190), false);
         blockedDisplay = new(this, selectPage, new(center.x - 430, center.y - 190), true);
+
+        addBlocked = blockedDisplay.AddSideButton("plus", description: Translate("Block by Steam ID"), signal: "MODERATION_MENU_ADDPLAYER");
+        addBlocked.symbolSprite.scale = 0.7f;
+        addBlocked.symbolSprite.anchorX = 0.5f;
+        addBlocked.symbolSprite.anchorY = 0.5f;
+        addBlocked.OnClick += (_) =>
+        {
+            manager.ShowDialog(new AddPlayerDialog(manager, this));
+        };
 
         selectPage.Container.AddChild(title);
         selectPage.Container.AddChild(recentLabel);
@@ -186,17 +197,20 @@ public class ModerationDialog : Dialog
             public bool isBlockList;
             public ModerationDialog parentDialog => (ModerationDialog)menu;
 
+            public MenuLabel nameLabel, idLabel;
+
             public RecentCard(Menu.Menu menu, MenuObject owner, RecentPlayer recent, bool isBlockList = false)
                 :
                 base(
                     menu,
                     owner,
-                    recent.name,
+                    "",
                     Vector2.zero,
                     new Vector2(250, 40),
                     description: menu.Translate($"Click to " + (isBlockList ? "unblock" : "block") + " <PLAYER>")
-                    .Replace("<LOBBY>", recent.name))
+                    .Replace("<PLAYER>", recent.name))
             {
+                this.recent = recent;
                 this.isBlockList = isBlockList;
                 OnClick += (btn) =>
                 {
@@ -214,7 +228,14 @@ public class ModerationDialog : Dialog
                 slugIcon = new(menu, this, new(5, 7), recent.customization.slugcatClass, 
                     [recent.customization.Primary(), recent.customization.Secondary(), recent.customization.Special()], Moderation.IsBlocked(recent));
 
-                this.SafeAddSubobjects(slugIcon);
+                nameLabel = new(menu, this, recent.name, new(35 - size.x / 2, 7), size, false);
+                nameLabel.label.alignment = FLabelAlignment.Left;
+
+                idLabel = new(menu, this, recent.id.ToString(), new(35 - size.x / 2, -5), size, false);
+                idLabel.label.alignment = FLabelAlignment.Left;
+                idLabel.label.color = new(0.7f, 0.7f, 0.7f);
+
+                this.SafeAddSubobjects(slugIcon, nameLabel, idLabel);
             }
 
             public override void RemoveSprites()
@@ -222,6 +243,84 @@ public class ModerationDialog : Dialog
                 slugIcon.ClearSprites();
                 base.RemoveSprites();
             }
+        }
+    }
+
+    public class AddPlayerDialog : Dialog
+    {
+        public MenuTabWrapper tabWrapper;
+        public event Action<string, string>? OnConfirm;
+        private readonly OpTextBox nameBox;
+        private readonly OpSteamIdBox idBox;
+
+        private ModerationDialog owner;
+
+        public AddPlayerDialog(ProcessManager manager, ModerationDialog owner) : base(manager)
+        {
+            this.owner = owner;
+            size = new(250f, 300f);
+            Vector2 center = UIUtils.ScreenCenter(manager);
+
+            DialogBox dialogBox = new(
+                this,
+                dialogPage,
+                Translate("Block a player"),
+                center - (size / 2f),
+                size,
+                false
+            );
+
+            tabWrapper = new MenuTabWrapper(this, dialogPage);
+
+            nameBox = new(new Configurable<string>(""), center - new Vector2(80f, 15f), 160f)
+            {
+                accept = OpTextBox.Accept.StringASCII,
+                allowSpace = true,
+            };
+            nameBox.label.text = "Name";
+            idBox = new OpSteamIdBox(new Configurable<string>(""), center - new Vector2(80f, 65f), 160f);
+            idBox.label.text = "Steam ID";
+
+            OnConfirm += (name, idString) =>
+            {
+                if (!ulong.TryParse(idString, out var id)) return;
+                if (name.Length == 0)
+                {
+                    name = "Unknown User";
+                }
+                var recent = new RecentPlayer(name, id);
+
+                Moderation.Block(recent);
+                manager.menuMic?.PlaySound(SoundID.HUD_Game_Over_Prompt);
+                owner.RefreshAll();
+            };
+
+            SimplerButton continueButton = new(
+                this,
+                dialogPage,
+                Translate("CONFIRM"),
+                center - new Vector2(55, 140),
+                new Vector2(110f, 30f)
+            );
+            continueButton.OnClick += (btn) => Enter();
+
+            SimplerSymbolButton cancelButton = new(
+                this,
+                dialogPage,
+                "Menu_Symbol_Clear_All",
+                "",
+                center + (size / 2) - new Vector2(40f, 40f)
+            );
+            cancelButton.OnClick += (btn) => manager.StopSideProcess(this);
+
+            new UIelementWrapper(tabWrapper, nameBox);
+            new UIelementWrapper(tabWrapper, idBox);
+            dialogPage.subObjects.AddRange([dialogBox, tabWrapper, continueButton, cancelButton]);
+        }
+        private void Enter()
+        {
+            manager.StopSideProcess(this);
+            OnConfirm?.Invoke(nameBox.value, idBox.value);
         }
     }
 }

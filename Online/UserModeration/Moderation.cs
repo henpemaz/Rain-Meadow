@@ -20,6 +20,7 @@ namespace RainMeadow
 
         public static bool IsBlocked(OnlinePlayer player)
         {
+            if (OnlineManager.mePlayer is not null && player.id == OnlineManager.mePlayer.id) return false;
             if (player.id is SteamMatchmakingManager.SteamPlayerId steamID && blocked.Any(x => x.id == steamID.steamID.m_SteamID)) 
                 return true;
             return false;
@@ -88,6 +89,9 @@ namespace RainMeadow
 
         public static void Block(RecentPlayer recent)
         {
+            if (OnlineManager.mePlayer is not null &&
+                OnlineManager.mePlayer.id is SteamMatchmakingManager.SteamPlayerId steamID &&
+                steamID.steamID.m_SteamID == recent.id) return; // don't block ourselves
             blocked.RemoveAll(x => x.id == recent.id);
             blocked.Add(recent);
             blocked = blocked.OrderByDescending(x => x.id == recent.id).ToList();

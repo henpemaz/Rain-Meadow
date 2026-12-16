@@ -61,8 +61,9 @@
 - Fixed loading into regions no longer present crashing the game
 
 ## Moderation
-- Added a new Moderation button on the Lobby Select Menu (next to Credits), and in Arena (near bottom right)
+- Added a new Moderation button on the Lobby Select Menu (next to Credits), in Arena (near bottom right), in Story (near player list) and in Expedition (near player list)
   - You can now select players you've recently played with to ban/unban them from your future lobbies
+  - You can also block players by Steam ID
 
 # Release 1.16.3
 ## General
