@@ -14,7 +14,7 @@
   - "Lethal Gourmand Impact", which if disabled makes impact apply heavy stun and great knockback instead of damage
 - Artificer's parry is no longer bypassed by state lag when "Arti Parry Leniency" is enabled
 - Added an accessibility Remix toggle (Gameplay tab) to reduce visual distortions
-- **A New Challenger Approaches!**
+- **A New Challenger Approaches!** -- Thanks @wonky for the art design!
 
 ## Chat
 - Added the ability to clear chat manually. When chat is open, hold CTRL+D
