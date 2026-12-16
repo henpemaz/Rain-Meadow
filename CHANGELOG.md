@@ -40,6 +40,7 @@
 - Reduced the overhead player icons tracking delay 
 - Updated the Credits button to have artwork and a list of playtesters
 - Added Nightcat to all gamemodes
+- Updated the new Default song played in the lobby
 
 ## Story
 - Fixed players sometimes waking up in a different shelter than the one they slept in
