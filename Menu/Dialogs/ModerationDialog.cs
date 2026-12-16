@@ -14,7 +14,7 @@ namespace RainMeadow.UI.Dialogs;
 public class ModerationDialog : Dialog
 {
     bool isClosed, queuedToClose;
-    float desiredSelectPagePosY;
+    float desiredSelectPagePosY = 0f;
     public Page selectPage;
     public FLabel title, recentLabel, blockedLabel;
 
@@ -208,8 +208,9 @@ public class ModerationDialog : Dialog
                     Vector2.zero,
                     new Vector2(250, 40),
                     description: menu.Translate($"Click to " + (isBlockList ? "unblock" : "block") + " <PLAYER>")
-                    .Replace("<LOBBY>", recent.name))
+                    .Replace("<PLAYER>", recent.name))
             {
+                this.recent = recent;
                 this.isBlockList = isBlockList;
                 OnClick += (btn) =>
                 {
