@@ -3,7 +3,7 @@ using Menu;
 using MoreSlugcats;
 
 using RainMeadow.UI.Components;
-
+using RainMeadow.UI.Dialogs;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -45,6 +45,7 @@ namespace RainMeadow
         public static float ButtonSize => 30;
 
         private ButtonScroller? playerScrollBox;
+        private ButtonScroller.SideButton moderationMenu;
         private Vector2 playerScrollBoxPos;
         private int _currentPage = 0;
         
@@ -94,6 +95,12 @@ namespace RainMeadow
                 playerScrollBoxPos = new(rightAnchor - 160, 620 - 30 - ButtonScroller.CalculateHeightBasedOnAmtOfButtons(MaxVisibleOnList, ButtonSize, ButtonSpacingOffset));
                 playerScrollBox = new(this, pages[_currentPage], playerScrollBoxPos, MaxVisibleOnList, 200, new(ButtonSize, ButtonSpacingOffset));
                 pages[currentPage].subObjects.Add(playerScrollBox);
+
+                moderationMenu = playerScrollBox.AddSideButton("Meadow_Menu_Moderation", description: Translate("Moderation"), signal: "MODERATION_MENU", leftSide: true);
+                moderationMenu.OnClick += (_) =>
+                {
+                    manager.ShowDialog(new ModerationDialog(manager));
+                };
             }
             foreach (OnlinePlayer player in OnlineManager.players)
             {
@@ -112,6 +119,7 @@ namespace RainMeadow
         }
   
         float offscreen = 0;
+
         private void UpdateUI()
         {
             if (ModManager.JollyCoop && OnlineManager.lobby.isOwner)

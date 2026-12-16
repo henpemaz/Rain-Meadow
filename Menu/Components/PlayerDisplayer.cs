@@ -22,7 +22,7 @@ namespace RainMeadow.UI.Components
                 SimpleDialogBoxNotify dialogBox = new(menu, owner, "The Steam invite feature is currently unstable, and may not work properly.\nConsider using a public lobby with a password instead.", buttonText: "OKAY");
                 MatchmakingManager.currentInstance.OpenInvitationOverlay();
             };
-            moderationMenu = this.AddSideButton("Meadow_Menu_MutePlayerChat10", description: menu.Translate("Moderation"), signal: "MODERATION_MENU");
+            moderationMenu = this.AddSideButton("Meadow_Menu_Moderation", description: menu.Translate("Moderation"), signal: "MODERATION_MENU");
             moderationMenu.OnClick += (_) =>
             {
                 menu.manager.ShowDialog(new ModerationDialog(menu.manager));

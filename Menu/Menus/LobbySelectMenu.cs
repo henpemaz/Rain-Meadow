@@ -78,16 +78,6 @@ public class LobbySelectMenu : SmartMenu
         );
         creditsButton.OnClick += (btn) =>
             manager.RequestMainProcessSwitch(RainMeadow.Ext_ProcessID.MeadowCredits);
-        SimplerButton moderationButton = new(
-            this,
-            mainPage,
-            Translate("M"),
-            new Vector2(320, 660),
-            new Vector2(30, 30),
-            Translate("View Rain Meadow credits")
-        );
-        moderationButton.OnClick += (btn) =>
-            manager.ShowDialog(new ModerationDialog(manager));
 
         statisticsLabel = new ProperlyAlignedMenuLabel(
             this,
@@ -157,6 +147,17 @@ public class LobbySelectMenu : SmartMenu
             manager.RequestMainProcessSwitch(RainMeadow.Ext_ProcessID.LobbyCreateMenu);
             PlaySound(SoundID.MENU_Switch_Page_In);
         };
+
+        SimplerSymbolButton moderationButton = new(
+            this,
+            mainPage,
+            "Meadow_Menu_Moderation",
+            "",
+            new Vector2(320, 660),
+            Translate("View Rain Meadow credits")
+        );
+        moderationButton.OnClick += (btn) =>
+            manager.ShowDialog(new ModerationDialog(manager));
 
         TabContainer tabContainer = new(
             this,
