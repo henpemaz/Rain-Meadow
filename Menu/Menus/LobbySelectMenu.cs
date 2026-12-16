@@ -15,6 +15,7 @@ public class LobbySelectMenu : SmartMenu
     public ProperlyAlignedMenuLabel statisticsLabel;
     public LobbyCardSelector lobbyCardSelector;
     public SimplerButton joinButton;
+    public SimplerSymbolButton moderationButton;
     public DialogAsyncWaitCancellable? joiningDialog;
     public LobbyInfo? lastSelectedLobbyInfo;
 
@@ -148,7 +149,7 @@ public class LobbySelectMenu : SmartMenu
             PlaySound(SoundID.MENU_Switch_Page_In);
         };
 
-        SimplerSymbolButton moderationButton = new(
+        moderationButton = new(
             this,
             mainPage,
             "Meadow_Menu_Moderation",
@@ -156,6 +157,7 @@ public class LobbySelectMenu : SmartMenu
             new Vector2(320, 660),
             Translate("View Rain Meadow credits")
         );
+        moderationButton.buttonBehav.greyedOut = MatchmakingManager.currentDomain != MatchmakingManager.MatchMakingDomain.Steam;
         moderationButton.OnClick += (btn) =>
             manager.ShowDialog(new ModerationDialog(manager));
 
@@ -407,6 +409,7 @@ public class LobbySelectMenu : SmartMenu
     {
         base.Update();
         joinButton.buttonBehav.greyedOut = lobbyCardSelector.SelectedLobby == null;
+        moderationButton.buttonBehav.greyedOut = MatchmakingManager.currentDomain != MatchmakingManager.MatchMakingDomain.Steam;
 
         if (joinResolved)
         {

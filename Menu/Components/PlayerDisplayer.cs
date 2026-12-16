@@ -23,6 +23,7 @@ namespace RainMeadow.UI.Components
                 MatchmakingManager.currentInstance.OpenInvitationOverlay();
             };
             moderationMenu = this.AddSideButton("Meadow_Menu_Moderation", description: menu.Translate("Moderation"), signal: "MODERATION_MENU");
+            moderationMenu.buttonBehav.greyedOut = MatchmakingManager.currentDomain != MatchmakingManager.MatchMakingDomain.Steam;
             moderationMenu.OnClick += (_) =>
             {
                 menu.manager.ShowDialog(new ModerationDialog(menu.manager));

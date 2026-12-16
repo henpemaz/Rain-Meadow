@@ -523,6 +523,7 @@ namespace RainMeadow
                 pages[0].subObjects.Add(playerScrollBox);
 
                 moderationMenu = playerScrollBox.AddSideButton("Meadow_Menu_Moderation", description: Translate("Moderation"), signal: "MODERATION_MENU", leftSide: true);
+                moderationMenu.buttonBehav.greyedOut = MatchmakingManager.currentDomain != MatchmakingManager.MatchMakingDomain.Steam;
                 moderationMenu.OnClick += (_) =>
                 {
                     manager.ShowDialog(new ModerationDialog(manager));
