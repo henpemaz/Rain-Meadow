@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using Menu;
 using Menu.Remix.MixedUI;
+using RainMeadow.UI.Dialogs;
 using RWCustom;
 using Steamworks;
 using UnityEngine;
@@ -17,6 +18,7 @@ namespace RainMeadow
         private CheckBox reqCampaignSlug;
         private MenuLabel? lobbyLabel, slugcatLabel;
         private ButtonScroller? playerScrollBox;
+        private ButtonScroller.SideButton moderationMenu;
         private StoryMenuSlugcatSelector? slugcatSelector;
         private SlugcatCustomization personaSettings;
         private SlugcatStats.Name[] selectableSlugcats;
@@ -519,6 +521,13 @@ namespace RainMeadow
             {
                 playerScrollBox = new(this, pages[0], new(194, 553 - 30 - ButtonScroller.CalculateHeightBasedOnAmtOfButtons(MaxVisibleOnList, ButtonSize, ButtonSpacingOffset)), MaxVisibleOnList, 200, new(ButtonSize, ButtonSpacingOffset));
                 pages[0].subObjects.Add(playerScrollBox);
+
+                moderationMenu = playerScrollBox.AddSideButton("Meadow_Menu_Moderation", description: Translate("Moderation"), signal: "MODERATION_MENU", leftSide: true);
+                moderationMenu.buttonBehav.greyedOut = MatchmakingManager.currentDomain != MatchmakingManager.MatchMakingDomain.Steam;
+                moderationMenu.OnClick += (_) =>
+                {
+                    manager.ShowDialog(new ModerationDialog(manager));
+                };
             }
             foreach (OnlinePlayer player in OnlineManager.players)
             {

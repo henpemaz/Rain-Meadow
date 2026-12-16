@@ -99,11 +99,31 @@
 				"w": 20,
 				"h": 20
 			}
-		}
+		},
 		"Meadow_Menu_Pin.png": {
 			"frame": {
 				"x": 4,
 				"y": 23,
+				"w": 20,
+				"h": 20
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 20,
+				"h": 20
+			},
+			"sourceSize": {
+				"w": 20,
+				"h": 20
+			}
+		},
+		"Meadow_Menu_Moderation.png": {
+			"frame": {
+				"x": 1,
+				"y": 45,
 				"w": 20,
 				"h": 20
 			},
