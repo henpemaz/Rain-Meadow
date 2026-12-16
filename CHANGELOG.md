@@ -12,7 +12,9 @@
 - Gourmand has been given 2 new arena settings :
   - "Lethal Gourmand Roll", which if disabled makes roll hit apply heavy stun and great knockback instead of damage
   - "Lethal Gourmand Impact", which if disabled makes impact apply heavy stun and great knockback instead of damage
-- Artificer's parry is not bypassed by state lag when "Arti Parry Leniency" is enabled
+- Artificer's parry is no longer bypassed by state lag when "Arti Parry Leniency" is enabled
+- Added an accessibility Remix toggle (Gameplay tab) to reduce visual distortions
+- **A New Challenger Approaches!**
 
 ## Chat
 - Added the ability to clear chat manually. When chat is open, hold CTRL+D
@@ -35,8 +37,9 @@
 - Improved startup time (thanks @Five Blue Moons!)
   - Optimized registering RPCs (up to ~2700% faster) and online states (up to ~100% faster)
   - Total Rain Meadow load time up to ~20% faster 
-- Added the rainbow for capes and scarves during the Anniversary event
+- Reduced the overhead player icons tracking delay 
 - Updated the Credits button to have artwork and a list of playtesters
+- Added Nightcat to all gamemodes
 
 ## Story
 - Fixed players sometimes waking up in a different shelter than the one they slept in
