@@ -285,7 +285,7 @@ public class RainMeadowOptions : OptionInterface
         JoiningExtraInfo = config.Bind("JoiningExtraInfo", false);
 
         PickedIntroRoll = config.Bind("PickedIntroRoll", IntroRoll.Meadow);
-        LobbyMusic = config.Bind("MeadowLobbyMusic", "default"); // Happy One Year, Meadow
+        LobbyMusic = config.Bind("MeadowLobbyMusic", "default"); // Happy Two Year, Meadow
 
         LanUserName = config.Bind("LanUserName", "");
         UdpTimeout = config.Bind("UdpTimeout", 3000);
@@ -883,7 +883,7 @@ public class RainMeadowOptions : OptionInterface
     {
     }
 
-    private const string DefaultLobbyMusic = "Woodback"; // Happy One Year, Meadow
+    private const string DefaultLobbyMusic = "Fretting"; // Happy Two Year, Meadow
     public bool GetLobbyMusic(out string result)
     {
         if (LobbyMusic.Value == "default")
