@@ -47,8 +47,7 @@ namespace RainMeadow
 
             MatchmakingManager.OnPlayerListReceived += OnlineManager_OnPlayerListReceived;
             ChatTextBox.OnShutDownRequest += ResetChatInput;
-
-            expeditionGameMode.needUpdateeChallengePreview = true;
+            
             expeditionGameMode.pinChallenge_PinList = null;
         }
 
@@ -104,6 +103,7 @@ namespace RainMeadow
                 _currentPage = currentPage;
                 SetupOnlineMenuItens();
                 UpdatePlayerList();
+                expeditionGameMode.needUpdateeChallengePreview = true;
             }
 
 
@@ -139,7 +139,7 @@ namespace RainMeadow
 
                     if (expeditionGameMode.needUpdateeChallengePreview)
                     {
-
+                        RainMeadow.Debug("needUpdateeChallengePreview");
                         expeditionGameMode.needUpdateeChallengePreview = false;
                         characterSelect.UpdateChallengePreview();                        
                     }

@@ -119,16 +119,48 @@ public class ExpeditionLobbyData : StoryLobbyData
 
             if (!ExpeditionGame.expeditionComplete)
             {
-                if (!ExpeditionData.allChallengeLists.ContainsKey(currentCampaign) || ExpeditionData.allChallengeLists[currentCampaign].Count != currentChallengeList.list.Count)
+                if (expedition.firstsetup || !ExpeditionData.allChallengeLists.ContainsKey(currentCampaign) || ExpeditionData.allChallengeLists[currentCampaign].Count != currentChallengeList.list.Count)
                 {
+                    RainMeadow.Debug($"expedition.firstsetup: {expedition.firstsetup}");
+                    RainMeadow.Debug($"ExpeditionData.allChallengeLists.ContainsKey(currentCampaign): {ExpeditionData.allChallengeLists.ContainsKey(currentCampaign)}");
+                    RainMeadow.Debug($"ExpeditionData.allChallengeLists[currentCampaign].Count != currentChallengeList.list.Count: {ExpeditionData.allChallengeLists[currentCampaign].Count != currentChallengeList.list.Count}");
+
+                    expedition.firstsetup = false;
                     List<Challenge> challengeList = new List<Challenge>();
                     foreach (ChallengeState challengeState in currentChallengeList.list)
                     {
                         var _challenge = challengeState.CreateChallenge();                 
                         challengeList.Add(_challenge);
+                        try
+                        {
+                            RainMeadow.Debug($"_challenge: {_challenge}");
+                        }
+                        catch (Exception e)
+                        {
+                            RainMeadow.Error(e);
+                        }
                     }
 
                     ExpeditionData.allChallengeLists[currentCampaign] = challengeList;
+                    expedition.needUpdateeChallengePreview = true;
+
+                    for (int i = 0; i < expedition.allChallengeList[expedition.currentCampaign].Count; i++)
+                    {
+                        try
+                        {
+                            RainMeadow.Debug($" - gamemode:");
+                            RainMeadow.Debug($" - {expedition.allChallengeList[expedition.currentCampaign][i]}");
+                            RainMeadow.Debug($" - desc: {expedition.allChallengeList[expedition.currentCampaign][i].description}");
+
+                            RainMeadow.Debug($" - expeditiondata:");
+                            RainMeadow.Debug($" - {ExpeditionData.allChallengeLists[expedition.currentCampaign][i]}");
+                            RainMeadow.Debug($" - desc: {ExpeditionData.allChallengeLists[expedition.currentCampaign][i].description}");
+                        }
+                        catch (Exception e)
+                        {
+                            RainMeadow.Debug(e);
+                        }
+                    }
                 }
 
                 if (expedition.isChallengeCompleted is null || expedition.isChallengeCompleted.Length != currentChallengeList.list.Count)

@@ -40,8 +40,9 @@ namespace RainMeadow
             new Hook(typeof(ExpeditionData).GetProperty(nameof(ExpeditionData.earnedPassages)).GetGetMethod(), ExpeditionData_earnedPassages);
             new Hook(typeof(ExpeditionData).GetProperty(nameof(ExpeditionData.activeMission)).GetGetMethod(), ExpeditionData_activeMission);
 
-            On.Expedition.ExpeditionCoreFile.ToString += ExpeditionCoreFile_ToString;
-            On.Expedition.ExpeditionCoreFile.FromString += unlockAllMeadowMusics;            
+            On.Expedition.ExpeditionCoreFile.ToString += On_ExpeditionCoreFile_ToString;
+            IL.Expedition.ExpeditionCoreFile.ToString += IL_ExpeditionCoreFile_ToString;
+            On.Expedition.ExpeditionCoreFile.FromString += ExpeditionCoreFile_FromString;        
             On.Expedition.ExpeditionProgression.GetUnlockedSongs += ExpeditionProgression_GetUnlockedSongs;
 
             On.Expedition.ExpeditionProgression.CheckUnlocked += ExpeditionProgression_CheckUnlocked;
@@ -58,6 +59,25 @@ namespace RainMeadow
             On.Menu.SleepAndDeathScreen.Singal += ExpeditionFastTravel;
             On.Menu.SleepAndDeathScreen.Update += ExpPassageGreyedOut;
             On.SaveState.SessionEnded += ClearPinList;
+            On.HUD.ExpeditionHUD.ctor += ExpeditionHUD_ctor;
+        }
+
+        private void ExpeditionHUD_ctor(On.HUD.ExpeditionHUD.orig_ctor orig, HUD.ExpeditionHUD self, HUD.HUD hud, FContainer fContainer)
+        {
+            for (int i = 0; i < ExpeditionData.challengeList.Count; i++)
+            {
+                // bandaid
+                if (ExpeditionData.challengeList[i].description is null)
+                {
+                    ExpeditionData.challengeList[i].description = "null";
+                    ExpeditionData.challengeList[i].UpdateDescription();
+                    RainMeadow.Error($"{ExpeditionData.challengeList[i]} null description");
+                }
+            }
+            
+            
+            
+            orig(self, hud, fContainer);            
         }
 
         private void ClearPinList(On.SaveState.orig_SessionEnded orig, SaveState self, RainWorldGame game, bool survived, bool newMalnourished)
@@ -281,12 +301,40 @@ namespace RainMeadow
             return orig(manager, slugcat);
         }       
 
-        private void unlockAllMeadowMusics(On.Expedition.ExpeditionCoreFile.orig_FromString orig, ExpeditionCoreFile self, string saveString)
+        private void ExpeditionCoreFile_FromString(On.Expedition.ExpeditionCoreFile.orig_FromString orig, ExpeditionCoreFile self, string saveString)
         {
+            RainMeadow.Debug("from string");
             orig(self, saveString);
 
-            if (OnlineManager.lobby is not null)
+            if (isExpeditionMode(out var em))
             {
+                RainMeadow.Debug("setting all challnge");
+                if (em.allChallengeList is null)
+                {
+                    em.allChallengeList = new(ExpeditionData.allChallengeLists);
+                    em.firstsetup = true;
+                }
+
+                for (int i = 0; i < em.allChallengeList[em.currentCampaign].Count; i++)
+                {
+                    try
+                    {
+                        RainMeadow.Debug($" - gamemode:");
+                        RainMeadow.Debug($" - {em.allChallengeList[em.currentCampaign][i]}");
+                        RainMeadow.Debug($" - desc: {em.allChallengeList[em.currentCampaign][i].description}");
+
+                        RainMeadow.Debug($" - expeditiondata:");
+                        RainMeadow.Debug($" - {ExpeditionData.allChallengeLists[em.currentCampaign][i]}");
+                        RainMeadow.Debug($" - desc: {ExpeditionData.allChallengeLists[em.currentCampaign][i].description}");
+                    }
+                    catch (Exception e)
+                    {
+                        RainMeadow.Debug(e);
+                    }
+                }
+
+                // Unlock meadow musics
+
                 var unlockedSongs = Expedition.ExpeditionProgression.GetUnlockedSongs();
                 var cascenKey = unlockedSongs.FirstOrDefault(x => x.Value == "Cascen").Key; // r3n: cascen is so fire
                 if (!Expedition.ExpeditionData.unlockables.Contains(cascenKey))
@@ -356,14 +404,86 @@ namespace RainMeadow
             return unlockedSongs;
         }
 
-        private string ExpeditionCoreFile_ToString(On.Expedition.ExpeditionCoreFile.orig_ToString orig, ExpeditionCoreFile self)
+        private void IL_ExpeditionCoreFile_ToString(ILContext il)
         {
-            if (isExpeditionMode(out var em) && !OnlineManager.lobby.isOwner && em.saveToDisk)
+            try
             {
-                ExpeditionGame.allUnlocks[ExpeditionData.slugcatPlayer] = em.activeUnlocks;
-                ExpeditionData.allActiveMissions[ExpeditionData.slugcatPlayer.value] = em.activeMission;
-                ExpeditionData.allEarnedPassages[ExpeditionData.slugcatPlayer.value] = em.earnedPassages;
+                var c = new ILCursor(il);
+                var skip = c.DefineLabel();
+
+                // if (!this.runEnded && global::Expedition.ExpeditionGame.activeUnlocks != null && global::Expedition.ExpeditionGame.activeUnlocks.Count > 0)
+
+                c.GotoNext(MoveType.Before,
+                   // x => x.MatchLdarg(0),
+                   x => x.MatchLdfld<ExpeditionCoreFile>("runEnded"),
+                   x => x.MatchBrtrue(out skip),
+
+                   x => x.MatchCall(typeof(ExpeditionGame).GetProperty(nameof(Expedition.ExpeditionGame.activeUnlocks)).GetGetMethod()),
+                   x => x.MatchBrfalse(out _)
+                   );
+
+                c.Emit(OpCodes.Ldloc_0);
+               
+                c.EmitDelegate((ExpeditionCoreFile self, List<string> list) => {
+                    if (isExpeditionMode(out var em) && !OnlineManager.lobby.isOwner)
+                    {
+                        if (!self.runEnded && ExpeditionGame.allUnlocks != null && ExpeditionGame.allUnlocks.ContainsKey(ExpeditionData.slugcatPlayer) && ExpeditionGame.allUnlocks[ExpeditionData.slugcatPlayer].Count > 0)
+                        {
+                            list.Add(ExpeditionData.slugcatPlayer.value + "#" + self.ActiveUnlocksString(ExpeditionGame.allUnlocks[ExpeditionData.slugcatPlayer]));
+                        }
+                        return true;
+                    }
+                    return false;
+                });
+
+                c.Emit(OpCodes.Brtrue, skip);
+                c.Emit(OpCodes.Ldarg_0);
+
             }
+            catch (Exception e)
+            {
+                Error($"Error while IL hooking : {e}");
+            }
+        }
+
+        private string On_ExpeditionCoreFile_ToString(On.Expedition.ExpeditionCoreFile.orig_ToString orig, ExpeditionCoreFile self)
+        {
+            RainMeadow.Debug("to string");
+
+            if (isExpeditionMode(out var em) && !OnlineManager.lobby.isOwner)
+            {
+                var tmp = ExpeditionData.allChallengeLists;
+                if (em.saveToDisk)
+                {
+                    ExpeditionGame.allUnlocks[ExpeditionData.slugcatPlayer] = em.activeUnlocks;
+                    ExpeditionData.allActiveMissions[ExpeditionData.slugcatPlayer.value] = em.activeMission;
+                    ExpeditionData.allEarnedPassages[ExpeditionData.slugcatPlayer.value] = em.earnedPassages;
+                }
+                else
+                {
+                    ExpeditionData.allChallengeLists = new(em.allChallengeList);
+                }
+                for (int i = 0; i < em.allChallengeList[em.currentCampaign].Count; i++)
+                {
+                    try
+                    {
+                        RainMeadow.Debug($" - {ExpeditionData.allChallengeLists[em.currentCampaign][i]}");
+                        RainMeadow.Debug($" - desc: {ExpeditionData.allChallengeLists[em.currentCampaign][i].description}");
+                    }
+                    catch (Exception e)
+                    {
+                        RainMeadow.Debug(e);
+                    }
+                }
+
+                string s = orig(self);
+                RainMeadow.Debug(s);
+
+                ExpeditionData.allChallengeLists = tmp;
+
+                return s;
+            }
+
             return orig(self);
         }
 
