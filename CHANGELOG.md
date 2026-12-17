@@ -14,6 +14,7 @@
   - "Lethal Gourmand Impact", which if disabled makes impact apply heavy stun and great knockback instead of damage
 - Artificer's parry is no longer bypassed by state lag when "Arti Parry Leniency" is enabled
 - Added an accessibility Remix toggle (Gameplay tab) to reduce visual distortions
+- Fixed a bug where the Den Setting wouldn't always save when selected or imported from code
 - **A New Challenger Approaches!** -- Thanks @wonky for the art design!
 
 ## Chat
