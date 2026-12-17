@@ -307,7 +307,7 @@ namespace RainMeadow
 
             if (isExpeditionMode(out var em))
             {
-                if (em.allChallengeList is null)
+                if (em.allChallengeList is null && !OnlineManager.lobby.isOwner)
                 {
                     em.allChallengeList = new(ExpeditionData.allChallengeLists);
                     em.firstsetup = true;

@@ -46,6 +46,11 @@ namespace RainMeadow
             {
                 needMenuSaveUpdate = true;
                 needSlugUpdate = true;
+                if (allChallengeList != null)
+                {
+                    ExpeditionData.allChallengeLists = allChallengeList;
+                    allChallengeList = null;
+                }
             }
         }
 
