@@ -47,6 +47,10 @@ namespace RainMeadow.Arena.Nightcat
         public const float BladeWidestFrac = 0.35f;
         public const float ShaftHalfWidthFrac = 0.05f;
         public const float FallbackKnifeLength = 40f;
+        public const float DotCenterFrac = 0.115f;
+        public const float DotRadiusFrac = 0.12f;
+        public const int DotSegments = 12;
+        public const int KnifeBodyVertices = 7;
 
         public static float KnifeLength
         {
@@ -70,15 +74,17 @@ namespace RainMeadow.Arena.Nightcat
             float widestY = shoulder + BladeWidestFrac * BladeLengthFrac * length;
             float bladeHalf = BladeHalfWidthFrac * length;
             float shaftHalf = ShaftHalfWidthFrac * length;
-            var tris = new TriangleMesh.Triangle[]
+            var tris = new TriangleMesh.Triangle[5 + DotSegments];
+            tris[0] = new(0, 1, 2);
+            tris[1] = new(1, 2, 3);
+            tris[2] = new(2, 3, 4);
+            tris[3] = new(3, 4, 5);
+            tris[4] = new(4, 5, 6);
+            for (int i = 0; i < DotSegments; i++)
             {
-                new(0, 1, 2),
-                new(1, 2, 3),
-                new(2, 3, 4),
-                new(3, 4, 5),
-                new(4, 5, 6),
-            };
-            var mesh = new TriangleMesh("Futile_White", tris, false);
+                tris[5 + i] = new(KnifeBodyVertices, KnifeBodyVertices + 1 + i, KnifeBodyVertices + 1 + (i + 1) % DotSegments);
+            }
+            var mesh = new TriangleMesh("Futile_White", tris, true);
             mesh.MoveVertice(0, new Vector2(0f, half));
             mesh.MoveVertice(1, new Vector2(-bladeHalf, widestY));
             mesh.MoveVertice(2, new Vector2(bladeHalf, widestY));
@@ -86,7 +92,30 @@ namespace RainMeadow.Arena.Nightcat
             mesh.MoveVertice(4, new Vector2(shaftHalf, shoulder));
             mesh.MoveVertice(5, new Vector2(-shaftHalf, -half));
             mesh.MoveVertice(6, new Vector2(shaftHalf, -half));
+            var dotCenter = new Vector2(0f, DotCenterFrac * length);
+            float dotRadius = DotRadiusFrac * length;
+            mesh.MoveVertice(KnifeBodyVertices, dotCenter);
+            for (int i = 0; i < DotSegments; i++)
+            {
+                float theta = 2f * Mathf.PI * i / DotSegments;
+                mesh.MoveVertice(KnifeBodyVertices + 1 + i, dotCenter + dotRadius * new Vector2(Mathf.Cos(theta), Mathf.Sin(theta)));
+            }
             return mesh;
+        }
+
+        public static void ColorKnifeMesh(TriangleMesh mesh, Color blade, Color dot, float alpha)
+        {
+            if (mesh.verticeColors == null)
+            {
+                return;
+            }
+            blade.a = alpha;
+            dot.a = alpha;
+            for (int i = 0; i < mesh.verticeColors.Length; i++)
+            {
+                mesh.verticeColors[i] = i < KnifeBodyVertices ? blade : dot;
+            }
+            mesh.Refresh();
         }
 
         // mark bombs for tracking
@@ -401,7 +430,7 @@ namespace RainMeadow.Arena.Nightcat
             {
                 return;
             }
-            if (!IsNightcatKnife(self.abstractPhysicalObject) || !TryGetKnifeData(self.abstractPhysicalObject, out _))
+            if (!IsNightcatKnife(self.abstractPhysicalObject) || !TryGetKnifeData(self.abstractPhysicalObject, out var data))
             {
                 return;
             }
@@ -411,7 +440,14 @@ namespace RainMeadow.Arena.Nightcat
                 self.reinitiateSpritesOnDraw = true;
             }
             blade.scale = KnifeScale;
-            blade.color = BladeTint;
+            if (blade is TriangleMesh tm)
+            {
+                ColorKnifeMesh(tm, BladeTint, data.color, 1f);
+            }
+            else
+            {
+                blade.color = BladeTint;
+            }
         }
 
         private static void Spear_InitiateSprites(

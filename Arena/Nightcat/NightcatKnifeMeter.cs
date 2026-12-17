@@ -9,6 +9,10 @@ namespace RainMeadow.Arena.Nightcat
         private const int Segments = 24;
         private const float FallbackRadius = 28f;
         private const int IdleFadeTicks = 200;
+        private const float ReadyBrightBoost = 0.4f;
+        private const float ChargingDim = 0.55f;
+        private const float MinBrightness = 0.6f;
+        private const float ChargingMinBrightness = 0.4f;
 
         public AbstractCreature owner;
         public FSprite[] segments = new FSprite[Segments];
@@ -24,6 +28,7 @@ namespace RainMeadow.Arena.Nightcat
         public float lastPulse;
         public bool ready;
         public Color baseColor = Color.white;
+        public Color chargeColor = Color.white * ChargingDim;
         private int stateKey = -1;
         private int stableTicks;
 
@@ -73,7 +78,10 @@ namespace RainMeadow.Arena.Nightcat
             pos = ComputePos();
             if (owner.GetOnlineCreature() is OnlineCreature oc && owner.realizedCreature is Player p)
             {
-                baseColor = Color.Lerp(NightcatKnife.KnifeColor(p, oc), Color.white, 0.35f);
+                Color.RGBToHSV(NightcatKnife.KnifeColor(p, oc), out float h, out float s, out float v);
+                float baseV = Mathf.Max(v, MinBrightness);
+                baseColor = Color.HSVToRGB(h, s, baseV);
+                chargeColor = Color.HSVToRGB(h, s, Mathf.Max(baseV * ChargingDim, ChargingMinBrightness));
             }
         }
 
@@ -165,12 +173,12 @@ namespace RainMeadow.Arena.Nightcat
             int litCount;
             if (ready)
             {
-                lit = Color.Lerp(baseColor, NightcatKnife.PoisonGreen, Mathf.Lerp(0.5f, 1f, pul));
+                lit = Color.Lerp(baseColor, Color.Lerp(baseColor, Color.white, ReadyBrightBoost), pul);
                 litCount = Segments;
             }
             else
             {
-                lit = Color.Lerp(baseColor * 0.55f, NightcatKnife.PoisonGreen, 0.25f);
+                lit = chargeColor;
                 litCount = Mathf.FloorToInt(frac * Segments);
             }
 
