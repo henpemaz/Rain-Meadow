@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using RWCustom;
 using UnityEngine;
@@ -309,6 +310,26 @@ namespace RainMeadow
             strikeData.pos = strikeData.staticBuildup.pos;
             lm.strikeQueue.Add(strikeData);
             lm.room.AddObject(strikeData.staticBuildup);
+        }
+        [RPCMethod]
+        public static void SendDeltasAgain(RPCEvent rpc, List<OnlineEntity.EntityId> entityIds, List<string> resourcesIds)
+        {
+            for (int i = 0; i < entityIds.Count; i++)
+            {
+                if (OnlineManager.feeds.Find(x => x.player == rpc.from && x.entity.id == entityIds[i]) is EntityFeed feed)
+                {
+                    feed.sendDeltaNextTick = true;
+                    RainMeadow.Debug($"Feed for entity {feed.entity} has been requested to be send again");
+                }
+            }
+            for (int i = 0; i < resourcesIds.Count; i++)
+            {
+                if (OnlineManager.subscriptions.Find(x => x.player == rpc.from && x.resource.Id() == resourcesIds[i]) is ResourceSubscription feed)
+                {
+                    feed.sendDeltaNextTick = true;
+                    RainMeadow.Debug($"Feed for ressource {feed.resource} has been requested to be send again");
+                }
+            }
         }
     }
 }

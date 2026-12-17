@@ -9,9 +9,10 @@ namespace RainMeadow
         public OnlineResource resource;
         public OnlinePlayer player;
         public Queue<OnlineStateMessage> OutgoingStates = new(32);
-        public OnlineResource.ResourceState lastAcknoledgedState;
+        public OnlineResource.ResourceState? lastAcknoledgedState;
         private int basecooldown;
         private int cooldown;
+        public bool sendDeltaNextTick;
 
         public ResourceSubscription(OnlineResource resource, OnlinePlayer player)
         {
@@ -59,13 +60,22 @@ namespace RainMeadow
             {
                 RainMeadow.Trace($"sending delta for tick {newState.tick} from reference {lastAcknoledgedState.tick}");
                 var delta = (OnlineResource.ResourceState)newState.Delta(lastAcknoledgedState);
-                //RainMeadow.Trace("Sending delta:\n" + delta.DebugPrint(0));
-                OutgoingStates.Enqueue(player.QueueStateMessage(new OnlineStateMessage(delta, newState, this, true, tick, delta.baseline)));
+                RainMeadow.Trace($"State {newState.GetType()} from {resource} has changed ? Force send? : <{sendDeltaNextTick}>, Empty Delta? : <{delta.IsEmptyDelta}>. You shall subscribe.");
+
+                if (sendDeltaNextTick
+                    || !delta.IsEmptyDelta)
+                {
+                    sendDeltaNextTick = false;
+                    OutgoingStates.Enqueue(player.QueueStateMessage(
+                        new OnlineStateMessage(delta, newState, this, true, tick, delta.baseline)
+                    ));
+                }
             }
             else
             {
                 RainMeadow.Trace($"sending absolute state for tick {newState.tick}");
                 //RainMeadow.Trace("Sending full:\n" + newState.DebugPrint(0));
+                sendDeltaNextTick = false;
                 OutgoingStates.Enqueue(player.QueueStateMessage(new OnlineStateMessage(newState, newState, this, false, tick, 0)));
             }
         }
