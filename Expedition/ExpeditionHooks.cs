@@ -303,34 +303,14 @@ namespace RainMeadow
 
         private void ExpeditionCoreFile_FromString(On.Expedition.ExpeditionCoreFile.orig_FromString orig, ExpeditionCoreFile self, string saveString)
         {
-            RainMeadow.Debug("from string");
             orig(self, saveString);
 
             if (isExpeditionMode(out var em))
             {
-                RainMeadow.Debug("setting all challnge");
                 if (em.allChallengeList is null)
                 {
                     em.allChallengeList = new(ExpeditionData.allChallengeLists);
                     em.firstsetup = true;
-                }
-
-                for (int i = 0; i < em.allChallengeList[em.currentCampaign].Count; i++)
-                {
-                    try
-                    {
-                        RainMeadow.Debug($" - gamemode:");
-                        RainMeadow.Debug($" - {em.allChallengeList[em.currentCampaign][i]}");
-                        RainMeadow.Debug($" - desc: {em.allChallengeList[em.currentCampaign][i].description}");
-
-                        RainMeadow.Debug($" - expeditiondata:");
-                        RainMeadow.Debug($" - {ExpeditionData.allChallengeLists[em.currentCampaign][i]}");
-                        RainMeadow.Debug($" - desc: {ExpeditionData.allChallengeLists[em.currentCampaign][i].description}");
-                    }
-                    catch (Exception e)
-                    {
-                        RainMeadow.Debug(e);
-                    }
                 }
 
                 // Unlock meadow musics
@@ -448,11 +428,10 @@ namespace RainMeadow
 
         private string On_ExpeditionCoreFile_ToString(On.Expedition.ExpeditionCoreFile.orig_ToString orig, ExpeditionCoreFile self)
         {
-            RainMeadow.Debug("to string");
-
             if (isExpeditionMode(out var em) && !OnlineManager.lobby.isOwner)
             {
                 var tmp = ExpeditionData.allChallengeLists;
+
                 if (em.saveToDisk)
                 {
                     ExpeditionGame.allUnlocks[ExpeditionData.slugcatPlayer] = em.activeUnlocks;
@@ -463,19 +442,7 @@ namespace RainMeadow
                 {
                     ExpeditionData.allChallengeLists = new(em.allChallengeList);
                 }
-                for (int i = 0; i < em.allChallengeList[em.currentCampaign].Count; i++)
-                {
-                    try
-                    {
-                        RainMeadow.Debug($" - {ExpeditionData.allChallengeLists[em.currentCampaign][i]}");
-                        RainMeadow.Debug($" - desc: {ExpeditionData.allChallengeLists[em.currentCampaign][i].description}");
-                    }
-                    catch (Exception e)
-                    {
-                        RainMeadow.Debug(e);
-                    }
-                }
-
+                
                 string s = orig(self);
                 RainMeadow.Debug(s);
 
