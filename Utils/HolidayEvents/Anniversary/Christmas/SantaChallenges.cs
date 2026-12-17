@@ -255,7 +255,7 @@ public class SantaNaughtyNiceChallenge : SantaChallenge
 
     public override void UpdateDescription()
     {
-        description = "Naughty or Nice: don't kill enemies";
+        description = "Naughty or Nice: Avoid violence";
         base.UpdateDescription();
     }
 
@@ -274,6 +274,8 @@ public class SantaNaughtyNiceChallenge : SantaChallenge
     public override void CreatureKilled(Creature crit, int playerNumber)
     {
         if (completed || crit == null || OnlineManager.lobby == null) return;
+        var type = crit.Template.type;
+        if (type == CreatureTemplate.Type.Fly || type == CreatureTemplate.Type.SmallCentipede || type == CreatureTemplate.Type.Hazer || type == CreatureTemplate.Type.VultureGrub) return;
         if (crit.abstractCreature.GetOnlineCreature() is not OnlineCreature victim || !victim.isMine) return; // we shouldn't be punished for the sins of our friends
         if (!reportedKills.Add(crit.abstractCreature)) return;
 
