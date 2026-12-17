@@ -10,7 +10,7 @@ namespace RainMeadow
         [OnlineField]
         bool edible;
 
-        [OnlineField(nullable = true)]
+        // [OnlineField(nullable = true)]
 
         public RealizedFireSpriteLarva() { }
         public RealizedFireSpriteLarva(OnlinePhysicalObject onlineEntity) : base(onlineEntity)

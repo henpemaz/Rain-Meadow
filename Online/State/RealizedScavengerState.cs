@@ -78,8 +78,8 @@ namespace RainMeadow
 
         public class ThrowAnimationState : AnimationState
         {
-            [OnlineFieldHalf(group = "throw")]
-            public float flip;
+            [OnlineField(group = "throw")]
+            public bool flip; // 1 : true, -1 : false
 
             [OnlineField(group = "throw", nullable = true)]
             public OnlineEntity.EntityId? thrownID;
@@ -87,7 +87,7 @@ namespace RainMeadow
             public ThrowAnimationState() { }
             public ThrowAnimationState(Scavenger.ThrowAnimation animation) : base(animation)
             {
-                flip = animation.flip;
+                flip = animation.flip == 1;
                 thrownID = animation.thrownObject?.abstractPhysicalObject.GetOnlineObject()?.id;
             }
 
@@ -96,7 +96,7 @@ namespace RainMeadow
             {
                 if (thrownID?.FindEntity() is OnlinePhysicalObject opo && opo.apo.realizedObject is not null)
                 {
-                    return new Scavenger.ThrowAnimation(scavenger, opo.apo.realizedObject, flip); // Fill in as needed
+                    return new Scavenger.ThrowAnimation(scavenger, opo.apo.realizedObject, flip ? 1 : -1); // Fill in as needed
                 }
 
                 return null;
@@ -106,7 +106,7 @@ namespace RainMeadow
             {
                 base.ReadTo(scavenger, animation);
                 var anim = animation as Scavenger.ThrowAnimation;
-                anim.flip = flip;
+                anim?.flip = flip ? 1 : -1;
             }
         }
 
@@ -181,7 +181,7 @@ namespace RainMeadow
 
         public class LookAnimationState : AttentiveAnimationState
         {
-            [OnlineFieldHalf("look")]
+            [OnlineFieldBoundedFloat(0, 1, group = "look")]
             public float prio;
 
             public LookAnimationState() { }
@@ -411,7 +411,7 @@ namespace RainMeadow
         private Vector2? swingPos;
         [OnlineFieldHalf(group = "swing")]
         private float swingRadius;
-        [OnlineFieldHalf]
+        [OnlineFieldBoundedFloat(-1, 1)]
         private float flip;
         [OnlineField(group = "swing")]
         private byte swingClimbCounter;

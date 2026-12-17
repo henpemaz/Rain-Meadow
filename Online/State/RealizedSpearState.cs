@@ -14,7 +14,7 @@ namespace RainMeadow
         private AppendageRef? stuckInAppendage;
         [OnlineField(group = "spear")]
         private sbyte stuckBodyPart;
-        [OnlineFieldHalf(group = "spear")]
+        [OnlineFieldBoundedFloat(-360, 360, precision: NumPrecision.Short, group = "spear")]
         private float stuckRotation;
         [OnlineField(group = "spear")]
         private sbyte stuckInWallCycles;

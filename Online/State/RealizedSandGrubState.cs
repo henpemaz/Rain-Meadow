@@ -14,7 +14,7 @@ namespace RainMeadow
         [OnlineField(nullable = true)]
         SandGrubBurrowState? burrow;
 
-        [OnlineFieldHalf]
+        [OnlineFieldVector(anglePrecision: AnglePrecision.Short)]
         Vector2 head;
         [OnlineFieldHalf]
         float tetherLength;
@@ -38,7 +38,7 @@ namespace RainMeadow
 
             if (grub.Big)
             {
-                head = grub.tentacle.Tip.pos;
+                head = grub.mainBodyChunk.pos - grub.tentacle.Tip.pos;
             }
         }
 
@@ -65,7 +65,7 @@ namespace RainMeadow
 
             if (grub.Big)
             {
-                grub.tentacle.Tip.pos = head;
+                grub.tentacle.Tip.pos = grub.mainBodyChunk.pos - head;
             }
         }
     }

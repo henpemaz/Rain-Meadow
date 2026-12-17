@@ -8,11 +8,11 @@ namespace RainMeadow
     [DeltaSupport(level = StateHandler.DeltaSupport.NullableDelta)]
     public class RealizedMothState : RealizedCreatureState
     {
-        [OnlineFieldHalf]
+        [OnlineFieldVector(normPrecision: NormPrecision.Byte)]
         Vector2 moveDirection;
-        [OnlineFieldHalf]
+        [OnlineFieldBoundedFloat(-1, 1)]
         float flipness;
-        [OnlineFieldHalf]
+        [OnlineFieldBoundedFloat(0, 1)]
         float stance;
 
         [OnlineField]

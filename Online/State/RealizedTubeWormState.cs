@@ -8,7 +8,7 @@ namespace RainMeadow
         TongueState tongue1;
         [OnlineFieldHalf]
         float goalOnRopePos;
-        [OnlineFieldHalf]
+        [OnlineFieldBoundedFloat(0, 1)]
         float onRopePos;
         [OnlineField]
         bool sleeping;
@@ -42,4 +42,3 @@ namespace RainMeadow
         }
     }
 }
-

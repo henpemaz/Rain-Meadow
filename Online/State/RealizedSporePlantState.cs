@@ -6,7 +6,7 @@ namespace RainMeadow
 {
     public class RealizedSporePlantState : RealizedWeaponState
     {
-        [OnlineField]
+        [OnlineFieldBoundedFloat(0, 1)]
         float angry;
         [OnlineField]
         int releaseBeesCounter;
@@ -16,13 +16,13 @@ namespace RainMeadow
         List<IntVector2> possibleDestinations;
         [OnlineField]
         bool hasStalk;
-        [OnlineFieldHalf]
+        [OnlineFieldVector(normPrecision: NormPrecision.UnitVector)]
         Vector2 stalkDirVec;
-        [OnlineFieldHalf]
+        [OnlineFieldVector(normPrecision: NormPrecision.UnitVector)]
         Vector2 baseDirVec;
         [OnlineField]
         Vector2 stalkStuckPos;
-        [OnlineField]
+        [OnlineFieldBoundedFloat(0, 1)]
         float coil;
         //[OnlineField]
         //bool deployOnCollision;
