@@ -14,6 +14,7 @@ public abstract class SantaChallenge : Challenge
     public const string RudolphRegion = "LF";
     public const int RudolphSeed = 25122026; // need to hardset this
     public const int SpiritsNeeded = 3;
+    public const int KillsForgiven = 5;
     public const int SleighTicksNeeded = 400;
     public const int PebblesGraceTicks = 400;
     public const char ListSeparator = '|';

@@ -7,6 +7,7 @@ using System.Reflection;
 using System.Text;
 using Menu;
 using MoreSlugcats;
+using RainMeadow.Arena.Nightcat;
 using RainMeadow.UI;
 using RainMeadow.UI.Components;
 using RWCustom;
@@ -674,6 +675,13 @@ namespace RainMeadow
                     $"Target ({targetOCreature.owner}) is going to die or is already "
                     + $"dead. Kill scoring is handled elsewhere. Returning early."
                 );
+                return;
+            }
+            if (target.abstractCreature.stuckObjects.LastOrDefault(stick => stick.B == target.abstractCreature)
+                is AbstractPhysicalObject.AbstractObjectStick landed
+                && NightcatKnife.IsNightcatKnife(landed.A))
+            {
+                RainMeadow.Debug("Nightcat's kunai hit. Kunai hits give no spear hit score. Returning early.");
                 return;
             }
             if (attacker.SlugCatClass == MoreSlugcatsEnums.SlugcatStatsName.Gourmand)

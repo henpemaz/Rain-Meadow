@@ -57,8 +57,8 @@ public static class SantasListRPC
     {
         var naughtyNice = SantaChallenge.Find<SantaNaughtyNiceChallenge>();
         if (naughtyNice == null || naughtyNice.completed) return;
-        if (string.IsNullOrEmpty(playerId) || naughtyNice.naughty.Contains(playerId)) return;
-        naughtyNice.naughty.Add(playerId);
+        if (string.IsNullOrEmpty(playerId) || naughtyNice.IsNaughty(playerId)) return;
+        naughtyNice.kills.Add(playerId);
     }
 
     public static void Verdict()

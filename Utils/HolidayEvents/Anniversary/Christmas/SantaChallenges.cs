@@ -249,7 +249,7 @@ public class SantaSleighChallenge : SantaChallenge
 
 public class SantaNaughtyNiceChallenge : SantaChallenge
 {
-    public List<string> naughty = new();
+    public List<string> kills = new();
 
     public override string ChallengeName() => "Naughty or Nice";
 
@@ -265,7 +265,9 @@ public class SantaNaughtyNiceChallenge : SantaChallenge
 
     protected override bool ReadyToComplete => StepsBeforeMoonDone;
 
-    public bool IsNaughty(OnlinePlayer player) => naughty.Contains(SantaId(player));
+    public bool IsNaughty(string playerId) => kills.Count(id => id == playerId) > KillsForgiven;
+
+    public bool IsNaughty(OnlinePlayer player) => IsNaughty(SantaId(player));
 
     protected override void SantaUpdate()
     {
@@ -283,16 +285,16 @@ public class SantaNaughtyNiceChallenge : SantaChallenge
         if (killer == null || !killer.isAvatar || killer.owner == null) return;
 
         string id = SantaId(killer.owner);
-        RainMeadow.Debug($"Santa's List: {killer.owner} killed {crit.abstractCreature.creatureTemplate.type}, naughty");
+        RainMeadow.Debug($"Santa's List: {killer.owner} killed {crit.abstractCreature.creatureTemplate.type}");
         SantasListRPC.Report(() => SantasListRPC.Naughty(id), SantasListRPC.santaNaughty, id);
     }
 
-    public override string ToString() => Pack(JoinList(naughty));
+    public override string ToString() => Pack(JoinList(kills));
 
     protected override void ReadFields(string args)
     {
         var parts = Unpack(args, 1);
-        naughty = SplitList(parts[0]);
+        kills = SplitList(parts[0]);
     }
 }
 

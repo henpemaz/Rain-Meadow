@@ -14,6 +14,7 @@ public class RainMeadowOptions : OptionInterface
     public readonly Configurable<KeyCode> FriendsListKey;
     public readonly Configurable<bool> ShowFriends;
     public readonly Configurable<bool> MinimalistSlugIcon;
+    public readonly Configurable<bool> ReduceScreenDistortion;
     public readonly Configurable<bool> SlugcatCustomToggle;
     public readonly Configurable<bool> ReadyToContinueToggle;
     public readonly Configurable<bool> FriendViewClickToActivate;
@@ -211,6 +212,7 @@ public class RainMeadowOptions : OptionInterface
         FriendsListKey = config.Bind("OpenMenuKey", KeyCode.J);
         ShowFriends = config.Bind("ShowFriends", false);
         MinimalistSlugIcon = config.Bind("MinimalistSlugIcon", false);
+        ReduceScreenDistortion = config.Bind("ReduceScreenDistortion", false);
         SlugcatCustomToggle = config.Bind("SlugToggle", false);
         ReadyToContinueToggle = config.Bind("ContinueToggle", false);
         FriendViewClickToActivate = config.Bind("FriendViewHoldOrToggle", false);
@@ -427,6 +429,9 @@ public class RainMeadowOptions : OptionInterface
                 {
                     accept = OpTextBox.Accept.Float
                 },
+
+                new OpLabel(10f, 250f, Translate("Reduces visual distortions")),
+                new OpCheckBox(ReduceScreenDistortion, new Vector2(10f, 225f)),
 
                 new OpLabel(310f, 490f, Translate("Replace holding with toggling"), bigText: false),
                 new OpCheckBox(FriendViewClickToActivate, new Vector2(310f, 465f)),
