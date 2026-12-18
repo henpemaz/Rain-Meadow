@@ -1,24 +1,25 @@
 ﻿namespace RainMeadow
 {
-    // 
-    public class RealizedVultureGrubState : RealizedPhysicalObjectState
+    public class RealizedVultureGrubState : RealizedCreatureState
     {
         [OnlineField]
         byte bites = 3;
         [OnlineField]
-        byte callingMode;
+        sbyte callingMode;
+        [OnlineField]
+        byte signalCounter;
         [OnlineField]
         bool vultureCalled;
         public RealizedVultureGrubState() { }
 
-        public RealizedVultureGrubState(OnlinePhysicalObject onlineEntity) : base(onlineEntity)
+        public RealizedVultureGrubState(OnlineCreature onlineEntity) : base(onlineEntity)
         {
             var grub = (VultureGrub)onlineEntity.apo.realizedObject;
 
             this.bites = (byte)grub.bites;
-            this.callingMode = (byte)grub.callingMode;
+            this.callingMode = (sbyte)grub.callingMode;
+            this.signalCounter = (byte)grub.singalCounter;
             this.vultureCalled = grub.vultureCalled;
-
         }
 
         public override void ReadTo(OnlineEntity onlineEntity)
@@ -28,6 +29,7 @@
             var grub = (VultureGrub)((OnlinePhysicalObject)onlineEntity).apo.realizedObject;
             grub.bites = bites;
             grub.callingMode = callingMode;
+            grub.singalCounter = signalCounter;
             grub.vultureCalled = vultureCalled;
         }
     }
