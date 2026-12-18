@@ -32,6 +32,16 @@ namespace RainMeadow
             story.applyingRemoteDenLocation = true;
             try
             {
+                if (shelter == "HR_C01" && game.StoryCharacter == MoreSlugcats.MoreSlugcatsEnums.SlugcatStatsName.Saint
+                    && game.world?.name == "SB" && game.overWorld.worldLoader == null && game.manager.upcomingProcess == null)
+                {
+                    // The entrance script starts the warp before saving the den on the player who finished the descent.
+                    var entrance = game.world.GetAbstractRoom("SB_E05SAINT")?.realizedRoom;
+                    var descent = entrance?.updateList.OfType<MoreSlugcats.MSCRoomSpecificScript.VS_E05WrapAround>().FirstOrDefault();
+                    if (descent != null) descent.loadStarted = true;
+                    game.globalRain.ResetRain();
+                    game.overWorld.InitiateSpecialWarp(OverWorld.SpecialWarpType.WARP_VS_HR, descent);
+                }
                 RainWorldGame.ForceSaveNewDenLocation(game, shelter, saveWorldStates);
             }
             finally
