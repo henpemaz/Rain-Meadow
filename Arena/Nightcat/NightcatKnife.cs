@@ -35,7 +35,7 @@ namespace RainMeadow.Arena.Nightcat
         public const int DurationMinSec = 3;
         public const int DurationMaxSec = 30;
         public const int DurationDefaultSec = 10;
-        public const float RunSpeedFactor = 0.5f;
+        public const float RunSpeedFactor = 0.65f;
         public static Color PoisonGreen = new Color(0.35f, 0.85f, 0.15f);
 
         public const int DrawTicks = 16;
