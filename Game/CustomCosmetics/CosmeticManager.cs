@@ -78,26 +78,14 @@ namespace RainMeadow
         public interface ICosmeticSkin
         {
             bool UsesCustomColor { get; }
-            bool UsesFadeColor { get; }
+            bool UsesCustomFadeColor { get; }
             public void ApplyColor(TriangleMesh mesh, int vertex, RoomCamera rCam, Color customColor, float fade = 0);
-        }
-
-        public class RainbowCapeColor : ICosmeticSkin
-        {
-            public bool UsesCustomColor => false;
-            public bool UsesFadeColor => false;
-            public void ApplyColor(TriangleMesh mesh, int vertex, RoomCamera rCam, Color customColor, float fade = 0)
-            {
-                mesh.verticeColors[vertex] = Color.HSVToRGB((Time.time * 0.1f) % 1f, 1f, 1f); ;
-            }
-
-            public override string ToString() => "rainbow";
         }
 
         public class CosmicCapeColor : ICosmeticSkin
         {
             public bool UsesCustomColor => true;
-            public bool UsesFadeColor => false;
+            public bool UsesCustomFadeColor => false;
             public List<WeakReference> shaderApplied = new();
             public void ApplyColor(TriangleMesh mesh, int vertex, RoomCamera rCam, Color customColor, float fade = 0)
             {
@@ -117,28 +105,67 @@ namespace RainMeadow
 
             public override string ToString() => "cosmic";
         }
-
-        public class SolidCapeColor : ICosmeticSkin
+        public abstract class SolidColor() : ICosmeticSkin
         {
-            public bool UsesCustomColor => true;
-            public bool UsesFadeColor => false;
-            public SolidCapeColor()
+            public virtual bool UsesCustomColor => false;
+            public bool UsesCustomFadeColor => false;
+            public abstract Color GetColor(Color customColor);
+            public virtual void ApplyColor(TriangleMesh mesh, int vertex, RoomCamera rCam, Color customColor, float fade = 0)
             {
+                mesh.verticeColors[vertex] = GetColor(customColor);
             }
-            public void ApplyColor(TriangleMesh mesh, int vertex, RoomCamera rCam, Color customColor, float fade = 0)
-            {
-                mesh.verticeColors[vertex] = customColor;
-            }
+        }
+
+        public class RainbowCapeColor() : SolidColor
+        {
+            public override Color GetColor(Color customColor) 
+                => Color.HSVToRGB((Time.time * 0.1f) % 1f, 1f, 1f);
+
+            public override string ToString() => "rainbow";
+        }
+        public class SolidCapeColor() : SolidColor
+        {
+            public override bool UsesCustomColor => true;
+            public override Color GetColor(Color customColor)
+                => customColor;
 
             public override string ToString() => "solid";
         }
-        public abstract class GradientCapeColor : ICosmeticSkin
+        public class EyeCapeColor() : SolidColor
+        {
+            public override Color GetColor(Color customColor)
+            {
+                if (RainMeadow.isArenaMode(out var arenaOnlineGameMode)
+                    && arenaOnlineGameMode.avatarSettings?.eyeColor is Color eyeColor)
+                {
+                    return eyeColor;
+                }
+                return customColor;
+            }
+
+            public override string ToString() => "eye color solid";
+        }
+        public class BodyCapeColor() : SolidColor
+        {
+            public override Color GetColor(Color customColor)
+            {
+                if (RainMeadow.isArenaMode(out var arenaOnlineGameMode)
+                    && arenaOnlineGameMode.avatarSettings?.bodyColor is Color bodyColor)
+                {
+                    return bodyColor;
+                }
+                return customColor;
+            }
+
+            public override string ToString() => "body color solid";
+        }
+
+        public abstract class GradientColor() : ICosmeticSkin
         {
             public virtual bool UsesCustomColor => true;
-            public bool UsesFadeColor => true;
-            public GradientCapeColor() { }
+            public virtual bool UsesCustomFadeColor => true;
 
-            protected abstract Color GetFadeColor(Color baseColor);
+            public abstract Color GetFadeColor(Color baseColor);
             public virtual void ApplyColor(TriangleMesh mesh, int vertex, RoomCamera rCam, Color customColor, float fade = 0)
             {
                 mesh.verticeColors[vertex] = customColor;
@@ -153,9 +180,9 @@ namespace RainMeadow
             public override abstract string ToString();
         }
 
-        public class FadeGradientCapeColor() : GradientCapeColor
+        public class FadeGradientCapeColor() : GradientColor
         {
-            protected override Color GetFadeColor(Color baseColor)
+            public override Color GetFadeColor(Color baseColor)
             {
                 HSLColor baseColorHSL = baseColor.ToHSL();
                 if (baseColorHSL.saturation < 0.5f) // fade to saturated color if desaturated
@@ -177,6 +204,63 @@ namespace RainMeadow
             }
 
             public override string ToString() => "fade gradient";
+        }
+
+        public class EyeGradientCapeColor() : GradientColor
+        {
+            public override bool UsesCustomFadeColor => false;
+            public override Color GetFadeColor(Color baseColor)
+            {
+                if (RainMeadow.isArenaMode(out var arenaOnlineGameMode)
+                    && arenaOnlineGameMode.avatarSettings?.eyeColor is Color eyeColor)
+                {
+                    return eyeColor;
+                }
+                return new(0.1f, 0.1f, 0.1f);
+            }
+
+            public override string ToString() => "eye color gradient";
+        }
+        public class BodyGradientCapeColor() : GradientColor
+        {
+            public override bool UsesCustomFadeColor => false;
+            public override Color GetFadeColor(Color baseColor)
+            {
+                if (RainMeadow.isArenaMode(out var arenaOnlineGameMode)
+                    && arenaOnlineGameMode.avatarSettings?.bodyColor is Color bodyColor)
+                {
+                    return bodyColor;
+                }
+                return new(0.1f, 0.1f, 0.1f);
+            }
+
+            public override string ToString() => "body color gradient";
+        }
+        public class EyeAndBodyGradientCapeColor() : GradientColor
+        {
+            public override bool UsesCustomColor => false;
+            public override bool UsesCustomFadeColor => false;
+            public override Color GetFadeColor(Color baseColor)
+            {
+                if (RainMeadow.isArenaMode(out var arenaOnlineGameMode)
+                    && arenaOnlineGameMode.avatarSettings?.bodyColor is Color bodyColor)
+                {
+                    return bodyColor;
+                }
+                return new(0.1f, 0.1f, 0.1f);
+            }
+            public override void ApplyColor(TriangleMesh mesh, int vertex, RoomCamera rCam, Color customColor, float fade = 0)
+            {
+                if (RainMeadow.isArenaMode(out var arenaOnlineGameMode)
+                    && arenaOnlineGameMode.avatarSettings?.eyeColor is Color eyeColor)
+                {
+                    base.ApplyColor(mesh, vertex, rCam, eyeColor, fade);
+                    return;
+                }
+                base.ApplyColor(mesh, vertex, rCam, customColor, fade);
+            }
+
+            public override string ToString() => "body & eye gradient";
         }
 
 
@@ -310,7 +394,12 @@ namespace RainMeadow
                 "rainbow" => new RainbowCapeColor(),
                 "cosmic" => new CosmicCapeColor(),
                 "solid" => new SolidCapeColor(),
+                "eye color solid" => new EyeCapeColor(),
+                "body color solid" => new BodyCapeColor(),
                 "fade gradient" => new FadeGradientCapeColor(),
+                "eye color gradient" => new EyeGradientCapeColor(),
+                "body color gradient" => new BodyGradientCapeColor(),
+                "body & eye gradient" => new EyeAndBodyGradientCapeColor(),
                 _ => null,
             };
         }
@@ -353,6 +442,11 @@ namespace RainMeadow
 
             skins.Add("solid");
             skins.Add("fade gradient");
+            skins.Add("eye color solid");
+            skins.Add("body color solid");
+            skins.Add("eye color gradient");
+            skins.Add("body color gradient");
+            skins.Add("body & eye gradient");
             available_skins_cache.Add(player, skins);
             return skins;
         }
