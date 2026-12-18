@@ -35,6 +35,7 @@
 - Added ??? during the Anniversary event
 
 ## General
+- Rain Meadow OST is officially released! You can check it out first here!: https://intik.us/music/rwmeadow
 - Improved startup time (thanks @Five Blue Moons!)
   - Optimized registering RPCs (up to ~2700% faster) and online states (up to ~100% faster)
   - Total Rain Meadow load time up to ~20% faster 
