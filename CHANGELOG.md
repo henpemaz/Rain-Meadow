@@ -57,6 +57,7 @@
 - Synced pup's foodbar 
 - Fixed karma, food and cycle resetting for players still in the cycle while the host waits in a menu
 - Fixed Rivulet's heart restoration starting only for the player who used the cell, which left the other players' heart powered off on their screens
+- Fixed Saint's ending being saved only by the player who reached it, which left the host in the game without the ending in its save
 
 ## Meadow
 - Fixed collectibles not respawning when re-entering a region occupied by other users
