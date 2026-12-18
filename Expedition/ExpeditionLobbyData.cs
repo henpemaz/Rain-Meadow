@@ -119,16 +119,18 @@ public class ExpeditionLobbyData : StoryLobbyData
 
             if (!ExpeditionGame.expeditionComplete)
             {
-                if (!ExpeditionData.allChallengeLists.ContainsKey(currentCampaign) || ExpeditionData.allChallengeLists[currentCampaign].Count != currentChallengeList.list.Count)
+                if (expedition.firstsetup || !ExpeditionData.allChallengeLists.ContainsKey(currentCampaign) || ExpeditionData.allChallengeLists[currentCampaign].Count != currentChallengeList.list.Count)
                 {
+                    expedition.firstsetup = false;
                     List<Challenge> challengeList = new List<Challenge>();
                     foreach (ChallengeState challengeState in currentChallengeList.list)
                     {
                         var _challenge = challengeState.CreateChallenge();                 
-                        challengeList.Add(_challenge);
+                        challengeList.Add(_challenge);                        
                     }
 
                     ExpeditionData.allChallengeLists[currentCampaign] = challengeList;
+                    expedition.needUpdateeChallengePreview = true;
                 }
 
                 if (expedition.isChallengeCompleted is null || expedition.isChallengeCompleted.Length != currentChallengeList.list.Count)

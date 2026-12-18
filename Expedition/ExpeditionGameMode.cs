@@ -1,3 +1,4 @@
+using Expedition;
 using System.Collections.Generic;
 
 namespace RainMeadow
@@ -22,7 +23,8 @@ namespace RainMeadow
         public int earnedPassages;
         public bool needUpdateeChallengePreview;
         public string activeMission;
-
+        public Dictionary<SlugcatStats.Name, List<Challenge>> allChallengeList;
+        public bool firstsetup;
         public ExpeditionGameMode(Lobby lobby) : base(lobby) { }
 
         public override ProcessManager.ProcessID MenuProcessId()
@@ -44,6 +46,11 @@ namespace RainMeadow
             {
                 needMenuSaveUpdate = true;
                 needSlugUpdate = true;
+                if (allChallengeList != null)
+                {
+                    ExpeditionData.allChallengeLists = allChallengeList;
+                    allChallengeList = null;
+                }
             }
         }
 
