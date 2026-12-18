@@ -54,7 +54,7 @@ public class ModerationDialog : Dialog
         recentsDisplay = new(this, selectPage, new(center.x + 180, center.y - 190), false);
         blockedDisplay = new(this, selectPage, new(center.x - 430, center.y - 190), true);
 
-        addBlocked = blockedDisplay.AddSideButton("plus", description: Translate("Block by Steam ID"), signal: "MODERATION_MENU_ADDPLAYER");
+        addBlocked = blockedDisplay.AddSideButton("Meadow_Menu_Plus", description: Translate("Block by Steam ID"), signal: "MODERATION_MENU_ADDPLAYER");
         addBlocked.symbolSprite.scale = 0.7f;
         addBlocked.symbolSprite.anchorX = 0.5f;
         addBlocked.symbolSprite.anchorY = 0.5f;
