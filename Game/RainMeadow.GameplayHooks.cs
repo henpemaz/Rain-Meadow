@@ -60,6 +60,7 @@ namespace RainMeadow
             IL.VultureGrub.InitiateSignal += PhysicalObject_Trigger;
 
             On.Spear.Spear_makeNeedle += Spear_makeNeedle;
+            On.Spear.Update += Spear_Update_NeedleFade;
 
             On.AbstractPhysicalObject.AbstractObjectStick.ctor += AbstractObjectStick_ctor;
             On.Creature.SwitchGrasps += Creature_SwitchGrasps;
@@ -518,6 +519,16 @@ namespace RainMeadow
             // apo.realize defaults to inactive even if remote is active
             if (!self.IsLocal()) active = self.spearmasterNeedle_hasConnection;
             orig(self, type, active);
+        }
+
+        private void Spear_Update_NeedleFade(On.Spear.orig_Update orig, Spear self, bool eu)
+        {
+            // a remote needle realizes with an empty fade counter, so it only fades once its owner reports the disconnect
+            if (OnlineManager.lobby != null && self.spearmasterNeedle && self.spearmasterNeedle_hasConnection && !self.IsLocal())
+            {
+                self.spearmasterNeedle_fadecounter = self.spearmasterNeedle_fadecounter_max;
+            }
+            orig(self, eu);
         }
 
         private void PhysicalObject_Trigger(ILContext il)
