@@ -34,6 +34,7 @@ public class RainMeadowOptions : OptionInterface
     public readonly Configurable<int> ArenaNightcatPoisonRadius;
     public readonly Configurable<int> ArenaNightcatBombCooldown;
     public readonly Configurable<bool> ArenaNightcatChanges;
+    public readonly Configurable<bool> ArenaNightcatSimpleVfx;
 
     public readonly Configurable<bool> ProfanityFilter;
 
@@ -231,6 +232,7 @@ public class RainMeadowOptions : OptionInterface
         ArenaNightcatPoisonRadius = config.Bind("ArenaNightcatPoisonRadius", 100);
         ArenaNightcatBombCooldown = config.Bind("ArenaNightcatBombCooldown", 20);
         ArenaNightcatChanges = config.Bind("ArenaNightcatChanges", true);
+        ArenaNightcatSimpleVfx = config.Bind("ArenaNightcatSimpleVfx", false);
 
         ArenaSAINOT = config.Bind("ArenaSAINOT", false);
         ArenaAllowMidJoin = config.Bind("ArenaAllowMidJoin", true);

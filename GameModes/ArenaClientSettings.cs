@@ -9,6 +9,7 @@ namespace RainMeadow
         public SlugcatStats.Name? randomPlayingAs;
         public bool selectingSlugcat, ready, gotSlugcat, weaverTail;
         public Color slugcatColor = Color.black;
+        public bool nightcatSimpleVfx = RainMeadow.rainMeadowOptions.ArenaNightcatSimpleVfx.Value;
 
         public ArenaClientSettings() { }
 

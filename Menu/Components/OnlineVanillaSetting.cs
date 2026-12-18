@@ -49,9 +49,20 @@ public class VanillaSetting : OnlineSlugcatSettings<VanillaSetting>
             nameof(ArenaOnlineGameMode.nightcatBombCooldown),
             "Seconds after drawing a knife until the next one is ready. Default: 20s")
         );
+        AddSlugcatSettingsConfigurable(new(
+            "Nightcat Simple VFX",
+            SlugcatStats.Name.Night,
+            RainMeadow.rainMeadowOptions.ArenaNightcatSimpleVfx,
+            typeof(ArenaClientSettings),
+            nameof(ArenaClientSettings.nightcatSimpleVfx),
+            "Nightcat's poison cloud uses full effects",
+            true)
+        );
     }
     public VanillaSetting(Menu.Menu menu, MenuObject owner) : base(menu, owner)
     {
         AddDescriptionToElement(MonkShieldDescription, GetSettingParameter(RainMeadow.rainMeadowOptions.ArenaMonkShield));
+        (GetSettingParameter(RainMeadow.rainMeadowOptions.ArenaNightcatSimpleVfx) as OnlineSettingCheckBox)?
+            .altDescription = "Simpler poison cloud for better FPS. Client-sided";
     }
 }

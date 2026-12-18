@@ -19,6 +19,17 @@ namespace RainMeadow.Arena.Nightcat
 
         private static PoisonCloud? obscuringFor;
 
+        private sealed class InkBatch
+        {
+            public readonly FContainer trails = new FContainer();
+            public readonly FContainer blobs = new FContainer();
+            public int generation = -1;
+        }
+
+        private static readonly ConditionalWeakTable<RoomCamera, InkBatch> batches = new();
+
+        private static int generation;
+
         public static void Apply()
         {
             On.Smoke.BlackHaze.BigBlackHaze.Rad += BigBlackHaze_Rad;
@@ -33,6 +44,7 @@ namespace RainMeadow.Arena.Nightcat
         public static void Register(SmokeSystem smoke, PoisonCloud cloud)
         {
             hazes.Add(smoke, cloud);
+            generation++;
         }
 
         public static PoisonCloud? Of(SmokeSystem? smoke)
@@ -40,14 +52,36 @@ namespace RainMeadow.Arena.Nightcat
             return smoke != null && hazes.TryGetValue(smoke, out var cloud) ? cloud : null;
         }
 
-        private static void PutOnLayer(RoomCamera.SpriteLeaser sLeaser, RoomCamera rCam, string layer)
+        private static void PutInBatch(RoomCamera.SpriteLeaser sLeaser, RoomCamera rCam)
         {
-            FContainer container = rCam.ReturnFContainer(layer);
-            foreach (FSprite sprite in sLeaser.sprites)
+            InkBatch batch = batches.GetValue(rCam, _ => new InkBatch());
+            FContainer layer = rCam.ReturnFContainer(WispLayer);
+            bool reattached = false;
+            if (batch.trails.container != layer)
             {
-                if (sprite.container != container)
+                batch.trails.RemoveAllChildren();
+                layer.AddChild(batch.trails);
+                reattached = true;
+            }
+            if (batch.blobs.container != layer)
+            {
+                batch.blobs.RemoveAllChildren();
+                layer.AddChild(batch.blobs);
+                reattached = true;
+            }
+            if (reattached || batch.generation != generation)
+            {
+                layer.AddChild(batch.trails);
+                layer.AddChild(batch.blobs);
+                batch.generation = generation;
+            }
+            for (int i = 0; i < sLeaser.sprites.Length; i++)
+            {
+                FSprite sprite = sLeaser.sprites[i];
+                FContainer target = i == 0 ? batch.trails : batch.blobs;
+                if (sprite.container != target)
                 {
-                    container.AddChild(sprite);
+                    target.AddChild(sprite);
                 }
             }
         }
@@ -71,7 +105,8 @@ namespace RainMeadow.Arena.Nightcat
         )
         {
             orig(self, sLeaser, rCam);
-            if (Of(self.smoke) == null || sLeaser.sprites == null || sLeaser.sprites.Length != 1)
+            var cloud = Of(self.smoke);
+            if (cloud == null || cloud.simpleVfx || sLeaser.sprites == null || sLeaser.sprites.Length != 1)
             {
                 return;
             }
@@ -129,7 +164,7 @@ namespace RainMeadow.Arena.Nightcat
             {
                 return;
             }
-            PutOnLayer(sLeaser, rCam, WispLayer);
+            PutInBatch(sLeaser, rCam);
         }
 
         private static Color BlackHazeSegment_MyColor(

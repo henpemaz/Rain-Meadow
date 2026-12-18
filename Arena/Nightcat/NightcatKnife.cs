@@ -183,6 +183,8 @@ namespace RainMeadow.Arena.Nightcat
 
         public static bool ChangesEnabled => !RainMeadow.isArenaMode(out var arena) || arena.nightcatChangesEnabled;
 
+        public static bool SimpleVfx => RainMeadow.isArenaMode(out var arena) && arena.arenaClientSettings?.nightcatSimpleVfx == true;
+
         public static bool IsActiveNightcat(Player p)
         {
             if (!ChangesEnabled)
