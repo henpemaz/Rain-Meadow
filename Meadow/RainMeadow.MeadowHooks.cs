@@ -137,7 +137,13 @@ namespace RainMeadow
                 creatureAndPull.bury = 0f;
                 creatureAndPull.pull = 0f;
             }
+            bool wasDeleted = creatureAndPull.creature.slatedForDeletetion;
             orig(self, creatureAndPull);
+            if (OnlineManager.lobby != null && !wasDeleted && creatureAndPull.creature is Player { dead: true, slatedForDeletetion: true } player
+                && player.abstractCreature.GetOnlineCreature() is { isMine: true, isAvatar: true } avatar)
+            {
+                avatar.BroadcastRPCInRoom(avatar.ConsumedByWormGrass, self.wormGrass.room.abstractRoom.index);
+            }
         }
 
         private bool WormGrass_IsTileAccessible(On.WormGrass.orig_IsTileAccessible orig, WormGrass self, RWCustom.IntVector2 tile, CreatureTemplate crit)
