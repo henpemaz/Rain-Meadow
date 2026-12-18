@@ -1,4 +1,5 @@
 using Menu;
+using RainMeadow.Arena.Nightcat;
 using RainMeadow.UI.Components.Configurables;
 
 namespace RainMeadow.UI.Components;
@@ -64,5 +65,20 @@ public class VanillaSetting : OnlineSlugcatSettings<VanillaSetting>
         AddDescriptionToElement(MonkShieldDescription, GetSettingParameter(RainMeadow.rainMeadowOptions.ArenaMonkShield));
         (GetSettingParameter(RainMeadow.rainMeadowOptions.ArenaNightcatSimpleVfx) as OnlineSettingCheckBox)?
             .altDescription = "Simpler poison cloud for better FPS. Client-sided";
+        if (GetSettingParameter(RainMeadow.rainMeadowOptions.ArenaNightcatPoisonDuration) is OnlineSettingIntValue duration)
+        {
+            duration.minValue = NightcatKnife.DurationMinSec;
+            duration.maxValue = NightcatKnife.DurationMaxSec;
+        }
+        if (GetSettingParameter(RainMeadow.rainMeadowOptions.ArenaNightcatPoisonRadius) is OnlineSettingIntValue radius)
+        {
+            radius.minValue = NightcatKnife.RadiusMinPct;
+            radius.maxValue = NightcatKnife.RadiusMaxPct;
+        }
+        if (GetSettingParameter(RainMeadow.rainMeadowOptions.ArenaNightcatBombCooldown) is OnlineSettingIntValue cooldown)
+        {
+            cooldown.minValue = NightcatKnife.CooldownMinSec;
+            cooldown.maxValue = NightcatKnife.CooldownMaxSec;
+        }
     }
 }
