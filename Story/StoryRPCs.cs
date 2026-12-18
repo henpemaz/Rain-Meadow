@@ -148,6 +148,21 @@ namespace RainMeadow
         {
             if (!(RWCustom.Custom.rainWorld.processManager.currentMainLoop is RainWorldGame game && game.manager.upcomingProcess is null)) return;
             game.GoToRedsGameOver();
+            // LC_FINAL calls BeatGameMode right after GoToRedsGameOver, but only in the game of the player who finished it.
+            if (RainMeadow.isStoryMode(out var story) && game.StoryCharacter == MoreSlugcats.MoreSlugcatsEnums.SlugcatStatsName.Artificer
+                && !game.GetStorySession.saveState.deathPersistentSaveData.altEnding)
+            {
+                bool wasApplying = story.applyingRemoteDenLocation;
+                story.applyingRemoteDenLocation = true;
+                try
+                {
+                    RainWorldGame.BeatGameMode(game, false);
+                }
+                finally
+                {
+                    story.applyingRemoteDenLocation = wasApplying;
+                }
+            }
         }
 
         [RPCMethod]
