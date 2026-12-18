@@ -1,9 +1,9 @@
 ManifestFileVersion: 0
-CRC: 700632630
+CRC: 4172137432
 Hashes:
   AssetFileHash:
     serializedVersion: 2
-    Hash: 34a7c2126f7385c5bf3848c1ea29aae4
+    Hash: 06b8344ee47f9168d6282eadba3c03f3
   TypeTreeHash:
     serializedVersion: 2
     Hash: 68c985bf88fecc38b460cdb825182138
@@ -13,7 +13,6 @@ ClassTypes:
   Script: {instanceID: 0}
 SerializeReferenceClassIdentifiers: []
 Assets:
-- Assets/Shaders/RippleDeathNoDistort.shader
 - Assets/Shaders/RM_GoldenSkin.shader
 - Assets/Shaders/RM_SceneHidden.shader
 - Assets/Shaders/RippleSpawnBodyColored.shader

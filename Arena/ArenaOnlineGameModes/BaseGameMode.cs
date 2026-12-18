@@ -168,6 +168,13 @@ namespace RainMeadow
             ArenaSitting self,
             ProcessManager processManager)
         {
+            if (processManager.currentMainLoop is not RainWorldGame game)
+            {
+                proceedPastParticipantWait = false;
+                RainMeadow.Error("NextLevel called outside a game, ignoring");
+                return;
+            }
+
             if (OnlineManager.lobby.isOwner)
             {
                 arenaOnline.leaveForNextLevel = true;
@@ -175,7 +182,7 @@ namespace RainMeadow
 
             arenaOnline.ResetAtNextLevel();
 
-            ArenaGameSession arenaSession = ((RainWorldGame)processManager.currentMainLoop).GetArenaGameSession;
+            ArenaGameSession arenaSession = game.GetArenaGameSession;
             AbstractRoom abstractRoom = arenaSession.game.world.abstractRooms[0];
             Room room = abstractRoom.realizedRoom;
 
@@ -355,11 +362,18 @@ namespace RainMeadow
             ProcessManager manager,
             WorldSession oldWorldSession)
         {
+            MainLoopProcess startingLoop = manager.currentMainLoop;
             return WorldSession.WaitAndExecuteSession(
                 oldWorldSession,
                 null,
                 () =>
                 {
+                    if (!RainMeadow.isArenaMode(out _) || manager.currentMainLoop != startingLoop || manager.upcomingProcess != null)
+                    {
+                        RainMeadow.Debug("NextLevel wait finished after the round ended, ignoring");
+                        return;
+                    }
+
                     if (oldWorldSession.participants.Any(p => !p.isMe))
                         HandleNextLevelWaitTimeout(oldWorldSession);
 

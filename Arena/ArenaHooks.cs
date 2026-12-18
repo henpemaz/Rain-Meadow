@@ -131,7 +131,6 @@ namespace RainMeadow
             );
             On.Watcher.CamoMeter.Update += CamoMeter_Update;
             On.Watcher.CamoMeter.Draw += CamoMeter_Draw;
-            RippleDeathAccessibility.Apply();
             IL.Player.Collide += (il) =>
                 Player_Collide2(il, typeof(Player).GetMethod(nameof(Player.Collide)));
             On.SlugcatStats.getSlugcatName += SlugcatStats_getSlugcatName;
