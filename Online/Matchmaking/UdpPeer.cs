@@ -769,7 +769,9 @@ namespace RainMeadow
             List<RemotePeer> peersToRemove = new();
             for (int i = peers.Count - 1; i >= 0; i--) {
                 RemotePeer peer = peers[i];
-                peer.TicksSinceLastIncomingPacket += (ulong)elapsedTime;
+                // One long frame (loading, a hitch) is not silence from the peer: its packets are still waiting
+                // in the socket. Count at most one heartbeat of it towards the timeout.
+                peer.TicksSinceLastIncomingPacket += (ulong)Math.Min(elapsedTime, RainMeadow.rainMeadowOptions.UdpHeartbeat.Value);
                 if (peer.TicksSinceLastIncomingPacket >= (ulong)RainMeadow.rainMeadowOptions.UdpTimeout.Value) {
                     peersToRemove.Add(peer);
                     continue;
