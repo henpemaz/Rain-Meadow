@@ -1,4 +1,14 @@
 # Release 1.17.0
+## Arena
+- Added a client-sided toggle for Nightcat to improve FPS from smoke bomb vfx
+
+## General
+- Fixed chat stutters
+
+## Moderation
+- Fixed crashing the game when Expedition wasn't enabled.
+
+# Release 1.17.0
 ## The Expedition Update!
 
 ## Arena
