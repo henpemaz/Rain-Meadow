@@ -430,7 +430,7 @@ public class RainMeadowOptions : OptionInterface
                     accept = OpTextBox.Accept.Float
                 },
 
-                new OpLabel(10f, 250f, Translate("Reduces visual distortions")),
+                new OpLabel(10f, 250f, Translate("Reduce visual distortions")),
                 new OpCheckBox(ReduceScreenDistortion, new Vector2(10f, 225f)),
 
                 new OpLabel(310f, 490f, Translate("Replace holding with toggling"), bigText: false),
