@@ -155,7 +155,7 @@ public class LobbySelectMenu : SmartMenu
             "Meadow_Menu_Moderation",
             "",
             new Vector2(320, 660),
-            Translate("View Rain Meadow credits")
+            Translate("View Moderation tools")
         );
         moderationButton.buttonBehav.greyedOut = MatchmakingManager.currentDomain != MatchmakingManager.MatchMakingDomain.Steam;
         moderationButton.OnClick += (btn) =>
