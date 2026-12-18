@@ -1,12 +1,12 @@
-# Release 1.17.0
+# Release 1.17.1
 ## Arena
-- Added a client-sided toggle for Nightcat to improve FPS from smoke bomb vfx
-
+- Fixed Amoeba mirroring
+- Added client-side reduced Smoke VFX complexity option for Nightcat to improve FPS. This is on by default now
 ## General
-- Fixed chat stutters
-
+- Fixed chat lagging the game
+- Updated the Main Menu's "Moderation" button description
 ## Moderation
-- Fixed crashing the game when Expedition wasn't enabled.
+- Fixed the menu crashing the game if Expedition wasn't enabled. Seriously, play Expedition!
 
 # Release 1.17.0
 ## The Expedition Update!

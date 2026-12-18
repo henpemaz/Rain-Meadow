@@ -232,7 +232,7 @@ public class RainMeadowOptions : OptionInterface
         ArenaNightcatPoisonRadius = config.Bind("ArenaNightcatPoisonRadius", 100);
         ArenaNightcatBombCooldown = config.Bind("ArenaNightcatBombCooldown", 20);
         ArenaNightcatChanges = config.Bind("ArenaNightcatChanges", true);
-        ArenaNightcatSimpleVfx = config.Bind("ArenaNightcatSimpleVfx", false);
+        ArenaNightcatSimpleVfx = config.Bind("ArenaNightcatSimpleVfx", true);
 
         ArenaSAINOT = config.Bind("ArenaSAINOT", false);
         ArenaAllowMidJoin = config.Bind("ArenaAllowMidJoin", true);
