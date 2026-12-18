@@ -51,6 +51,8 @@ namespace RainMeadow.Arena.Nightcat
         public const float DotRadiusFrac = 0.12f;
         public const int DotSegments = 12;
         public const int KnifeBodyVertices = 7;
+        public const float ShoulderFrac = 0.5f - BladeLengthFrac;
+        public const float WidestFrac = ShoulderFrac + BladeWidestFrac * BladeLengthFrac;
 
         public static float KnifeLength
         {
@@ -64,6 +66,19 @@ namespace RainMeadow.Arena.Nightcat
             }
         }
 
+
+        public static float BodyHalfWidthFrac(float yFrac)
+        {
+            if (yFrac <= ShoulderFrac)
+            {
+                return ShaftHalfWidthFrac;
+            }
+            if (yFrac <= WidestFrac)
+            {
+                return Mathf.Lerp(ShaftHalfWidthFrac, BladeHalfWidthFrac, Mathf.InverseLerp(ShoulderFrac, WidestFrac, yFrac));
+            }
+            return Mathf.Lerp(BladeHalfWidthFrac, 0f, Mathf.InverseLerp(WidestFrac, 0.5f, yFrac));
+        }
 
         // behold, the kunai
         public static TriangleMesh MakeKnifeMesh()
@@ -103,7 +118,7 @@ namespace RainMeadow.Arena.Nightcat
             return mesh;
         }
 
-        public static void ColorKnifeMesh(TriangleMesh mesh, Color blade, Color dot, float alpha)
+        public static void ColorKnifeMesh(TriangleMesh mesh, Color blade, Color dot, float alpha, int bodyVertices = KnifeBodyVertices)
         {
             if (mesh.verticeColors == null)
             {
@@ -113,7 +128,7 @@ namespace RainMeadow.Arena.Nightcat
             dot.a = alpha;
             for (int i = 0; i < mesh.verticeColors.Length; i++)
             {
-                mesh.verticeColors[i] = i < KnifeBodyVertices ? blade : dot;
+                mesh.verticeColors[i] = i < bodyVertices ? blade : dot;
             }
             mesh.Refresh();
         }
@@ -183,6 +198,7 @@ namespace RainMeadow.Arena.Nightcat
 
         public static bool ChangesEnabled => !RainMeadow.isArenaMode(out var arena) || arena.nightcatChangesEnabled;
 
+        // bruh why does the smoke tank frames
         public static bool SimpleVfx => RainMeadow.isArenaMode(out var arena) && arena.arenaClientSettings?.nightcatSimpleVfx == true;
 
         public static bool IsActiveNightcat(Player p)
