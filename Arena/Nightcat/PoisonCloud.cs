@@ -169,6 +169,13 @@ namespace RainMeadow.Arena.Nightcat
         public const int PuffFillTicks = 150;
         public const int PuffFadeBoost = 25;
         public const int FadeTicks = 60;
+        public const int GrowTicks = 160;
+        public const int FadeTailTicks = 25;
+        public const float ReachCurve = 0.4f;
+
+
+        // the poison should be less than the smoke for fairness
+        public const float ReachFit = 0.70f;
         public const int CleanupTicks = 120;
 
         public Vector2 pos;
@@ -234,7 +241,16 @@ namespace RainMeadow.Arena.Nightcat
             }
         }
 
-        public float Radius => maxRadius * Mathf.Lerp(0.4f, 1f, Strength);
+        // problem: the poison needs to be consistent with the smoke
+        public float Radius
+        {
+            get
+            {
+                float grow = Mathf.Clamp01(age / (float)GrowTicks);
+                float fade = Mathf.Clamp01((durationTicks - FadeTailTicks - age) / (float)(FadeTicks - FadeTailTicks));
+                return maxRadius * ReachFit * Mathf.Pow(Mathf.Min(grow, fade), ReachCurve);
+            }
+        }
 
         public bool Active => age < durationTicks;
 
