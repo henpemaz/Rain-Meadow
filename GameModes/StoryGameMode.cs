@@ -48,6 +48,7 @@ namespace RainMeadow
         // Just used to manage watcher crap when invoking RainWorldGame_ForceSaveNewDenLocation
         public bool applyingRemoteDenLocation = false;
         public bool hasSheltered = false;
+        public bool releasedPebblesCell = false;
 
         // used to control jolly avatar updates
         public int readyResetClock = -1;
@@ -352,6 +353,8 @@ namespace RainMeadow
         {
             base.PreGameStart();
             changedRegions = false;
+            // A cell taken in a cycle that this player did not sleep through is lost with that cycle.
+            if (!hasSheltered) releasedPebblesCell = false;
             hasSheltered = false;
             readyResetClock = -1;
             readyForWin = false;

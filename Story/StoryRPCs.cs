@@ -209,6 +209,20 @@ namespace RainMeadow
         }
 
         [RPCMethod]
+        public static void PebblesEnergyTaken(RPCEvent rpc)
+        {
+            if (OnlineManager.lobby.isOwner)
+            {
+                foreach (var player in OnlineManager.players)
+                {
+                    if (!player.isMe && player != rpc.from) player.InvokeOnceRPC(PebblesEnergyTaken);
+                }
+            }
+            if (!(RWCustom.Custom.rainWorld.processManager.currentMainLoop is RainWorldGame game && game.session is StoryGameSession session)) return;
+            session.saveState.miscWorldSaveData.pebblesEnergyTaken = true;
+        }
+
+        [RPCMethod]
         public static void GoToSpearmasterEnding(RPCEvent rpc)
         {
             if (rpc != null && OnlineManager.lobby.owner != rpc.from) return;
