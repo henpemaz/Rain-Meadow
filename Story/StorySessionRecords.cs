@@ -86,6 +86,8 @@ namespace RainMeadow
             }
         }
 
+
+        // if i screwed this up, we're cooked
         public PlayerSessionRecord[]? BuildMerged(PlayerSessionRecord[] original)
         {
             if (entries.Count == 0) return null;
@@ -107,7 +109,6 @@ namespace RainMeadow
             copy.pearlsFound = new List<DataPearl.AbstractDataPearl.DataPearlType>(source.pearlsFound);
 
             var seen = new HashSet<OnlineEntity.EntityId>();
-            // if i screwed this up we're toast
             foreach (var entry in entries.Values)
             {
                 copy.ateAnything |= entry.ateAnything;
@@ -145,6 +146,7 @@ namespace RainMeadow
             return merged;
         }
 
+        // story/expedition both need passage syncing, expedition requires it tbh, save state is horrible i hate this
         public static void ApplyHostWinState(WinState local, string hostString)
         {
             var host = new WinState();
@@ -169,6 +171,7 @@ namespace RainMeadow
             }
         }
 
+        // 
         private static void CopyTracker(WinState.EndgameTracker source, WinState.EndgameTracker target)
         {
             switch (source)

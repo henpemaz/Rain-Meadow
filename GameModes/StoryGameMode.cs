@@ -314,6 +314,7 @@ namespace RainMeadow
             sentFeast = snapshot;
         }
 
+        // catnip
         public void ReceiveFeast(OnlinePlayer from, int[] received)
         {
             if (lobby.isOwner) sessionRecords.Get(from).feast = received;
@@ -332,6 +333,7 @@ namespace RainMeadow
         }
 
         // we need to get the clients to see our stuff
+        // consequently, I will never support multi-region story. I do not hate myself that much
         private void SyncSessionRecords()
         {
             if (!(RWCustom.Custom.rainWorld.processManager.currentMainLoop is RainWorldGame game) || game.manager.upcomingProcess != null) return;
