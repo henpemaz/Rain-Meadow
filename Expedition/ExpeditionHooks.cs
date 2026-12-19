@@ -6,7 +6,6 @@ using MonoMod.Cil;
 using MonoMod.RuntimeDetour;
 using Menu;
 using Expedition;
-using System.Text.RegularExpressions;
 
 namespace RainMeadow
 {
@@ -60,6 +59,28 @@ namespace RainMeadow
             On.Menu.SleepAndDeathScreen.Update += ExpPassageGreyedOut;
             On.SaveState.SessionEnded += ClearPinList;
             On.HUD.ExpeditionHUD.ctor += ExpeditionHUD_ctor;
+
+            IL.PlayerProgression.WipeSaveState += PlayerProgression_WipeSaveState;
+        }
+
+        private void PlayerProgression_WipeSaveState(ILContext il)
+        {
+            try
+            {
+                var c = new ILCursor(il);
+                var skip = c.DefineLabel();
+
+                c.EmitDelegate(() => {
+                    return isExpeditionMode(out _) && !OnlineManager.lobby.isOwner;
+                });
+                c.Emit(OpCodes.Brfalse, skip);
+                c.Emit(OpCodes.Ret);
+                c.MarkLabel(skip);
+            }
+            catch (Exception e)
+            {
+                Error($"Error while IL hooking : {e}");
+            }
         }
 
         private void ExpeditionHUD_ctor(On.HUD.ExpeditionHUD.orig_ctor orig, HUD.ExpeditionHUD self, HUD.HUD hud, FContainer fContainer)
@@ -74,8 +95,6 @@ namespace RainMeadow
                     RainMeadow.Error($"{ExpeditionData.challengeList[i]} null description");
                 }
             }
-            
-            
             
             orig(self, hud, fContainer);            
         }
