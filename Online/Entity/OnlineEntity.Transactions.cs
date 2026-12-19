@@ -82,7 +82,7 @@
             {
                 RainMeadow.Debug("Staying as supervisor");
             }
-            else if (primaryResource.owner != null)
+            else if (primaryResource.owner != null && !primaryResource.owner.hasLeft)
             {
                 isTransfering = true;
                 this.pendingRequest = primaryResource.owner.InvokeRPC(Released, currentlyJoinedResource).Then(ResolveRelease);
