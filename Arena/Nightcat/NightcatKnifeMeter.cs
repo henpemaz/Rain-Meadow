@@ -8,10 +8,18 @@ namespace RainMeadow.Arena.Nightcat
     {
         private const int Segments = 24;
         private const float FallbackRadius = 28f;
+        private const float PerimeterRadius = 34f;
+        private const float PerimeterThickness = 2f;
+        private const float ChargingPerimeterAlpha = 0.5f;
         private const int IdleFadeTicks = 200;
+        private const float ReadyBrightBoost = 0.4f;
+        private const float ChargingDim = 0.55f;
+        private const float MinBrightness = 0.6f;
+        private const float ChargingMinBrightness = 0.4f;
 
         public AbstractCreature owner;
         public FSprite[] segments = new FSprite[Segments];
+        private readonly KunaiGauge? gauge;
         public Vector2 pos;
         public float fade;
         public float lastFade;
@@ -24,6 +32,7 @@ namespace RainMeadow.Arena.Nightcat
         public float lastPulse;
         public bool ready;
         public Color baseColor = Color.white;
+        public Color chargeColor = Color.white * ChargingDim;
         private int stateKey = -1;
         private int stableTicks;
 
@@ -59,12 +68,21 @@ namespace RainMeadow.Arena.Nightcat
             : base(hud)
         {
             this.owner = owner;
+            float segmentWidth = 3f;
+            float segmentLength = 6f;
+            if (RainMeadow.isArenaMode(out _))
+            {
+                // make it cool, no karma symbol to deal with
+                gauge = new KunaiGauge(hud.fContainers[1]);
+                segmentWidth = 2f * (PerimeterRadius + PerimeterThickness * 0.5f) * Mathf.Tan(Mathf.PI / Segments);
+                segmentLength = PerimeterThickness;
+            }
             for (int i = 0; i < Segments; i++)
             {
                 var sprite = new FSprite("pixel")
                 {
-                    scaleX = 3f,
-                    scaleY = 6f,
+                    scaleX = segmentWidth,
+                    scaleY = segmentLength,
                     alpha = 0f,
                 };
                 segments[i] = sprite;
@@ -73,7 +91,10 @@ namespace RainMeadow.Arena.Nightcat
             pos = ComputePos();
             if (owner.GetOnlineCreature() is OnlineCreature oc && owner.realizedCreature is Player p)
             {
-                baseColor = Color.Lerp(NightcatKnife.KnifeColor(p, oc), Color.white, 0.35f);
+                Color.RGBToHSV(NightcatKnife.KnifeColor(p, oc), out float h, out float s, out float v);
+                float baseV = Mathf.Max(v, MinBrightness);
+                baseColor = Color.HSVToRGB(h, s, baseV);
+                chargeColor = Color.HSVToRGB(h, s, Mathf.Max(baseV * ChargingDim, ChargingMinBrightness));
             }
         }
 
@@ -99,9 +120,13 @@ namespace RainMeadow.Arena.Nightcat
 
         private float ComputeRadius()
         {
+            if (gauge != null)
+            {
+                return PerimeterRadius;
+            }
             if (hud.karmaMeter != null)
             {
-                return hud.karmaMeter.Radius + (RainMeadow.isArenaMode(out _) ? 6f : 26f);
+                return hud.karmaMeter.Radius + 26f;
             }
             return FallbackRadius;
         }
@@ -165,13 +190,21 @@ namespace RainMeadow.Arena.Nightcat
             int litCount;
             if (ready)
             {
-                lit = Color.Lerp(baseColor, NightcatKnife.PoisonGreen, Mathf.Lerp(0.5f, 1f, pul));
+                lit = Color.Lerp(baseColor, Color.Lerp(baseColor, Color.white, ReadyBrightBoost), pul);
                 litCount = Segments;
             }
             else
             {
-                lit = Color.Lerp(baseColor * 0.55f, NightcatKnife.PoisonGreen, 0.25f);
+                lit = chargeColor;
                 litCount = Mathf.FloorToInt(frac * Segments);
+            }
+
+            float litAlpha = 1f;
+            if (gauge != null)
+            {
+                gauge.Draw(pos, ready ? 1f : frac, lit, f);
+                litCount = Segments;
+                litAlpha = ready ? 1f : ChargingPerimeterAlpha;
             }
 
             Color unlit = new Color(0.25f, 0.25f, 0.25f);
@@ -185,13 +218,14 @@ namespace RainMeadow.Arena.Nightcat
                 // its lit
                 bool isLit = i < litCount;
                 s.color = isLit ? lit : unlit;
-                s.alpha = f * (isLit ? 1f : 0.45f);
+                s.alpha = f * (isLit ? litAlpha : 0.45f);
             }
         }
 
         public override void ClearSprites()
         {
             base.ClearSprites();
+            gauge?.RemoveFromContainer();
             for (int i = 0; i < segments.Length; i++)
             {
                 segments[i].RemoveFromContainer();

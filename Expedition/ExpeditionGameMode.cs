@@ -25,6 +25,7 @@ namespace RainMeadow
         public string activeMission;
         public Dictionary<SlugcatStats.Name, List<Challenge>> allChallengeList;
         public bool firstsetup;
+
         public ExpeditionGameMode(Lobby lobby) : base(lobby) { }
 
         public override ProcessManager.ProcessID MenuProcessId()

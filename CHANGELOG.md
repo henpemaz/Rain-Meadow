@@ -1,3 +1,17 @@
+# Release 1.17.2
+## Expedition
+- Fixes a number of critical errors with Expedition
+
+# Release 1.17.1
+## Arena
+- Fixed Amoeba mirroring
+- Added client-side reduced Smoke VFX complexity option for Nightcat to improve FPS. This is on by default now
+## General
+- Fixed chat lagging the game
+- Updated the Main Menu's "Moderation" button description
+## Moderation
+- Fixed the menu crashing the game if Expedition wasn't enabled. Seriously, play Expedition!
+
 # Release 1.17.0
 ## The Expedition Update!
 
@@ -35,13 +49,19 @@
 - Added ??? during the Anniversary event
 
 ## General
+- Rain Meadow OST is officially released! You can check it out first here!: https://intik.us/music/rwmeadow
 - Improved startup time (thanks @Five Blue Moons!)
   - Optimized registering RPCs (up to ~2700% faster) and online states (up to ~100% faster)
   - Total Rain Meadow load time up to ~20% faster 
-- Reduced the overhead player icons tracking delay 
+- Improved name tag positioning
+  - Fixed name tag position being behind by an extra tick
+  - Fixed name tag being offset incorrectly when pointing at a player in a neighboring room
+  - Fixed incorrect lerping logic
+  - Fixed an edge case in positioning logic that would sometimes cause it to go closer to the edge of the screen than intended
+  - Fixed positioning logic for far away players
+  - Improved positioning for players really close to edges of the screen
 - Updated the Credits button to have artwork and a list of playtesters
-- Added Nightcat to all gamemodes
-- Updated the new Default song played in the lobby
+- Updated the new Default song played in the lobby!
 
 ## Story
 - Fixed players sometimes waking up in a different shelter than the one they slept in
@@ -61,9 +81,10 @@
 ## Meadow
 - Fixed collectibles not respawning when re-entering a region occupied by other users
 - Fixed loading into regions no longer present crashing the game
+- Added three, never-before-heard songs!
 
 ## Moderation
-- Added a new Moderation button on the Lobby Select Menu (next to Credits), in Arena (near bottom right), in Story (near player list) and in Expedition (near player list)
+- Added a new Moderation button in all menus. Look for the Slugcat wearing a crown
   - You can now select players you've recently played with to ban/unban them from your future lobbies
   - You can also block players by Steam ID
 

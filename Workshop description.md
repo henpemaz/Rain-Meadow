@@ -14,7 +14,6 @@ Rain Meadow is a true online multiplayer engine for Rain World! It includes both
 * Remix, More Slugcats, and Watcher are considered content mods, though their load order in particular doesn't matter.
 * Jolly-Coop is supported, but everyone in the lobby will need it active. It lets you connect multiple scugs to a Meadow lobby from a single instance of Rain World
 * Dev Tools is client-side
-* Expedition is not available at this time. 
 
 ---
 
@@ -42,6 +41,10 @@ Rain Meadow is a true online multiplayer engine for Rain World! It includes both
 * A countdown timer blocks all methods of attack at the start of each round.
 * In addition to "standard" arena configuration, the host can configure countdown timer, or whether Saint should use ascension or spears.
 * The host can ban any number of slugcats from being selected, by selecting their portrait in the character select and pressing grab.
+
+
+### Expedition
+* Yep, it's now supported. Uses its own save slot
 
 ---
 

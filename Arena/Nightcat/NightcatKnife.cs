@@ -15,15 +15,19 @@ namespace RainMeadow.Arena.Nightcat
         public const float InkFit = 0.8f;
         public const float InkReferenceRadius = 280f;
         public const float InkReferenceSpread = 110f;
-        public static float InkScale => CloudRadius / InkReferenceRadius * InkFit;
-        public static float InkSpread => InkReferenceSpread * InkScale;
+        public const int RadiusMinPct = 50;
+        public const int RadiusMaxPct = 200;
+        public const int RadiusDefaultPct = 100;
+        public static float InkScaleFor(float radius) => radius / InkReferenceRadius * InkFit;
+        public static float InkSpreadFor(float radius) => InkReferenceSpread * InkScaleFor(radius);
+        public static float RadiusFor(int pct) => CloudRadius * Mathf.Clamp(pct, RadiusMinPct, RadiusMaxPct) / 100f;
 
         // useful for seeing damage aoe
         public static bool DebugShowPoisonRadius = false;
         // i hate starting two clients
         public static bool DebugPoisonSelf = false;
         public const int DeathTicks = 240;
-        public const float RecoverySeconds = 4f;
+        public const float RecoverySeconds = 2f;
         public static float ExposureDecay => DeathTicks / (RecoverySeconds * TicksPerSecond - PoisonVisionOverlay.FadeOutTicks);
         public const int CooldownMinSec = 3;
         public const int CooldownMaxSec = 120;
@@ -31,7 +35,7 @@ namespace RainMeadow.Arena.Nightcat
         public const int DurationMinSec = 3;
         public const int DurationMaxSec = 30;
         public const int DurationDefaultSec = 10;
-        public const float RunSpeedFactor = 0.5f;
+        public const float RunSpeedFactor = 0.65f;
         public static Color PoisonGreen = new Color(0.35f, 0.85f, 0.15f);
 
         public const int DrawTicks = 16;
@@ -43,6 +47,12 @@ namespace RainMeadow.Arena.Nightcat
         public const float BladeWidestFrac = 0.35f;
         public const float ShaftHalfWidthFrac = 0.05f;
         public const float FallbackKnifeLength = 40f;
+        public const float DotCenterFrac = 0.115f;
+        public const float DotRadiusFrac = 0.12f;
+        public const int DotSegments = 12;
+        public const int KnifeBodyVertices = 7;
+        public const float ShoulderFrac = 0.5f - BladeLengthFrac;
+        public const float WidestFrac = ShoulderFrac + BladeWidestFrac * BladeLengthFrac;
 
         public static float KnifeLength
         {
@@ -57,6 +67,19 @@ namespace RainMeadow.Arena.Nightcat
         }
 
 
+        public static float BodyHalfWidthFrac(float yFrac)
+        {
+            if (yFrac <= ShoulderFrac)
+            {
+                return ShaftHalfWidthFrac;
+            }
+            if (yFrac <= WidestFrac)
+            {
+                return Mathf.Lerp(ShaftHalfWidthFrac, BladeHalfWidthFrac, Mathf.InverseLerp(ShoulderFrac, WidestFrac, yFrac));
+            }
+            return Mathf.Lerp(BladeHalfWidthFrac, 0f, Mathf.InverseLerp(WidestFrac, 0.5f, yFrac));
+        }
+
         // behold, the kunai
         public static TriangleMesh MakeKnifeMesh()
         {
@@ -66,15 +89,17 @@ namespace RainMeadow.Arena.Nightcat
             float widestY = shoulder + BladeWidestFrac * BladeLengthFrac * length;
             float bladeHalf = BladeHalfWidthFrac * length;
             float shaftHalf = ShaftHalfWidthFrac * length;
-            var tris = new TriangleMesh.Triangle[]
+            var tris = new TriangleMesh.Triangle[5 + DotSegments];
+            tris[0] = new(0, 1, 2);
+            tris[1] = new(1, 2, 3);
+            tris[2] = new(2, 3, 4);
+            tris[3] = new(3, 4, 5);
+            tris[4] = new(4, 5, 6);
+            for (int i = 0; i < DotSegments; i++)
             {
-                new(0, 1, 2),
-                new(1, 2, 3),
-                new(2, 3, 4),
-                new(3, 4, 5),
-                new(4, 5, 6),
-            };
-            var mesh = new TriangleMesh("Futile_White", tris, false);
+                tris[5 + i] = new(KnifeBodyVertices, KnifeBodyVertices + 1 + i, KnifeBodyVertices + 1 + (i + 1) % DotSegments);
+            }
+            var mesh = new TriangleMesh("Futile_White", tris, true);
             mesh.MoveVertice(0, new Vector2(0f, half));
             mesh.MoveVertice(1, new Vector2(-bladeHalf, widestY));
             mesh.MoveVertice(2, new Vector2(bladeHalf, widestY));
@@ -82,7 +107,30 @@ namespace RainMeadow.Arena.Nightcat
             mesh.MoveVertice(4, new Vector2(shaftHalf, shoulder));
             mesh.MoveVertice(5, new Vector2(-shaftHalf, -half));
             mesh.MoveVertice(6, new Vector2(shaftHalf, -half));
+            var dotCenter = new Vector2(0f, DotCenterFrac * length);
+            float dotRadius = DotRadiusFrac * length;
+            mesh.MoveVertice(KnifeBodyVertices, dotCenter);
+            for (int i = 0; i < DotSegments; i++)
+            {
+                float theta = 2f * Mathf.PI * i / DotSegments;
+                mesh.MoveVertice(KnifeBodyVertices + 1 + i, dotCenter + dotRadius * new Vector2(Mathf.Cos(theta), Mathf.Sin(theta)));
+            }
             return mesh;
+        }
+
+        public static void ColorKnifeMesh(TriangleMesh mesh, Color blade, Color dot, float alpha, int bodyVertices = KnifeBodyVertices)
+        {
+            if (mesh.verticeColors == null)
+            {
+                return;
+            }
+            blade.a = alpha;
+            dot.a = alpha;
+            for (int i = 0; i < mesh.verticeColors.Length; i++)
+            {
+                mesh.verticeColors[i] = i < bodyVertices ? blade : dot;
+            }
+            mesh.Refresh();
         }
 
         // mark bombs for tracking
@@ -99,7 +147,8 @@ namespace RainMeadow.Arena.Nightcat
             On.Spear.InitiateSprites += Spear_InitiateSprites;
             On.Spear.DrawSprites += Spear_DrawSprites;
             On.Player.ThrownSpear += Player_ThrownSpear;
-            On.Spear.HitSomething += Spear_HitSomething;
+            On.Player.Grabability += Player_Grabability;
+            On.Spear.HitSomething += Spear_HitSomething_KunaiNoDamage;
             On.Spear.HitSomethingWithoutStopping += Spear_HitSomethingWithoutStopping;
             PoisonEffects.Apply();
             PoisonCloudVisuals.Apply();
@@ -121,6 +170,19 @@ namespace RainMeadow.Arena.Nightcat
             );
         }
 
+        public static int RadiusPercent()
+        {
+            if (RainMeadow.isArenaMode(out var arena))
+            {
+                return Mathf.Clamp(arena.nightcatPoisonRadius, RadiusMinPct, RadiusMaxPct);
+            }
+            return Mathf.Clamp(
+                RainMeadow.rainMeadowOptions.ArenaNightcatPoisonRadius.Value,
+                RadiusMinPct,
+                RadiusMaxPct
+            );
+        }
+
         public static int CooldownSeconds()
         {
             if (RainMeadow.isArenaMode(out var arena))
@@ -135,6 +197,9 @@ namespace RainMeadow.Arena.Nightcat
         }
 
         public static bool ChangesEnabled => !RainMeadow.isArenaMode(out var arena) || arena.nightcatChangesEnabled;
+
+        // bruh why does the smoke tank frames
+        public static bool SimpleVfx => RainMeadow.isArenaMode(out var arena) && arena.arenaClientSettings?.nightcatSimpleVfx == true;
 
         public static bool IsActiveNightcat(Player p)
         {
@@ -210,6 +275,10 @@ namespace RainMeadow.Arena.Nightcat
 
         private static void Player_Update(On.Player.orig_Update orig, Player self, bool eu)
         {
+            if (TryGetState(self, out var pre) && pre.swallowSwap)
+            {
+                self.swallowAndRegurgitateCounter = 0;
+            }
             orig(self, eu);
             if (!TryGetState(self, out var state))
             {
@@ -218,6 +287,10 @@ namespace RainMeadow.Arena.Nightcat
             if (state.cooldownTicks > 0)
             {
                 state.cooldownTicks--;
+            }
+            if (!self.input[0].pckp)
+            {
+                state.swallowSwap = false;
             }
             UpdateDraw(self, state);
             var online = self.abstractCreature.GetOnlineCreature();
@@ -237,7 +310,7 @@ namespace RainMeadow.Arena.Nightcat
             {
                 return false;
             }
-            if (!p.input[0].pckp || p.FreeHand() == -1 || p.objectInStomach != null)
+            if (!p.input[0].pckp || p.FreeHand() == -1)
             {
                 return false;
             }
@@ -248,7 +321,7 @@ namespace RainMeadow.Arena.Nightcat
                 {
                     continue;
                 }
-                if (p.CanBeSwallowed(held) || (held is IPlayerEdible edible && edible.Edible))
+                if (held is IPlayerEdible edible && edible.Edible)
                 {
                     return false;
                 }
@@ -290,6 +363,8 @@ namespace RainMeadow.Arena.Nightcat
             p.SlugcatGrab(spear, hand);
             spear.PickedUp(p);
             state.StartCooldown(CooldownSeconds());
+            state.swallowSwap = true;
+            p.swallowAndRegurgitateCounter = 0;
         }
 
         private static void PlayerGraphics_Update(On.PlayerGraphics.orig_Update orig, PlayerGraphics self)
@@ -326,6 +401,7 @@ namespace RainMeadow.Arena.Nightcat
             var creatorOnline = p.abstractCreature.GetOnlineCreature();
             mark.data.creator = creatorOnline?.id;
             mark.data.durationSec = DurationSeconds();
+            mark.data.radiusPct = RadiusPercent();
             mark.data.color = KnifeColor(p, creatorOnline);
             markedKnives.Add(apo, mark);
             room.abstractRoom.AddEntity(apo);
@@ -369,7 +445,7 @@ namespace RainMeadow.Arena.Nightcat
             {
                 return;
             }
-            if (!IsNightcatKnife(self.abstractPhysicalObject) || !TryGetKnifeData(self.abstractPhysicalObject, out _))
+            if (!IsNightcatKnife(self.abstractPhysicalObject) || !TryGetKnifeData(self.abstractPhysicalObject, out var data))
             {
                 return;
             }
@@ -379,7 +455,14 @@ namespace RainMeadow.Arena.Nightcat
                 self.reinitiateSpritesOnDraw = true;
             }
             blade.scale = KnifeScale;
-            blade.color = BladeTint;
+            if (blade is TriangleMesh tm)
+            {
+                ColorKnifeMesh(tm, BladeTint, data.color, 1f);
+            }
+            else
+            {
+                blade.color = BladeTint;
+            }
         }
 
         private static void Spear_InitiateSprites(
@@ -404,6 +487,17 @@ namespace RainMeadow.Arena.Nightcat
             self.AddToContainer(sLeaser, rCam, null);
         }
 
+        private static Player.ObjectGrabability Player_Grabability(On.Player.orig_Grabability orig, Player self, PhysicalObject obj)
+        {
+            var result = orig(self, obj);
+            if (result == Player.ObjectGrabability.BigOneHand && obj is Spear && IsNightcatKnife(obj.abstractPhysicalObject))
+            {
+                return Player.ObjectGrabability.OneHand;
+            }
+            return result;
+        }
+
+
         private static void Player_ThrownSpear(On.Player.orig_ThrownSpear orig, Player self, Spear spear)
         {
             orig(self, spear);
@@ -413,12 +507,7 @@ namespace RainMeadow.Arena.Nightcat
             }
         }
 
-        private static bool Spear_HitSomething(
-            On.Spear.orig_HitSomething orig,
-            Spear self,
-            SharedPhysics.CollisionResult result,
-            bool eu
-        )
+        private static bool Spear_HitSomething_KunaiNoDamage(On.Spear.orig_HitSomething orig, Spear self, SharedPhysics.CollisionResult result, bool eu)
         {
             if (result.obj is not Creature || !IsNightcatKnife(self.abstractPhysicalObject))
             {
@@ -477,6 +566,7 @@ namespace RainMeadow.Arena.Nightcat
             Room room,
             Vector2 pos,
             int durationSec,
+            int radiusPct,
             Color color,
             AbstractCreature? creator,
             int rippleLayer,
@@ -484,7 +574,7 @@ namespace RainMeadow.Arena.Nightcat
         )
         {
             int durationTicks = Mathf.Clamp(durationSec, DurationMinSec, DurationMaxSec) * TicksPerSecond;
-            room.AddObject(new PoisonCloud(pos, durationTicks, color, creator, rippleLayer, knifeOwner));
+            room.AddObject(new PoisonCloud(pos, durationTicks, color, creator, rippleLayer, radiusPct, knifeOwner));
             var tint = PoisonCloud.TintFor(color);
             room.AddObject(new Explosion.ExplosionLight(pos, 160f, 1f, 5, tint));
             for (int i = 0; i < 8; i++)
@@ -586,7 +676,7 @@ namespace RainMeadow.Arena.Nightcat
                 }
                 var creatorOnline = data.creator?.FindEntity(true) as OnlineCreature;
                 OnlineCreature? cloudCreator = mark.thrower?.GetOnlineCreature() ?? creatorOnline;
-                SpawnPoisonBurst(room, pos, data.durationSec, data.color, cloudCreator?.creature ?? mark.thrower, apo.rippleLayer, creatorOnline?.creature);
+                SpawnPoisonBurst(room, pos, data.durationSec, data.radiusPct, data.color, cloudCreator?.creature ?? mark.thrower, apo.rippleLayer, creatorOnline?.creature);
                 OnlineEntity? sender = null;
                 if (apo.GetOnlineObject(out var opo) && opo != null)
                 {
@@ -605,6 +695,7 @@ namespace RainMeadow.Arena.Nightcat
                     room.abstractRoom.index,
                     pos,
                     data.durationSec,
+                    data.radiusPct,
                     data.color,
                     apo.rippleLayer
                 );

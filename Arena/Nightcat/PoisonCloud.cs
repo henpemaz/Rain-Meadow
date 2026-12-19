@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using RainMeadow.Arena.ArenaOnlineGameModes.TeamBattle;
 using RWCustom;
 using Smoke;
 using UnityEngine;
@@ -10,7 +11,7 @@ namespace RainMeadow.Arena.Nightcat
         public PoisonCloud cloud;
 
         public PoisonVisionObscurer(PoisonCloud cloud)
-            : base(cloud.pos, NightcatKnife.CloudRadius, NightcatKnife.CloudRadius * 0.6f, 0f, cloud.rippleLayer)
+            : base(cloud.pos, cloud.maxRadius, cloud.maxRadius * 0.6f, 0f, cloud.rippleLayer)
         {
             this.cloud = cloud;
         }
@@ -94,6 +95,70 @@ namespace RainMeadow.Arena.Nightcat
         }
     }
 
+    public class PoisonSimpleGlow : CosmeticSprite
+    {
+        public PoisonCloud cloud;
+        private int lastPuffsSpawned;
+
+        public PoisonSimpleGlow(PoisonCloud cloud)
+        {
+            this.cloud = cloud;
+            pos = cloud.pos;
+            lastPos = pos;
+            lastPuffsSpawned = cloud.PuffsSpawned;
+        }
+
+        public override void Update(bool eu)
+        {
+            base.Update(eu);
+            pos = cloud.pos;
+            if (cloud.slatedForDeletetion)
+            {
+                Destroy();
+            }
+        }
+
+        public override void InitiateSprites(RoomCamera.SpriteLeaser sLeaser, RoomCamera rCam)
+        {
+            sLeaser.sprites = new FSprite[1];
+            sLeaser.sprites[0] = new FSprite("Futile_White") { shader = rCam.game.rainWorld.Shaders["FlatLight"] };
+            AddToContainer(sLeaser, rCam, null);
+        }
+
+        public override void DrawSprites(RoomCamera.SpriteLeaser sLeaser, RoomCamera rCam, float timeStacker, Vector2 camPos)
+        {
+            base.DrawSprites(sLeaser, rCam, timeStacker, camPos);
+            if (sLeaser.sprites == null)
+            {
+                return;
+            }
+            FSprite sprite = sLeaser.sprites[0];
+            if (cloud.PuffsSpawned != lastPuffsSpawned)
+            {
+                lastPuffsSpawned = cloud.PuffsSpawned;
+                sprite.container?.AddChild(sprite);
+            }
+            Vector2 at = pos - camPos;
+            sprite.x = at.x;
+            sprite.y = at.y;
+            float scale = cloud.Radius * 2.4f / 16f;
+            sprite.scaleX = scale;
+            sprite.scaleY = scale;
+            sprite.color = cloud.Tint;
+            sprite.alpha = cloud.Strength * 0.6f;
+        }
+
+        public override void AddToContainer(RoomCamera.SpriteLeaser sLeaser, RoomCamera rCam, FContainer? newContatiner)
+        {
+            newContatiner ??= rCam.ReturnFContainer(PoisonCloudVisuals.PuffLayer);
+            foreach (FSprite sprite in sLeaser.sprites)
+            {
+                sprite.RemoveFromContainer();
+                newContatiner.AddChild(sprite);
+            }
+        }
+    }
+
     public class PoisonCloud : UpdatableAndDeletable
     {
         public const int Emitters = 7;
@@ -104,6 +169,13 @@ namespace RainMeadow.Arena.Nightcat
         public const int PuffFillTicks = 150;
         public const int PuffFadeBoost = 25;
         public const int FadeTicks = 60;
+        public const int GrowTicks = 160;
+        public const int FadeTailTicks = 25;
+        public const float ReachCurve = 0.4f;
+
+
+        // the poison should be less than the smoke for fairness
+        public const float ReachFit = 0.70f;
         public const int CleanupTicks = 120;
 
         public Vector2 pos;
@@ -113,16 +185,21 @@ namespace RainMeadow.Arena.Nightcat
         public AbstractCreature? creator;
         public OnlinePlayer? creatorOwner;
         public AbstractCreature? knifeOwner;
+        public bool hostileThrow;
+        public float maxRadius;
         public int rippleLayer;
         public PoisonVisionObscurer? obscurer;
         public PoisonRadiusRing? ring;
+        public PoisonSimpleGlow? simpleGlow;
+        public readonly bool simpleVfx;
         public BlackHaze[]? hazes;
         public Vector2[]? spots;
         public List<BlackHaze.BigBlackHaze> puffs = new();
         public HashSet<AbstractCreature> reportedRejections = new();
         private int puffsSpawned;
+        public int PuffsSpawned => puffsSpawned;
 
-        public PoisonCloud(Vector2 pos, int durationTicks, Color color, AbstractCreature? creator, int rippleLayer, AbstractCreature? knifeOwner = null)
+        public PoisonCloud(Vector2 pos, int durationTicks, Color color, AbstractCreature? creator, int rippleLayer, int radiusPct, AbstractCreature? knifeOwner = null)
         {
             this.pos = pos;
             this.durationTicks = durationTicks;
@@ -130,8 +207,28 @@ namespace RainMeadow.Arena.Nightcat
             this.creator = creator;
             creatorOwner = creator?.GetOnlineCreature()?.owner;
             this.knifeOwner = knifeOwner;
+            hostileThrow = IsHostileThrow(creator, knifeOwner);
             this.rippleLayer = rippleLayer;
+            maxRadius = NightcatKnife.RadiusFor(radiusPct);
             Tint = TintFor(color);
+            simpleVfx = NightcatKnife.SimpleVfx;
+        }
+
+        private static bool IsHostileThrow(AbstractCreature? creator, AbstractCreature? knifeOwner)
+        {
+            if (creator == null || knifeOwner == null || creator == knifeOwner)
+            {
+                return false;
+            }
+            var thrower = creator.GetOnlineCreature();
+            if (thrower == null || !thrower.isAvatar)
+            {
+                return true;
+            }
+            return !(
+                TeamBattleMode.IsTeamBattleMode(out _)
+                && ArenaHelpers.CheckSameTeam(thrower.owner, knifeOwner.GetOnlineCreature()?.owner)
+            );
         }
 
         public float Strength
@@ -144,7 +241,16 @@ namespace RainMeadow.Arena.Nightcat
             }
         }
 
-        public float Radius => NightcatKnife.CloudRadius * Mathf.Lerp(0.4f, 1f, Strength);
+        // problem: the poison needs to be consistent with the smoke
+        public float Radius
+        {
+            get
+            {
+                float grow = Mathf.Clamp01(age / (float)GrowTicks);
+                float fade = Mathf.Clamp01((durationTicks - FadeTailTicks - age) / (float)(FadeTicks - FadeTailTicks));
+                return maxRadius * ReachFit * Mathf.Pow(Mathf.Min(grow, fade), ReachCurve);
+            }
+        }
 
         public bool Active => age < durationTicks;
 
@@ -169,7 +275,7 @@ namespace RainMeadow.Arena.Nightcat
                 return pos;
             }
             Vector2 dir = Custom.DegToVec(45f + (index - 1) * 360f / (Emitters - 1));
-            for (float reach = NightcatKnife.InkSpread; reach > 20f; reach -= NightcatKnife.InkSpread / 3f)
+            for (float reach = NightcatKnife.InkSpreadFor(maxRadius); reach > 20f; reach -= NightcatKnife.InkSpreadFor(maxRadius) / 3f)
             {
                 Vector2 spot = pos + dir * reach;
                 if (!room.GetTile(spot).Solid)
@@ -203,6 +309,11 @@ namespace RainMeadow.Arena.Nightcat
             for (int i = 0; i < Emitters; i++)
             {
                 SpawnPuff();
+            }
+            if (simpleVfx)
+            {
+                simpleGlow = new PoisonSimpleGlow(this);
+                room.AddObject(simpleGlow);
             }
             obscurer = new PoisonVisionObscurer(this);
             room.AddObject(obscurer);
@@ -265,12 +376,12 @@ namespace RainMeadow.Arena.Nightcat
                 }
                 return;
             }
-            if (age < durationTicks - WispLifeTicks)
+            if (!simpleVfx && age < durationTicks - WispLifeTicks)
             {
                 for (int i = 0; i < WispsPerTick; i++)
                 {
                     hazes[(age * WispsPerTick + i) % Emitters].EmitSmoke(
-                        Custom.RNV() * Mathf.Lerp(8f, 30f, Random.value) * NightcatKnife.InkScale,
+                        Custom.RNV() * Mathf.Lerp(8f, 30f, Random.value) * NightcatKnife.InkScaleFor(maxRadius),
                         1f
                     );
                 }
@@ -305,6 +416,7 @@ namespace RainMeadow.Arena.Nightcat
         {
             obscurer?.Destroy();
             ring?.Destroy();
+            simpleGlow?.Destroy();
             if (hazes != null)
             {
                 for (int i = 0; i < hazes.Length; i++)

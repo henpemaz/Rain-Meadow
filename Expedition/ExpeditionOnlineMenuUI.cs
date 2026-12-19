@@ -219,7 +219,15 @@ namespace RainMeadow
 
             SetupOnlineMenuItens();
             UpdatePlayerList();
+            string draftMessage = ChatTextBox.lastSentMessage;
+            int draftCursorPos = ChatTextBox.cursorPos;
             ResetChatInput();
+            if (chatMenuBox is not null)
+            {
+                ChatTextBox.lastSentMessage = draftMessage;
+                ChatTextBox.cursorPos = draftCursorPos;
+                chatMenuBox.chatTypingBox.UpdateLabel(draftMessage);
+            }
         }
 
         private void SetupSlugcatList()

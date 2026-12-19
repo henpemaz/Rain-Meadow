@@ -104,7 +104,7 @@ namespace RainMeadow.Arena.Nightcat
             float ramp = Mathf.Lerp(lastInRamp, inRamp, timeStacker) * Mathf.Lerp(lastFade, fade, timeStacker);
             float amount = Mathf.Lerp(lastStrength, strength, timeStacker);
             FSprite distort = sLeaser.sprites[0];
-            distort.isVisible = rCam == cam;
+            distort.isVisible = rCam == cam && !RainMeadow.rainMeadowOptions.ReduceScreenDistortion.Value;
             distort.x = size.x / 2f;
             distort.y = size.y / 2f;
             distort.scaleX = size.x / 16f;

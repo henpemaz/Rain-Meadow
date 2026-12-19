@@ -179,8 +179,21 @@ namespace RainMeadow.Arena.Nightcat
             sprite.y = pos.y - camPos.y;
             sprite.rotation = rotation;
             sprite.scale = NightcatKnife.KnifeScale;
-            sprite.color = NightcatKnife.BladeTint;
-            sprite.alpha = Mathf.InverseLerp(0f, EmergeFadeFrac, e);
+            float a = Mathf.InverseLerp(0f, EmergeFadeFrac, e);
+            if (sprite is TriangleMesh tm)
+            {
+                NightcatKnife.ColorKnifeMesh(
+                    tm,
+                    NightcatKnife.BladeTint,
+                    NightcatKnife.KnifeColor(self.player, self.player.abstractCreature.GetOnlineCreature()),
+                    a
+                );
+            }
+            else
+            {
+                sprite.color = NightcatKnife.BladeTint;
+                sprite.alpha = a;
+            }
         }
     }
 }

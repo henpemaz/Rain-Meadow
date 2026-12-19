@@ -19,7 +19,7 @@ namespace RainMeadow
     [BepInPlugin("henpemaz.rainmeadow", "RainMeadow", MeadowVersionStr)]
     public partial class RainMeadow : BaseUnityPlugin
     {
-        public const string MeadowVersionStr = "0.1.16.3";
+        public const string MeadowVersionStr = "0.1.17.2";
         public const string ReleaseUrl = "https://api.github.com/repos/henpemaz/Rain-Meadow/releases/latest";
         public static string NewVersionAvailable = "";
         public static RainMeadow instance;
@@ -266,6 +266,7 @@ namespace RainMeadow
                 ObjectHooks();
                 JollyHooks();
                 ExpeditionHooks();
+                SpecialEventsHooks();
 
                 ExtEnumSync.ApplyHooks();
 

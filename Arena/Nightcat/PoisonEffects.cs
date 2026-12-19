@@ -67,7 +67,7 @@ namespace RainMeadow.Arena.Nightcat
             }
             bool selfTest = NightcatKnife.DebugPoisonSelf
                 && (c.abstractCreature == cloud.creator || c.abstractCreature == cloud.knifeOwner);
-            if ((c.abstractCreature == cloud.creator || c.abstractCreature == cloud.knifeOwner) && !selfTest)
+            if (((c.abstractCreature == cloud.creator && !cloud.hostileThrow) || c.abstractCreature == cloud.knifeOwner) && !selfTest)
             {
                 return "is the cloud creator";
             }
@@ -95,6 +95,7 @@ namespace RainMeadow.Arena.Nightcat
                     if (
                         TeamBattleMode.IsTeamBattleMode(out _)
                         && !arena.friendlyFire
+                        && !cloud.hostileThrow
                         && ArenaHelpers.CheckSameTeam(c.abstractCreature.GetOnlineCreature()?.owner, cloud.creatorOwner)
                     )
                     {
@@ -148,6 +149,7 @@ namespace RainMeadow.Arena.Nightcat
                     updateList[i] is PoisonCloud cloud
                     && !cloud.slatedForDeletetion
                     && cloud.Active
+                    && !cloud.hostileThrow
                     && AnyChunkInside(c, cloud)
                     && (
                         cloud.creator == c.abstractCreature

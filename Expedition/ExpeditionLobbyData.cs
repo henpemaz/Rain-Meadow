@@ -52,12 +52,18 @@ public class ExpeditionLobbyData : StoryLobbyData
 
             if (currentCampaign is not null)
             {
-                if (expeditionGameMode.currentChallengeList is null || expeditionGameMode.currentChallengeList.Count != ExpeditionData.allChallengeLists[currentCampaign].Count)
+                if (!ExpeditionData.allChallengeLists.TryGetValue(currentCampaign, out List<Challenge> campaignChallenges))
                 {
-                    expeditionGameMode.challengeListStrings = ExpeditionData.allChallengeLists[currentCampaign].Select(x => x.ToString()).ToList();
+                    campaignChallenges = new List<Challenge>();
+                    ExpeditionData.allChallengeLists[currentCampaign] = campaignChallenges;
+                }
+
+                if (expeditionGameMode.currentChallengeList is null || expeditionGameMode.currentChallengeList.Count != campaignChallenges.Count)
+                {
+                    expeditionGameMode.challengeListStrings = campaignChallenges.Select(x => x.ToString()).ToList();
 
                     List<ChallengeState> challengeStateList = new List<ChallengeState>();
-                    foreach (Challenge challenge in ExpeditionData.allChallengeLists[currentCampaign])
+                    foreach (Challenge challenge in campaignChallenges)
                     {
                         challengeStateList.Add(GetChallengeState(challenge));
                     }
@@ -67,7 +73,7 @@ public class ExpeditionLobbyData : StoryLobbyData
                 {
                     for (int i = 0; i < expeditionGameMode.challengeListStrings.Count; i++)
                     {
-                        var challenge = ExpeditionData.allChallengeLists[currentCampaign][i];
+                        var challenge = campaignChallenges[i];
                         if (expeditionGameMode.challengeListStrings[i] == challenge.ToString()) continue;
                         
                         expeditionGameMode.currentChallengeList[i] = GetChallengeState(challenge);
@@ -83,7 +89,7 @@ public class ExpeditionLobbyData : StoryLobbyData
             }
 
             selectedSlugcat = expeditionGameMode.slugcatCampaingSelected;
-            currentChallengeList = new DynamicOrderedStates<ChallengeState>(expeditionGameMode.currentChallengeList.ToList());
+            currentChallengeList = new DynamicOrderedStates<ChallengeState>(expeditionGameMode.currentChallengeList?.ToList() ?? new List<ChallengeState>());
             activeUnlocks = expeditionGameMode.activeUnlocks;
             activeMission = ExpeditionData.activeMission;
             earnedPassages = ExpeditionData.earnedPassages;
@@ -153,6 +159,7 @@ public class ExpeditionLobbyData : StoryLobbyData
 
                     currentChallengeList.list[i].ReadTo(ref challenge);
                     challenges[i] = challenge;
+                    RainMeadow.EnsureChallengeDescription(challenge);
 
                     if (expedition.challengeListStrings[i] == challenge.ToString()) continue;
 

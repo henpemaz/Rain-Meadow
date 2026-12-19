@@ -109,6 +109,66 @@ namespace RainMeadow
         }
 
         [RPCMethod]
+        public static void CycleEnded(bool malnourished, bool fromWarpPoint, string? denPos, string? warpPointTarget, bool[] completed, string? winState)
+        {
+            if (!(RWCustom.Custom.rainWorld.processManager.currentMainLoop is RainWorldGame game && game.manager.upcomingProcess is null)) return;
+
+            if (RainMeadow.isExpeditionMode(out var em) && completed is not null && Expedition.ExpeditionData.challengeList is not null)
+            {
+                for (int i = 0; i < completed.Length && i < Expedition.ExpeditionData.challengeList.Count; i++)
+                {
+                    if (!completed[i]) continue;
+                    if (em.isChallengeCompleted is not null && i < em.isChallengeCompleted.Length) em.isChallengeCompleted[i] = true;
+                    Expedition.ExpeditionData.challengeList[i].completed = true;
+                }
+            }
+            var storyMode = RainMeadow.isStoryMode(out var winStory) ? winStory : null;
+            if (storyMode is not null) storyMode.hostWinState = winState;
+            try
+            {
+                GoToWinScreen(malnourished, fromWarpPoint, denPos, warpPointTarget);
+            }
+            finally
+            {
+                if (storyMode is not null) storyMode.hostWinState = null;
+            }
+        }
+
+        [RPCMethod]
+        public static void SessionDiet(RPCEvent rpc, bool ateAnything, bool vegetarian, bool carnivorous, bool peaceful)
+        {
+            if (!RainMeadow.isStoryMode(out var story) || !OnlineManager.lobby.isOwner || rpc.from.hasLeft) return;
+            var entry = story.sessionRecords.Get(rpc.from);
+            entry.ateAnything |= ateAnything;
+            entry.vegetarian &= vegetarian;
+            entry.carnivorous &= carnivorous;
+            entry.peaceful &= peaceful;
+        }
+
+        [RPCMethod]
+        public static void SessionPearl(RPCEvent rpc, string pearlType)
+        {
+            if (!RainMeadow.isStoryMode(out var story) || !OnlineManager.lobby.isOwner || rpc.from.hasLeft) return;
+            if (string.IsNullOrEmpty(pearlType)) return;
+            story.sessionRecords.Get(rpc.from).pearls.Add(pearlType);
+        }
+
+        [RPCMethod]
+        public static void SessionKill(RPCEvent rpc, OnlineEntity.EntityId id, string creatureType, int intData, bool lizard)
+        {
+            if (!RainMeadow.isStoryMode(out var story) || !OnlineManager.lobby.isOwner || rpc.from.hasLeft) return;
+            if (id is null || string.IsNullOrEmpty(creatureType)) return;
+            story.sessionRecords.Get(rpc.from).kills[id] = new StorySessionRecords.Kill { creatureType = creatureType, intData = intData, lizard = lizard };
+        }
+
+        [RPCMethod]
+        public static void SessionFeast(RPCEvent rpc, int[] feast)
+        {
+            if (!RainMeadow.isStoryMode(out var story) || rpc.from.hasLeft || feast is null) return;
+            story.ReceiveFeast(rpc.from, feast);
+        }
+
+        [RPCMethod]
         public static void GoToStarveScreen(string? denPos)
         {
             if (!(RWCustom.Custom.rainWorld.processManager.currentMainLoop is RainWorldGame game && game.manager.upcomingProcess is null)) return;

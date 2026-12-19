@@ -160,6 +160,7 @@ namespace RainMeadow
         public float artiStunDistanceMult = RainMeadow.rainMeadowOptions.ArtificerStunDistanceMult.Value;
         public int watcherCamoTimer = RainMeadow.rainMeadowOptions.ArenaWatcherCamoTimer.Value;
         public int nightcatPoisonDuration = RainMeadow.rainMeadowOptions.ArenaNightcatPoisonDuration.Value;
+        public int nightcatPoisonRadius = RainMeadow.rainMeadowOptions.ArenaNightcatPoisonRadius.Value;
         public int nightcatBombCooldown = RainMeadow.rainMeadowOptions.ArenaNightcatBombCooldown.Value;
         public bool nightcatChangesEnabled = RainMeadow.rainMeadowOptions.ArenaNightcatChanges.Value;
         public int watcherRippleLevel = RainMeadow.rainMeadowOptions.ArenaWatcherRippleLevel.Value;

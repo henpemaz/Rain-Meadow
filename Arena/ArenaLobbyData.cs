@@ -80,6 +80,9 @@ namespace RainMeadow
             public int nightcatPoisonDuration;
 
             [OnlineField(group = "arenaSetup")]
+            public int nightcatPoisonRadius;
+
+            [OnlineField(group = "arenaSetup")]
             public int nightcatBombCooldown;
 
             [OnlineField(group = "arenaSetup")]
@@ -316,6 +319,7 @@ namespace RainMeadow
                 saintAscendanceTimer = arenaOnline.arenaSaintAscendanceTimer;
                 watcherCamoLimit = arenaOnline.watcherCamoTimer;
                 nightcatPoisonDuration = arenaOnline.nightcatPoisonDuration;
+                nightcatPoisonRadius = arenaOnline.nightcatPoisonRadius;
                 nightcatBombCooldown = arenaOnline.nightcatBombCooldown;
                 nightcatChangesEnabled = arenaOnline.nightcatChangesEnabled;
                 watcherRippleLevel = arenaOnline.watcherRippleLevel;
@@ -443,6 +447,7 @@ namespace RainMeadow
                 arenaOnline.arenaSaintAscendanceTimer = saintAscendanceTimer;
                 arenaOnline.watcherCamoTimer = watcherCamoLimit;
                 arenaOnline.nightcatPoisonDuration = nightcatPoisonDuration;
+                arenaOnline.nightcatPoisonRadius = nightcatPoisonRadius;
                 arenaOnline.nightcatBombCooldown = nightcatBombCooldown;
                 arenaOnline.nightcatChangesEnabled = nightcatChangesEnabled;
                 arenaOnline.watcherRippleLevel = watcherRippleLevel;

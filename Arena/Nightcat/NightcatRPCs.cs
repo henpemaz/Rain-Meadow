@@ -13,6 +13,7 @@ namespace RainMeadow.Arena.Nightcat
             int roomIndex,
             Vector2 pos,
             int durationSec,
+            int radiusPct,
             Color color,
             int rippleLayer
         )
@@ -26,7 +27,7 @@ namespace RainMeadow.Arena.Nightcat
             {
                 return;
             }
-            NightcatKnife.SpawnPoisonBurst(room, pos, durationSec, color, creator?.creature, rippleLayer, knifeOwner?.creature);
+            NightcatKnife.SpawnPoisonBurst(room, pos, durationSec, radiusPct, color, creator?.creature, rippleLayer, knifeOwner?.creature);
         }
     }
 }

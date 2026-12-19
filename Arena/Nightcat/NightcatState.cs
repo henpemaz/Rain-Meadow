@@ -7,6 +7,7 @@ namespace RainMeadow.Arena.Nightcat
         public int cooldownTicks;
         public int cooldownTotal;
         public int drawTicks;
+        public bool swallowSwap;
 
         public bool Ready => cooldownTicks == 0;
 

@@ -24,6 +24,7 @@ namespace RainMeadow.UI.Components
                 sliderDefaultIsDown = true,
                 buttonHeight = 20,
                 buttonSpacing = 3,
+                cullHiddenRows = true,
                 SetTextAnchor = RainMeadow.rainMeadowOptions.ChatTextDownscroll.Value 
                     ? ButtonScroller.TextAnchor.Bottom 
                     : ButtonScroller.TextAnchor.Top
@@ -69,6 +70,7 @@ namespace RainMeadow.UI.Components
         {
             bool setNewScrollPosToLatest = messageScroller.IsAtBoundary(ScrollSystem.Direction.Bottom);
             messageScroller.AddButtons(GetMessageLabels(user, message));
+            messageScroller.TrimOldestRows(200, 50);
             if (setNewScrollPosToLatest) messageScroller.MoveToBoundary(ScrollSystem.Direction.Bottom, true);
         }
         public AlignedMenuLabel[] GetMessageLabels(string user, string message)

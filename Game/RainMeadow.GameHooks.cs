@@ -676,7 +676,7 @@ namespace RainMeadow
                 ChatTextBox.InvokeShutDownChat();
                 if (RMOverlayHUDMenu.GetOverlay()?.chatHud is ChatHud chatHud && !chatHud.showChatLog)
                 {
-                    chatHud.ShutDownChatLog();
+                    chatHud.HideChatLog();
                 }
             }
             if (OnlineManager.lobby != null)

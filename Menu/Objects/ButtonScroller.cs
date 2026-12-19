@@ -17,6 +17,7 @@ namespace RainMeadow
     public class ButtonScroller : RectangularMenuObject, Slider.ISliderOwner, IPLEASEUPDATEME, IScrollObjectHolder
     {
         public bool sliderDefaultIsDown, greyOutWhenNoScroll, isScrolling, buttonsDirty, lastButtonsDirty;
+        public bool cullHiddenRows;
         public float desiredScrollOffset, scrollOffset, floatScrollSpeed, scrollSliderValue, scrollSliderValueCap
             , maxScrollSpeed = 1.2f, scrollSliderCapLerp = 0.02f, scrollSliderCapTick = 0.05f;
         public Slider scrollSlider;
@@ -256,6 +257,21 @@ namespace RainMeadow
             DownScrollOffset = Mathf.Clamp(DownScrollOffset, 0, MaxDownScroll);
             if (constrainImmediately)
                 ActualScrollOffset = DownScrollOffset;
+        }
+        public int TrimOldestRows(int maxRows, int slack)
+        {
+            if (buttons.Count <= maxRows + slack) return 0;
+            int removed = buttons.Count - maxRows;
+            for (int i = 0; i < removed; i++)
+                RemoveButton(0, false);
+            if (gridSystem.ScrollStartsFromTop)
+            {
+                DownScrollOffset = Mathf.Max(0, DownScrollOffset - removed);
+                ActualScrollOffset = Mathf.Max(0, ActualScrollOffset - removed);
+            }
+            ConstrainScroll();
+            buttonsDirty = true;
+            return removed;
         }
         public List<T> GetSpecificButtons<T>() where T : MenuObject
         {

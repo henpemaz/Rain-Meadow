@@ -379,14 +379,56 @@
 				"w": 24,
 				"h": 24
 			}
+		},
+		"night_face.png": {
+			"frame": {
+				"x": 96,
+				"y": 72,
+				"w": 24,
+				"h": 24
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 24,
+				"h": 24
+			},
+			"sourceSize": {
+				"w": 24,
+				"h": 24
+			}
+		},
+		"night_dead_face.png": {
+			"frame": {
+				"x": 0,
+				"y": 96,
+				"w": 24,
+				"h": 24
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 24,
+				"h": 24
+			},
+			"sourceSize": {
+				"w": 24,
+				"h": 24
+			}
 		}
 	},
 	"meta": {
-		"app": "https://goofybox-studios.github.io/tools/texture_packer",
-		"image": "slugicons",
+		"app": "https://github.com/piskelapp/piskel/",
+		"version": "1.0",
+		"image": "slugicons.png",
+		"format": "RGBA8888",
 		"size": {
 			"w": 120,
-			"h": 96
+			"h": 120
 		}
 	}
 }
