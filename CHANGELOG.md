@@ -29,6 +29,7 @@
 - Fixed FireEgg visuals
 - Fixed Jellyfish sometimes stunning the thrower on other player's screens causing it to appear deactivated.
 - Fixed synced ExtEnum added mid-game leading to crashes
+- Fixed Rain Meadow failing to start when capes.txt is missing from the mod folder, as in a build from source
 
 ## Expedition
 - Added Expedition! Thanks @r3nsen!

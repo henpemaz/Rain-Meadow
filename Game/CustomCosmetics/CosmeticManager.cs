@@ -228,8 +228,8 @@ namespace RainMeadow
                     string commithashlocal = string.Empty;
                     if (File.Exists(cape_hash_file)) commithashlocal = File.ReadAllText(cape_hash_file);
 
-                    // Only download the new capes when the hashes don't match.
-                    if (commithash != commithashlocal)
+                    // Only download the new capes when the hashes don't match, or the local file is missing.
+                    if (commithash != commithashlocal || !File.Exists(capes_txt))
                     {
                         RainMeadow.Debug("Local hash doesn't match, downloading remote.");
                         using (FileStream stream = File.Create(cape_hash_file))
@@ -244,6 +244,8 @@ namespace RainMeadow
                         {
                             writer.WriteLine(response);
                         }
+
+                        ParseAvailableCosmetics();
                     }
                 }
             }
@@ -257,8 +259,12 @@ namespace RainMeadow
         static public void ParseAvailableCosmetics()
         {
             entries.Clear();
+            cape_cache = new();
             var capes_txt = Path.Combine(ModManager.GetModById("henpemaz_rainmeadow").path, "capes.txt");
             RainMeadow.DebugMe();
+
+            // A build from source has no capes.txt until FetchCosmetics downloads it.
+            if (!File.Exists(capes_txt)) return;
 
             // process capes from file.
             using (FileStream capefile = File.OpenRead(capes_txt))
