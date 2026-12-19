@@ -1,3 +1,7 @@
+# Release 1.17.2
+## Expedition
+- Fixes a number of critical errors with Expedition
+
 # Release 1.17.1
 ## Arena
 - Fixed Amoeba mirroring
