@@ -84,50 +84,6 @@ namespace RainMeadow
         }
 
         [RPCMethod]
-        public static void CycleEnded(bool malnourished, bool fromWarpPoint, string? denPos, string? warpPointTarget, bool[] completed)
-        {
-            if (!(RWCustom.Custom.rainWorld.processManager.currentMainLoop is RainWorldGame game && game.manager.upcomingProcess is null)) return;
-
-            if (RainMeadow.isExpeditionMode(out var em) && completed is not null && ExpeditionData.challengeList is not null)
-            {
-                for (int i = 0; i < completed.Length && i < ExpeditionData.challengeList.Count; i++)
-                {
-                    if (!completed[i]) continue;
-                    if (em.isChallengeCompleted is not null && i < em.isChallengeCompleted.Length) em.isChallengeCompleted[i] = true;
-                    ExpeditionData.challengeList[i].completed = true;
-                }
-            }
-            StoryRPCs.GoToWinScreen(malnourished, fromWarpPoint, denPos, warpPointTarget);
-        }
-
-        [RPCMethod]
-        public static void SessionDiet(RPCEvent rpc, bool ateAnything, bool vegetarian, bool carnivorous, bool peaceful)
-        {
-            if (!RainMeadow.isExpeditionMode(out var em) || !OnlineManager.lobby.isOwner || rpc.from.hasLeft) return;
-            var entry = em.sessionRecords.Get(rpc.from);
-            entry.ateAnything |= ateAnything;
-            entry.vegetarian &= vegetarian;
-            entry.carnivorous &= carnivorous;
-            entry.peaceful &= peaceful;
-        }
-
-        [RPCMethod]
-        public static void SessionPearl(RPCEvent rpc, string pearlType)
-        {
-            if (!RainMeadow.isExpeditionMode(out var em) || !OnlineManager.lobby.isOwner || rpc.from.hasLeft) return;
-            if (string.IsNullOrEmpty(pearlType)) return;
-            em.sessionRecords.Get(rpc.from).pearls.Add(pearlType);
-        }
-
-        [RPCMethod]
-        public static void SessionKill(RPCEvent rpc, OnlineEntity.EntityId id, string creatureType, int intData, bool lizard)
-        {
-            if (!RainMeadow.isExpeditionMode(out var em) || !OnlineManager.lobby.isOwner || rpc.from.hasLeft) return;
-            if (id is null || string.IsNullOrEmpty(creatureType)) return;
-            em.sessionRecords.Get(rpc.from).kills[id] = new ExpeditionSessionRecords.Kill { creatureType = creatureType, intData = intData, lizard = lizard };
-        }
-
-        [RPCMethod]
         public static void SlowTimePerk()
         {
             if (!(RWCustom.Custom.rainWorld.processManager.currentMainLoop is RainWorldGame)) return;

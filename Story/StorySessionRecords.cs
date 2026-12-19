@@ -5,7 +5,7 @@ using System.Reflection;
 namespace RainMeadow
 {
     // welp, this is going to be terrifying
-    public class ExpeditionSessionRecords
+    public class StorySessionRecords
     {
         public struct Kill
         {
@@ -22,6 +22,7 @@ namespace RainMeadow
             public bool peaceful = true;
             public HashSet<string> pearls = new();
             public Dictionary<OnlineEntity.EntityId, Kill> kills = new();
+            public int[]? feast;
         }
 
         // copy the playersession record so we can merge and pray nothing breaks
@@ -49,6 +50,40 @@ namespace RainMeadow
         {
             entries.Clear();
             hostKills.Clear();
+        }
+
+        public static int[]? GetFeast(RainWorldGame game)
+        {
+            if (!ModManager.MSC || game.session is not StoryGameSession session) return null;
+            if (game.StoryCharacter != MoreSlugcats.MoreSlugcatsEnums.SlugcatStatsName.Gourmand) return null;
+            var tracker = session.saveState?.deathPersistentSaveData?.winState?.GetTracker(MoreSlugcats.MoreSlugcatsEnums.EndgameID.Gourmand, true);
+            return (tracker as WinState.GourFeastTracker)?.currentCycleProgress;
+        }
+
+        public static void FillFeast(int[] target, int[] source)
+        {
+            for (int i = 0; i < target.Length && i < source.Length; i++)
+            {
+                if (target[i] <= 0 && source[i] > 0) target[i] = source[i];
+            }
+        }
+
+        public static bool FeastHasNew(int[] feast, int[]? known)
+        {
+            if (known is null) return true;
+            for (int i = 0; i < feast.Length; i++)
+            {
+                if (feast[i] > 0 && (i >= known.Length || known[i] <= 0)) return true;
+            }
+            return false;
+        }
+
+        public void FillFeastFromEntries(int[] target)
+        {
+            foreach (var entry in entries.Values)
+            {
+                if (entry.feast is not null) FillFeast(target, entry.feast);
+            }
         }
 
         public PlayerSessionRecord[]? BuildMerged(PlayerSessionRecord[] original)
@@ -108,6 +143,59 @@ namespace RainMeadow
             var merged = (PlayerSessionRecord[])original.Clone();
             merged[index] = copy;
             return merged;
+        }
+
+        public static void ApplyHostWinState(WinState local, string hostString)
+        {
+            var host = new WinState();
+            host.FromString(hostString);
+
+            var seen = new HashSet<string>();
+            foreach (var hostTracker in new List<WinState.EndgameTracker>(host.endgameTrackers))
+            {
+                if (hostTracker is null) continue;
+                seen.Add(hostTracker.ID.value);
+                var localTracker = local.GetTracker(hostTracker.ID, true);
+                if (localTracker is null) continue;
+                CopyTracker(hostTracker, localTracker);
+            }
+
+            foreach (var localTracker in new List<WinState.EndgameTracker>(local.endgameTrackers))
+            {
+                if (localTracker is null || seen.Contains(localTracker.ID.value)) continue;
+                var fresh = WinState.CreateAndAddTracker(localTracker.ID, null);
+                if (fresh is null) continue;
+                CopyTracker(fresh, localTracker);
+            }
+        }
+
+        private static void CopyTracker(WinState.EndgameTracker source, WinState.EndgameTracker target)
+        {
+            switch (source)
+            {
+                case WinState.IntegerTracker sourceInt when target is WinState.IntegerTracker targetInt:
+                    targetInt.progress = sourceInt.progress;
+                    break;
+                case WinState.FloatTracker sourceFloat when target is WinState.FloatTracker targetFloat:
+                    targetFloat.progress = sourceFloat.progress;
+                    break;
+                case WinState.BoolArrayTracker sourceBools when target is WinState.BoolArrayTracker targetBools:
+                    if (sourceBools.progress is null || targetBools.progress is null) return;
+                    Array.Copy(sourceBools.progress, targetBools.progress, Math.Min(sourceBools.progress.Length, targetBools.progress.Length));
+                    break;
+                case WinState.ListTracker sourceList when target is WinState.ListTracker targetList:
+                    targetList.myList = new List<int>(sourceList.myList ?? new List<int>());
+                    break;
+                case WinState.GourFeastTracker sourceFeast when target is WinState.GourFeastTracker targetFeast:
+                    if (sourceFeast.progress is null || targetFeast.progress is null) return;
+                    Array.Copy(sourceFeast.progress, targetFeast.progress, Math.Min(sourceFeast.progress.Length, targetFeast.progress.Length));
+                    if (sourceFeast.currentCycleProgress is null || targetFeast.currentCycleProgress is null) break;
+                    Array.Copy(sourceFeast.currentCycleProgress, targetFeast.currentCycleProgress, Math.Min(sourceFeast.currentCycleProgress.Length, targetFeast.currentCycleProgress.Length));
+                    break;
+                default:
+                    return;
+            }
+            target.consumed = source.consumed;
         }
 
         private static bool HostHasKill(PlayerSessionRecord[] records, EntityID id)

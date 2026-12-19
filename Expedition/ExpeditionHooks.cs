@@ -29,8 +29,6 @@ namespace RainMeadow
             IL.Expedition.PinChallenge.Update += PinChallenge_Update;
             IL.RainWorldGame.Update += RainWorldGame_Update_GetChallengeIndex;
             IL.PlayerSessionRecord.AddKill += PlayerSessionRecord_AddKill_GetChallengeIndex;
-            On.PlayerSessionRecord.AddKill += PlayerSessionRecord_AddKill_SendToHost;
-            On.WinState.CycleCompleted += WinState_CycleCompleted_MergeRecords;
 
             IL.ProcessManager.PreSwitchMainProcess += ProcessManager_PreSwitchMainProcess;
 
@@ -738,61 +736,6 @@ namespace RainMeadow
             catch (Exception e)
             {
                 Error($"Error while IL hooking : {e}");
-            }
-        }
-
-        private void PlayerSessionRecord_AddKill_SendToHost(On.PlayerSessionRecord.orig_AddKill orig, PlayerSessionRecord self, Creature victim)
-        {
-            int before = self.kills.Count;
-            orig(self, victim);
-
-            if (self.kills.Count <= before || OnlineManager.lobby is null || !isExpeditionMode(out var em)) return;
-
-            try
-            {
-                if (victim?.abstractCreature?.GetOnlineCreature() is OnlineCreature oc)
-                {
-                    if (OnlineManager.lobby.isOwner) em.sessionRecords.hostKills.Add(oc.id);
-                    else em.SendSessionKill(self.kills[self.kills.Count - 1], oc.id);
-                }
-            }
-            catch (Exception e)
-            {
-                Error($"Error sending session kill : {e}");
-            }
-        }
-
-        private void WinState_CycleCompleted_MergeRecords(On.WinState.orig_CycleCompleted orig, WinState self, RainWorldGame game)
-        {
-            StoryGameSession? session = null;
-            PlayerSessionRecord[]? original = null;
-
-            try
-            {
-                if (OnlineManager.lobby is not null && OnlineManager.lobby.isOwner && isExpeditionMode(out var em)
-                    && game.session is StoryGameSession storySession && storySession.playerSessionRecords != null)
-                {
-                    var merged = em.sessionRecords.BuildMerged(storySession.playerSessionRecords);
-                    if (merged != null)
-                    {
-                        original = storySession.playerSessionRecords;
-                        session = storySession;
-                        storySession.playerSessionRecords = merged;
-                    }
-                }
-            }
-            catch (Exception e)
-            {
-                Error($"Error merging session records : {e}");
-            }
-
-            try
-            {
-                orig(self, game);
-            }
-            finally
-            {
-                if (session != null && original != null) session.playerSessionRecords = original;
             }
         }
 
