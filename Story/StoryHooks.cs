@@ -1600,6 +1600,37 @@ namespace RainMeadow
                 self.GetStorySession.importantWarpPointTransferedEntities.Clear();
                 self.GetStorySession.saveState.importantTransferEntitiesAfterWarpPointSave.Clear();
                 string? lastWarpPoint = storyGameMode.myLastWarp?.ToString();
+                if (OnlineManager.lobby.isOwner && isExpeditionMode(out _))
+                {
+                    string? lastDenPos = storyGameMode.myLastDenPos;
+                    if (fromWarpPoint)
+                    { // reset gate status
+                        storyGameMode.changedRegions = false;
+                        storyGameMode.readyForTransition = StoryGameMode.ReadyForTransition.Closed;
+                    }
+                    try
+                    {
+                        orig(self, malnourished, fromWarpPoint);
+                    }
+                    finally
+                    {
+                        bool[] completed;
+                        try
+                        {
+                            completed = Expedition.ExpeditionData.challengeList.Select(x => x.completed).ToArray();
+                        }
+                        catch (Exception ex)
+                        {
+                            Logger.LogError(ex);
+                            completed = new bool[0];
+                        }
+                        foreach (var player in OnlineManager.players)
+                        {
+                            if (!player.isMe) player.InvokeOnceRPC(ExpeditionRPC.CycleEnded, malnourished, fromWarpPoint, lastDenPos!, lastWarpPoint!, completed);
+                        }
+                    }
+                    return;
+                }
                 if (OnlineManager.lobby.isOwner)
                 {
                     foreach (var player in OnlineManager.players)

@@ -12,7 +12,7 @@ namespace RainMeadow
         private ExpeditionGameMode expeditionGameMode;        
         private MenuLabel? lobbyLabel, slugcatLabel;
         private bool isCurrentCampaignInitiallyNull = false;
-        private bool updatingStats, onlineFirstTimeLoad;
+        private bool onlineFirstTimeLoad;
 
         public ExpeditionOnlineMenu(ProcessManager manager) : base(manager)
         {
@@ -82,24 +82,12 @@ namespace RainMeadow
                 ChatTextBox.blockInput = true;
             }
 
-            if (OnlineManager.lobby is not null)
-            {
-                if (characterSelect is not null && characterSelect.waitForSaveData)
-                {
-                    updatingStats = true;
-                }
-                else if (updatingStats)
-                {                 
-                    updatingStats = false;
-                    if (chatMenuBox is not null) ResetChatInput();
-                }
-            }
-
             base.Update();
 
             if (!onlineFirstTimeLoad && firstTimeLoad)
             {
                 onlineFirstTimeLoad = true;
+                if (OnlineManager.lobby?.isOwner == false) expeditionGameMode.firstsetup = true;
                 _currentPage = currentPage;
                 SetupOnlineMenuItens();
                 UpdatePlayerList();
@@ -335,7 +323,6 @@ namespace RainMeadow
             if (manager.rainWorld.progression.loadInProgress) return;
                 
             firstTimeCampaingSet = true;
-            updatingStats = true;
 
             expeditionGameMode.currentCampaign = campaign;            
             RainMeadow.Debug($"{campaign} selected");

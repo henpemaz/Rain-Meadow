@@ -201,17 +201,23 @@ namespace RainMeadow
             if (!proceedPastWait)
                 droppedThisTransition.Clear(); // fresh transition
 
-            for (int i = arenaOnline.arenaSittingOnlineOrder.Count - 1; i >= 0; i--)
-            {
-                ushort lobbyId = arenaOnline.arenaSittingOnlineOrder[i];
-                if (ArenaHelpers.FindOnlinePlayerByLobbyId(lobbyId) is null
-                    || arenaOnline.playersQuitMidRound.Contains(lobbyId))
-                {
-                    arenaOnline.arenaSittingOnlineOrder.RemoveAt(i);
-                }
-            }
+            bool isLastLevel = self.currentLevel + 1 >= arenaOnline.playList.Count
+                && !self.gameTypeSetup.repeatSingleLevelForever;
 
-            arenaOnline.playersQuitMidRound.Clear();
+            if (!isLastLevel)
+            {
+                for (int i = arenaOnline.arenaSittingOnlineOrder.Count - 1; i >= 0; i--)
+                {
+                    ushort lobbyId = arenaOnline.arenaSittingOnlineOrder[i];
+                    if (ArenaHelpers.FindOnlinePlayerByLobbyId(lobbyId) is null
+                        || arenaOnline.playersQuitMidRound.Contains(lobbyId))
+                    {
+                        arenaOnline.arenaSittingOnlineOrder.RemoveAt(i);
+                    }
+                }
+
+                arenaOnline.playersQuitMidRound.Clear();
+            }
 
             if (RoomSession.map.TryGetValue(abstractRoom, out var roomSession))
             {
