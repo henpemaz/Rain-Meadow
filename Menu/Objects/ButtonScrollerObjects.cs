@@ -43,7 +43,7 @@ namespace RainMeadow.UI.Components
         public bool Host => hostIcon != null;
         public UsernameMenuLabel(Menu.Menu menu, MenuObject owner, string text, Vector2 pos, Vector2 size, bool bigText, FTextParams txtParams = null) : base(menu, owner, text, pos, size, bigText, txtParams)
         {
-            if (OnlineManager.lobby.owner.id.GetPersonaName() == text)
+            if (OnlineManager.lobby?.owner?.id.GetPersonaName() == text)
             {
                 hostIcon = new FSprite("ChieftainA")
                 {
