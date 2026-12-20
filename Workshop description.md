@@ -74,5 +74,5 @@ niacdoial..........LAN          Silvyger.......Arena              Capt. Redstone
 Vigaro.........Menus            BitiLope...........Story          Pudgy Turtle...Story
 ddemile............Modsync      UO.............Story, Arena       Saddest............UI, Chat
 notchoc........Story            phanie_............Illustration   Timbits........UI, Menus
-Zedreus............UI, Story    EdEnStonne.........Arena
+Zedreus............UI, Story    EdEnStonne.........Arena          r3nsen.........Expedition
 ```
