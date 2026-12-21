@@ -21,7 +21,7 @@ namespace RainMeadow
         [OnlineFieldHalf(group = "setup")]
         float headLength; // needed cause can somethimes be diferent, and when diferent this makes heads to be buggy        
         
-        [OnlineFieldHalf]
+        [OnlineFieldVector(normPrecision: NormPrecision.UnitVector)]
         Vector2 currentDirection;
 
         public RealizedStowawayState() { }

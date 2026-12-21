@@ -15,11 +15,11 @@ public class RealizedBigNeedleWormState : RealizedCreatureState
     BodyChunkRef? impaleChunk;
     [OnlineFieldHalf(nullable = true)]
     Vector2? stuckInWallPos;
-    [OnlineFieldHalf]
+    [OnlineFieldVector(normPrecision: NormPrecision.UnitVector)]
     Vector2 stuckDir;
-    [OnlineFieldHalf(group = "counters")]
+    [OnlineFieldBoundedFloat(0, 1, group = "counters")]
     float attackReady;
-    [OnlineFieldHalf(group = "counters")]
+    [OnlineFieldBoundedFloat(0, 1, group = "counters")]
     float chargingAttack;
     public RealizedBigNeedleWormState() { }
 
