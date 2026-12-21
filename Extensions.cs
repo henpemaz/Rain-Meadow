@@ -546,9 +546,9 @@ namespace RainMeadow
                 TryParallelStitchBind(listList[0], listList[listList.Count - 1], areRows, areColumns);
             }
         }
-        public static bool IsDictionary(this Type type, out Type? dictInterface)
+        public static bool IsDictionary(this Type type, out Type dictInterface)
         {
-            dictInterface = null;
+            dictInterface = null!;
 
             if (type.IsGenericType && type.GetGenericTypeDefinition() == typeof(Dictionary<,>))
             {
@@ -569,19 +569,47 @@ namespace RainMeadow
 
             return false;
         }
-        public static bool EqualHalf(this float? f1, float? f2)
-            => f1 is null 
-                ? f2 is null 
-                : f2 is not null && EqualHalf((float)f1, (float)f2);
-        public static bool EqualHalf(this float f1, float f2)
-            => Mathf.FloatToHalf(f1) == Mathf.FloatToHalf(f2);
-        public static bool EqualHalf(this Vector2? v1, Vector2? v2)
-            => v1 is null 
-                ? v2 is null 
-                : v2 is not null && EqualHalf((Vector2)v1, (Vector2)v2);
-        public static bool EqualHalf(this Vector2 v1, Vector2 v2)
-            => Mathf.FloatToHalf(v1.x) == Mathf.FloatToHalf(v2.x)
-                && Mathf.FloatToHalf(v1.y) == Mathf.FloatToHalf(v2.y);
+        public static bool IsEnumerable(this Type type, out Type enumerableInterface)
+        {
+            enumerableInterface = null!;
+
+            if (type.IsGenericType && type.GetGenericTypeDefinition() == typeof(IEnumerable<>))
+            {
+                enumerableInterface = type;
+                return true;
+            }
+            else
+            {
+                foreach (var i in type.GetInterfaces())
+                {
+                    if (i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IEnumerable<>))
+                    {
+                        enumerableInterface = i;
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
+        public static bool SequenceEqualByMethod<TSource>(this IEnumerable<TSource> first, IEnumerable<TSource> second, Func<TSource, TSource, bool> matchPredicate)
+        {
+            if (first is null || second is null) return false;
+            if (matchPredicate is null) throw new ArgumentNullException(nameof(matchPredicate) +  " is null!");
+            if (first.Count() != second.Count()) return false; // the counts are making the MoveNext checks technically redundant.
+            
+            IEnumerator<TSource> en1 = first.GetEnumerator();
+            IEnumerator<TSource> en2 = second.GetEnumerator();
+
+            while (en1.MoveNext() && en2.MoveNext()) // should stop at the same time, just making both move
+            {
+                // if (!en2.MoveNext()) return false; // second smaller than first
+                if (!matchPredicate(en1.Current, en2.Current)) return false; // custom check
+            }
+
+            // return !en2.MoveNext(); // false if first smaller than second
+            return true;
+        }
 
         // TryTranslate to menu too
         public static bool TryTranslate(this Menu.Menu menu, string text, out string trad)
