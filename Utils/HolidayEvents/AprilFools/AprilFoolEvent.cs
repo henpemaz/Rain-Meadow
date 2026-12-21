@@ -129,7 +129,8 @@ namespace RainMeadow
                 return aprilMessages[result].GetNested(this);
             }
 
-            public void SpawnSnails(Room room, ShortcutHandler.ShortCutVessel shortCutVessel)
+            // it's never used?
+            public static void SpawnSnails(Room room, ShortcutHandler.ShortCutVessel shortCutVessel)
             {
                 AbstractCreature bringTheSnails = new AbstractCreature(
                     room.world,
@@ -142,9 +143,8 @@ namespace RainMeadow
                 bringTheSnails.Realize();
                 bringTheSnails.realizedCreature.PlaceInRoom(room);
 
-                room.world.GetResource().ApoEnteringWorld(bringTheSnails);
-                room.abstractRoom.GetResource()
-                    ?.ApoEnteringRoom(bringTheSnails, bringTheSnails.pos);
+                room.world.GetResource()?.ApoEnteringWorld(bringTheSnails);
+                room.abstractRoom.GetResource()?.ApoEnteringRoom(bringTheSnails, bringTheSnails.pos);
             }
 
             public void UpdateSlotsButton(
