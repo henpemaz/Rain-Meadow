@@ -316,7 +316,7 @@ Press on the button to open/close the slugcat selection list|Нажми на к�
 ///Экспедиция
 RETRY<LINE>EXPEDITION|ПОВТОРИТЬ<LINE>ЭКСПЕДИЦИЮ
 ABANDON|ЗАБРОСИТЬ
-Expedition mod needs to be enabled on remix|Экспедиция должна быть включена в Ремиксе
+Expedition mod needs to be enabled on remix|Экспедиция должна быть включена в ремикс
 Story lobby is null! Exiting...|Режим Истории пуст! Выхожу...
 
 ///Режим Арены
@@ -494,7 +494,7 @@ Team Settings|Настройки команд
 TEAM|КОМАНДА
 Team Lerp Color:|Сила цвета команды:
 How much do you want team color to show on players? From 0 to 1|Как сильно влияет цвет команды на цвет игроков? От 0 до 1
-You cant color without Remix on!|Нельзя менять цвет без включенного Remix!
+You cant color without Remix on!|Нельзя менять цвет без включенного Ремикс!
 Waiting|Ожидание
 Prepare for combat,|Приготовься к бою,
 Prepare for war,|Приготовься к войне,
@@ -944,6 +944,7 @@ number|номер
 
 //События
 Rain Meadow Anniversary|Годовщина Rain Meadow
+A new cosmetic color for Playtesters is available in Remix|Новый цвет-косметика доступен для Тестировщиков в Ремикс
 April Fool's!|Первое апреля!
 COINS:|МОНЕТ:
 YOU ARE POOR|ТЫ НИЩИЙ
@@ -971,7 +972,10 @@ Explosive Spear|Взрывное Копьё
 Scavenger Bomb|Бомба Мусорщиков
 Joke Rifle|Винтовка Шуток
 Meadow Coin|Meadow Монета
+Santa Hat|Шляпа Санты
+Free|Беспл.
 Rainbow Cape|Радужный плащ
+Golden Skin|Золотая Кожа
 Silver|Серебряный
 Gold|Золотой
 Days remaining|Осталось дней
