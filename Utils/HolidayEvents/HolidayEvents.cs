@@ -9,68 +9,60 @@ namespace RainMeadow
     {
         public class Event
         {
-            public string Name;
-            public int StartMonth;
-            public int StartDay;
-            public int EndDay;
-            public int DaysRemaining => EndDay - DateTime.UtcNow.Day;
+            public virtual DateTime? FirstEventDate { get; set; }
 
+            public virtual int StartMonth { get; set; }
+            public virtual int StartDay { get; set; }
+            public virtual int EndDay { get; set; }
+
+            public int DaysRemaining => EndDay - DateTime.UtcNow.Day;
             public bool IsActive =>
                 DateTime.UtcNow.Month == StartMonth
                 && DateTime.UtcNow.Day >= StartDay
                 && DateTime.UtcNow.Day <= EndDay;
 
-            public virtual void UpdateLoginMessage(Menu.Menu self)
+            public virtual string Name { get; set; } = "";
+
+            public virtual bool CanShowLoginMessage() => true;
+
+            public virtual string GenerateMessage()
             {
-                int chanceToShowMessage = UnityEngine.Random.Range(0, 11);
-                if (chanceToShowMessage < 7 && RainMeadow.rainMeadowOptions.MeadowCoins.Value > 0)
+                string m0 = Translate("Special event:");
+                string m2 = Translate("Event days remaining:");
+
+                string name = Name;
+                if (FirstEventDate is not null)
                 {
-                    return;
+                    int yearsSince = DateTime.UtcNow.Year - FirstEventDate.Value.Year;
+                    name += $" {Translate("#")} {yearsSince}";
                 }
-                string m1 = self.Translate("Special event");
-                string m2 = self.Translate("Days remaining");
 
-                string message = $"{m1} {Name} {m2} {DaysRemaining}";
-
-                self.manager.ShowDialog(CreateDialogNotify(self, message));
-
+                return $"{m0} {name}!<LINE>{m2} {DaysRemaining}".Replace("<LINE>", "\r\n");
             }
 
-            public virtual DialogNotify CreateDialogNotify(
-                Menu.Menu self,
-                string message,
-                string okText = null
-            )
+            public virtual void UpdateLoginMessage(Menu.Menu self) => self.manager.ShowDialog(CreateDialogNotify(self, GenerateMessage()));
+
+            public virtual DialogNotify CreateDialogNotify(Menu.Menu self, string message, string? okText = null, Action? onOK = null)
             {
-                DialogNotify dialog = new DialogNotify(message, self.manager, null);
+                DialogNotify dialog = new(message, self.manager, onOK);
                 dialog.okButton.size = new Vector2(100f, 30f);
+                if (okText is not null) dialog.okButton.menuLabel.text = okText;
                 dialog.pos = new Vector2(dialog.size.x * 0.5f, 0);
                 return dialog;
             }
 
-
+            public string Translate(string text) => Utils.Translate(text);
         }
 
-        private static readonly Event[] AllEvents = { AprilFoolsEvent, AnniversaryEvent };
+        private static readonly Event[] AllEvents = [ AprilFoolsEvent, AnniversaryEvent ];
         public static bool IsSpecialEvent => AllEvents.Any(e => e.IsActive);
         public static bool EventsActiveInLobby => OnlineManager.lobby != null && OnlineManager.lobby.eventGags;
 
-        public static Event? GetActiveEvent()
-        {
-            return AllEvents.FirstOrDefault(e => e.IsActive);
-        }
+        public static Event? GetActiveEvent() => AllEvents.FirstOrDefault(e => e.IsActive);
 
-        public static T? GetActiveEvent<T>() where T : Event
-        {
-            return AllEvents.OfType<T>().FirstOrDefault(e => e.IsActive);
-        }
+        public static T? GetActiveEvent<T>() where T : Event => AllEvents.OfType<T>().FirstOrDefault(e => e.IsActive);
 
-
-        public static bool EventActiveInLobby<T>() where T : Event
-        {
-            return EventActiveInLobby<T>(out _);
-        }
-
+        public static bool EventActiveInLobby<T>() where T : Event => EventActiveInLobby<T>(out _);
 
         public static bool EventActiveInLobby<T>(out T? activeevent) where T : Event
         {
@@ -112,7 +104,7 @@ namespace RainMeadow
                 return;
             }
 
-            SpecialEvents.LoadElement("meadowcoin");
+            LoadElement("meadowcoin");
             sLeaser.sprites = new FSprite[3];
             sLeaser.sprites[0] = new FSprite("meadowcoin");
             sLeaser.sprites[0].color = Color.yellow;
@@ -125,6 +117,7 @@ namespace RainMeadow
 
         public static void GainedMeadowCoin(int coinsEarned)
         {
+            RainMeadow.Info($"You've gained {coinsEarned} Meadow Coins!");
             RainMeadow.rainMeadowOptions.MeadowCoins.Value += coinsEarned;
             RainMeadow.rainMeadowOptions.config.Save();
         }
@@ -138,6 +131,7 @@ namespace RainMeadow
         {
             if (CanSpendMeadowCoin(coinsSpent))
             {
+                RainMeadow.Info($"You've spent {coinsSpent} Meadow Coins!");
                 RainMeadow.rainMeadowOptions.MeadowCoins.Value -= coinsSpent;
                 RainMeadow.rainMeadowOptions.config.Save();
                 return true;
