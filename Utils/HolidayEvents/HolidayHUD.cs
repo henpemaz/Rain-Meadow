@@ -17,6 +17,7 @@ namespace RainMeadow
 
         public List<HolidayItemButton> storeItemList = new();
         public MenuLabel meadowCoinValue;
+        public int prevMeadowCoinCount;
 
         public class HolidayItemButton : BaseStoreButton
         {
@@ -34,7 +35,9 @@ namespace RainMeadow
 
             public override void UpdateText()
             {
-                this.menuLabel.text = (permanentPurchase?.Value ?? false) ? $"{itemName} : Free" : $"{itemName}: ¤{cost}";
+                string translatedName = menu.Translate(itemName);
+                string translatedCost = (permanentPurchase?.Value ?? false) ? menu.Translate("Free") : menu.Translate("¤<COUNT>").Replace("<COUNT>", cost.ToString());
+                this.menuLabel.text =  $"{translatedName} : {translatedCost}";
             }
 
             protected override void OnButtonClick() => Store.HandlePurchase(this);
@@ -45,7 +48,7 @@ namespace RainMeadow
             SpecialEvents.LoadElement("meadowcoin");
 
             this.container.AddChild(new FSprite("meadowcoin") { x = pos.x + 30, y = pos.y + 15, scale = 0.10f, color = Color.yellow });
-            meadowCoinValue = new MenuLabel(this, pages[0], this.Translate($"¤{RainMeadow.rainMeadowOptions.MeadowCoins.Value}"), new Vector2(pos.x + 15, pos.y), new Vector2(110, 30), true);
+            meadowCoinValue = new MenuLabel(this, pages[0], "¤", new Vector2(pos.x + 15, pos.y), new Vector2(110, 30), true);
             pages[0].subObjects.Add(meadowCoinValue);
 
             List<(string, int, Configurable<bool>?)> storeItems;
@@ -79,6 +82,8 @@ namespace RainMeadow
                 Vector2 buttonPos = new Vector2(pos.x, pos.y - 38 - (i * 40));
                 storeItemList.Add(new HolidayItemButton(this, pages[0], buttonPos, storeItems[i].Item1, storeItems[i].Item2, storeItems[i].Item3));
             }
+
+            Update();
         }
 
         protected override void FinalizeObjectSpawn(AbstractPhysicalObject desiredObject)
@@ -152,16 +157,17 @@ namespace RainMeadow
         public override void Update()
         {
             base.Update();
-            if (meadowCoinValue != null)
+
+            int meadowCoinCount = RainMeadow.rainMeadowOptions.MeadowCoins.Value;
+            if (meadowCoinValue != null && meadowCoinCount != prevMeadowCoinCount)
             {
-                meadowCoinValue.text = $"¤{RainMeadow.rainMeadowOptions.MeadowCoins.Value}";
+                prevMeadowCoinCount = meadowCoinCount;
+                meadowCoinValue.text = Translate("¤<COUNT>").Replace("<COUNT>", meadowCoinCount.ToString());
             }
 
             foreach (var btn in storeItemList)
             {
-                btn.buttonBehav.greyedOut = me != null
-                    ? (btn.permanentPurchase?.Value == true ? false : RainMeadow.rainMeadowOptions.MeadowCoins.Value < btn.cost)
-                    : true;
+                btn.buttonBehav.greyedOut = me == null || (btn.permanentPurchase?.Value != true && RainMeadow.rainMeadowOptions.MeadowCoins.Value < btn.cost);
             }
         }
     }

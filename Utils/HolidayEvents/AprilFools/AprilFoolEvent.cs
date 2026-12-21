@@ -47,12 +47,14 @@ namespace RainMeadow
                         {
                             Check = e => RainMeadow.rainMeadowOptions.MeadowCoins.Value > 0,
                             Message = e => e.Translate("Game Over! Try again?").Replace("<LINE>", "\r\n"),
-                            Answer = e => $"{e.Translate("Coins remaining:").Replace("<LINE>", "\r\n")} {RainMeadow.rainMeadowOptions.MeadowCoins.Value - 1}",
+                            Answer = e => $"{e.Translate("Coins remaining:")} {e.Translate("¤<COUNT>")
+                                .Replace("<COUNT>", (RainMeadow.rainMeadowOptions.MeadowCoins.Value - 1).ToString())}",
                             ManualTranslate = true
                         }
                     ],
-                    Message = e => "You need more Meadow Coins to play this game",
-                    Answer = e => "Take ¤10 Meadow Coins",
+                    Message = e => e.Translate("You need more Meadow Coins to play this game").Replace("<LINE>", "\r\n"),
+                    Answer = e => e.Translate("Take ¤<COUNT> Meadow Coins").Replace("<COUNT>", "10"),
+                    ManualTranslate = true,
                     OnAccept = () => GainedMeadowCoin(10)
                 },
                 new() // 1
@@ -112,7 +114,7 @@ namespace RainMeadow
                 
                 string message = variant.Message(this);
                 string answer = variant.Answer(this);
-                if (variant.ManualTranslate is not false)
+                if (variant.ManualTranslate is not true)
                 {
                     message = self.Translate(message).Replace("<LINE>", "\r\n");
                     answer = self.Translate(answer).Replace("<LINE>", "\r\n");
@@ -147,22 +149,15 @@ namespace RainMeadow
                 room.abstractRoom.GetResource()?.ApoEnteringRoom(bringTheSnails, bringTheSnails.pos);
             }
 
-            public void UpdateSlotsButton(
-                ButtonScroller.ScrollerButton continueButton,
-                ProcessManager manager
-            )
+            public static void UpdateSlotsButton(ButtonScroller.ScrollerButton continueButton)
             {
-                if (RainMeadow.rainMeadowOptions.MeadowCoins.Value <= 0)
-                {
-                    continueButton.buttonBehav.greyedOut = true;
-                }
-                string m0 = continueButton.menu.Translate("COINS:");
-                continueButton.menuLabel.text =
-                    RainMeadow.rainMeadowOptions.MeadowCoins.Value > 0
-                        ? continueButton.menu.Translate(
-                            $"{m0} ¤{RainMeadow.rainMeadowOptions.MeadowCoins.Value}"
-                        )
-                        : continueButton.menu.Translate("YOU ARE POOR");
+                bool isPoor = RainMeadow.rainMeadowOptions.MeadowCoins.Value <= 0;
+                continueButton.buttonBehav.greyedOut = isPoor;
+                
+                continueButton.menuLabel.text = isPoor
+                    ? continueButton.menu.Translate("YOU ARE POOR")
+                    : continueButton.menu.Translate("COINS:") + " " + continueButton.menu.Translate("¤<COUNT>")
+                        .Replace("<COUNT>", RainMeadow.rainMeadowOptions.MeadowCoins.Value.ToString());
             }
         }
     }

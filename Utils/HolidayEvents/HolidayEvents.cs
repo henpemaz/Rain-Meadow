@@ -34,7 +34,7 @@ namespace RainMeadow
                 if (FirstEventDate is not null)
                 {
                     int yearsSince = DateTime.UtcNow.Year - FirstEventDate.Value.Year;
-                    name += $" {Translate("#")} {yearsSince}";
+                    name += $" {Translate("#<COUNT>").Replace("<COUNT>", yearsSince.ToString())}";
                 }
 
                 return $"{m0} {name}!<LINE>{m2} {DaysRemaining}".Replace("<LINE>", "\r\n");
@@ -64,10 +64,12 @@ namespace RainMeadow
 
         public static bool EventActiveInLobby<T>() where T : Event => EventActiveInLobby<T>(out _);
 
-        public static bool EventActiveInLobby<T>(out T? activeevent) where T : Event
+        public static bool EventActiveInLobby<T>(out T activeevent) where T : Event
         {
-            activeevent = GetActiveEvent<T>();
-            return activeevent is not null && EventsActiveInLobby;
+            activeevent = null!;
+            if (EventsActiveInLobby is false) return false;
+            activeevent = GetActiveEvent<T>()!;
+            return activeevent is not null;
         }
 
 

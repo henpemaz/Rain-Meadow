@@ -816,7 +816,7 @@ That crash was probably your fault|Ce crash était sûrement de ta faute
 Rain Meadow definitely failed to start|Rain Meadow a carrément planté
 Rain Meadow servers will go offline soon for maintenance|Les servers de Rain Meadow vont bientôt s'éteindre pour maintenance
 Would you like to erase all save progress?|Voulez-vous effacer toute votre progression ? 
-Take ¤10 Meadow Coins|Prenez ¤10 Pièces Meadow
+Take ¤<COUNT> Meadow Coins|Prenez ¤<COUNT> Pièces Meadow
 Coins remaining:|Pièces restantes :
 wawa|wawa
 Good.|Parfait.
