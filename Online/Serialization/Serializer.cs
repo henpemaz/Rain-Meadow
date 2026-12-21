@@ -287,10 +287,11 @@ namespace RainMeadow
             toPlayer.statesWritten = toPlayer.OutgoingStates.Count > 0; // something is being written, record for debug
 
             RainMeadow.Trace($"Writing {toPlayer.OutgoingStates.Count} states");
+            StateProfiler.Instance?.ResetSize();
             while (toPlayer.OutgoingStates.Count > 0)
             {
                 var s = toPlayer.OutgoingStates.Dequeue();
-                StateProfiler.Instance?.Push(s.state.GetType());
+                StateProfiler.Instance?.PushTime(s.state.GetType());
                 if (WriteState(s.state))
                 {
                     RainMeadow.Trace($"{s.state} sent");
@@ -301,7 +302,7 @@ namespace RainMeadow
                     RainMeadow.Error($"State overflow writing to player {toPlayer}, {s.state} not sent");
                     s.Failed();
                 }
-                StateProfiler.Instance?.Pop(s.state.GetType());
+                StateProfiler.Instance?.PopTime(s.state.GetType());
             }
 
             EndWriteStates();
