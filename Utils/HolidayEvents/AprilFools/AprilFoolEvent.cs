@@ -99,12 +99,8 @@ namespace RainMeadow
             public override bool CanShowLoginMessage()
             {
                 if (!base.CanShowLoginMessage()) return false;
-
-                int chanceToShowMessage = new System.Random().Next(0, 11); // time dependent seed.
-                if (chanceToShowMessage > 5 && RainMeadow.rainMeadowOptions.MeadowCoins.Value > 0)
-                {
-                    return false;
-                }
+                if (RainMeadow.rainMeadowOptions.MeadowCoins.Value <= 0) return true;
+                if (new Random().NextDouble() <= 0.545) return true; // time dependent seed.
                 return true;
             }
             

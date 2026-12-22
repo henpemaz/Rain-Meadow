@@ -16,7 +16,13 @@ namespace RainMeadow
 
             public override string Name => Translate("Rain Meadow Anniversary");
 
-            public override string GenerateMessage() => base.GenerateMessage() + "\r\n" + Translate("A new cosmetic color for Playtesters is available in Remix").Replace("<LINE>", "\r\n");
+            public override string GenerateMessage()
+            {
+                string message = base.GenerateMessage();
+                if (CosmeticManager.AvailableCosmetics(OnlineManager.mePlayer.id).Count > 0) message += "\r\n" + Translate("A new cosmetic color for Playtesters is available in Remix").Replace("<LINE>", "\r\n");
+                message += "\r\n" + Translate("You can encounter ??? during the event").Replace("<LINE>", "\r\n");
+                return message;
+            }
             
             public override bool CanShowLoginMessage()
             {

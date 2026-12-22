@@ -945,6 +945,7 @@ number|номер
 //События
 Rain Meadow Anniversary|Годовщина Rain Meadow
 A new cosmetic color for Playtesters is available in Remix|Новый цвет-косметика доступен для Тестировщиков в Ремикс
+You can encounter ??? during the event|Вы можете встретить ??? в течении этого события
 April Fool's!|Первое апреля!
 COINS:|МОНЕТ:
 YOU ARE POOR|ТЫ НИЩИЙ

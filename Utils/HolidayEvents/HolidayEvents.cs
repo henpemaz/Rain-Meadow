@@ -44,7 +44,9 @@ namespace RainMeadow
 
             public virtual DialogNotify CreateDialogNotify(Menu.Menu self, string message, string? okText = null, Action? onOK = null)
             {
-                DialogNotify dialog = new(message, self.manager, onOK);
+                Vector2 size = new(478.1f, 75.200005f);
+                size.y += message.Count(c => c == '\n') * 20;
+                DialogNotify dialog = new(message, size, self.manager, onOK);
                 dialog.okButton.size = new Vector2(100f, 30f);
                 if (okText is not null) dialog.okButton.menuLabel.text = okText;
                 dialog.pos = new Vector2(dialog.size.x * 0.5f, 0);
