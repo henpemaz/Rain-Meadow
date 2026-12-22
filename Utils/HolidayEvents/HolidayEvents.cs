@@ -23,37 +23,64 @@ namespace RainMeadow
 
             public virtual string Name { get; set; } = "";
 
-            public virtual bool CanShowLoginMessage() => true;
+            internal Menu.Menu menu = null!; // set on UpdateLoginMessage, removed on OnDialogAnswer
 
             public virtual string GenerateMessage()
             {
                 string m0 = Translate("Special event:");
                 string m2 = Translate("Event days remaining:");
 
-                string name = Name;
+                string translatedName = Translate(Name);
                 if (FirstEventDate is not null)
                 {
                     int yearsSince = DateTime.UtcNow.Year - FirstEventDate.Value.Year;
-                    name += $" {Translate("#<COUNT>").Replace("<COUNT>", yearsSince.ToString())}";
+                    translatedName += $" {Translate("#<COUNT>").Replace("<COUNT>", yearsSince.ToString())}";
                 }
 
-                return $"{m0} {name}!<LINE>{m2} {DaysRemaining}".Replace("<LINE>", "\r\n");
+                return $"{m0} {translatedName}!\r\n{m2} {DaysRemaining}";
             }
 
-            public virtual void UpdateLoginMessage(Menu.Menu self) => self.manager.ShowDialog(CreateDialogNotify(self, GenerateMessage()));
+            public virtual string? GenerateAnswer() => null;
 
-            public virtual DialogNotify CreateDialogNotify(Menu.Menu self, string message, string? okText = null, Action? onOK = null)
+            public virtual bool CanShowLoginMessage()
+            {
+                if (RainMeadow.rainMeadowOptions.MeadowCoins.Value <= 0) return true;
+                return false;
+            }
+
+            public virtual void UpdateLoginMessage(Menu.Menu _menu)
+            {
+                menu = _menu;
+                menu.manager.ShowDialog(CreateDialogNotify(menu, GenerateMessage(), GenerateAnswer()));
+            }
+
+            // just like OnOK
+            public virtual void OnDialogAnswer()
+            {
+                menu = null!;
+            }
+
+            public DialogNotify CreateDialogNotify(Menu.Menu menu, string message, string? okText = null)
             {
                 Vector2 size = new(478.1f, 75.200005f);
                 size.y += message.Count(c => c == '\n') * 20;
-                DialogNotify dialog = new(message, size, self.manager, onOK);
+
+                DialogNotify dialog = new(message, size, menu.manager, OnDialogAnswer);
                 dialog.okButton.size = new Vector2(100f, 30f);
                 if (okText is not null) dialog.okButton.menuLabel.text = okText;
                 dialog.pos = new Vector2(dialog.size.x * 0.5f, 0);
                 return dialog;
             }
 
-            public string Translate(string text) => Utils.Translate(text);
+            public string Translate(string text)
+            {
+                if (menu is null)
+                {
+                    RainMeadow.Warn($"This shouldn't be possible, but text \"{text}\" didn't translate");
+                    return text;
+                }
+                return menu.Translate(text).Replace("<LINE>", "\r\n");
+            }
         }
 
         private static readonly Event[] AllEvents = [ AprilFoolsEvent, AnniversaryEvent ];
@@ -135,13 +162,19 @@ namespace RainMeadow
         {
             if (CanSpendMeadowCoin(coinsSpent))
             {
-                RainMeadow.Info($"You've spent {coinsSpent} Meadow Coins!");
-                RainMeadow.rainMeadowOptions.MeadowCoins.Value -= coinsSpent;
-                RainMeadow.rainMeadowOptions.config.Save();
+                TakeAwayMeadowCoin(coinsSpent);
                 return true;
             }
+            else RainMeadow.Info($"You've out of Meadow Coins to spend {coinsSpent} of them!");
 
             return false;
+        }
+
+        public static void TakeAwayMeadowCoin(int coinsTaken)
+        {
+            RainMeadow.Info($"You've lost {coinsTaken} Meadow Coins!");
+            RainMeadow.rainMeadowOptions.MeadowCoins.Value -= coinsTaken;
+            RainMeadow.rainMeadowOptions.config.Save();
         }
 
         public static void PlayMeadowCoinSound(Menu.Menu menu)

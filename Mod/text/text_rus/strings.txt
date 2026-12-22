@@ -248,7 +248,7 @@ Error|Ошибка
 Lobby Joining Timeout (seconds)|Тайм-аут входа в Лобби (сек)
 Lobby Joining Extra Info|Время ожидания входа в Лобби
 Global Mute|Глобальное отключение звука
-solid|солидный
+solid|сплошной
 
 
 ///Игра
@@ -944,7 +944,7 @@ number|номер
 
 //События
 Rain Meadow Anniversary|Годовщина Rain Meadow
-A new cosmetic color for Playtesters is available in Remix|Новый цвет-косметика доступен для Тестировщиков в Ремикс
+A new cosmetic color for Playtesters is available in Remix|Новый цвет-косметика уже доступна для Тестировщиков в Ремикс
 You can encounter ??? during the event|Вы можете встретить ??? в течении этого события
 April Fool's!|Первое апреля!
 COINS:|МОНЕТ:

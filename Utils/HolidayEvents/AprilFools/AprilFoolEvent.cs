@@ -13,7 +13,7 @@ namespace RainMeadow
             public override int StartDay => 1;
             public override int EndDay => 7;
 
-            public override string Name => Translate("April Fool's!");
+            public override string Name => "April Fool's!";
 
             public class AprilVariant
             {
@@ -37,7 +37,7 @@ namespace RainMeadow
                     return this;
                 }
             }
-            
+
             private static List<AprilVariant> aprilMessages =
             [
                 new() // 0
@@ -46,13 +46,13 @@ namespace RainMeadow
                         new()
                         {
                             Check = e => RainMeadow.rainMeadowOptions.MeadowCoins.Value > 0,
-                            Message = e => e.Translate("Game Over! Try again?").Replace("<LINE>", "\r\n"),
+                            Message = e => e.Translate("Game Over! Try again?"),
                             Answer = e => $"{e.Translate("Coins remaining:")} {e.Translate("¤<COUNT>")
                                 .Replace("<COUNT>", (RainMeadow.rainMeadowOptions.MeadowCoins.Value - 1).ToString())}",
                             ManualTranslate = true
                         }
                     ],
-                    Message = e => e.Translate("You need more Meadow Coins to play this game").Replace("<LINE>", "\r\n"),
+                    Message = e => e.Translate("You need more Meadow Coins to play this game"),
                     Answer = e => e.Translate("Take ¤<COUNT> Meadow Coins").Replace("<COUNT>", "10"),
                     ManualTranslate = true,
                     OnAccept = () => GainedMeadowCoin(10)
@@ -95,34 +95,50 @@ namespace RainMeadow
                     Message = e => "Let the greed consume you"
                 }
             ];
+
+            private AprilVariant? chosenVariant;
+            
+            public override string GenerateMessage()
+            {
+                string message = base.GenerateMessage();
+                if (chosenVariant?.Message is null) return message;
+                message += "\n" + chosenVariant.Message(this);
+                if (chosenVariant.ManualTranslate is not true) Translate(message);
+                return message;
+            }
+
+            public override string? GenerateAnswer()
+            {
+                if (chosenVariant?.Answer is null) return null;
+                var answer = chosenVariant.Answer(this);
+                if (chosenVariant.ManualTranslate is not true) Translate(answer);
+                return answer;
+            }
             
             public override bool CanShowLoginMessage()
             {
-                if (!base.CanShowLoginMessage()) return false;
-                if (RainMeadow.rainMeadowOptions.MeadowCoins.Value <= 0) return true;
-                if (new Random().NextDouble() <= 0.545) return true; // time dependent seed.
-                return true;
+                if (new Random().NextDouble() > 0.545) return false; // time dependent seed.
+                return base.CanShowLoginMessage();
             }
-            
-            public override void UpdateLoginMessage(Menu.Menu self)
+
+            public override void UpdateLoginMessage(Menu.Menu menu)
             {
-                AprilVariant variant = PickVariant();
-                
-                string message = variant.Message(this);
-                string answer = variant.Answer(this);
-                if (variant.ManualTranslate is not true)
-                {
-                    message = self.Translate(message).Replace("<LINE>", "\r\n");
-                    answer = self.Translate(answer).Replace("<LINE>", "\r\n");
-                }
-                
-                self.manager.ShowDialog(CreateDialogNotify(self, message, answer, variant.OnAccept));
+                chosenVariant = PickVariant();
+                base.UpdateLoginMessage(menu);
+            }
+
+            // 
+            public override void OnDialogAnswer()
+            {
+                if (chosenVariant?.OnAccept is not null) chosenVariant.OnAccept();
+                chosenVariant = null;
+                base.OnDialogAnswer();
             }
             
             private AprilVariant PickVariant()
             {
-                int result = new System.Random().Next(aprilMessages.Count);
-                if (result == 0) RainMeadow.rainMeadowOptions.MeadowCoins.Value--;
+                int result = new Random().Next(aprilMessages.Count);
+                if (result == 0) TakeAwayMeadowCoin(1);
                 else if (RainMeadow.rainMeadowOptions.MeadowCoins.Value <= 0) result = 0;
                 return aprilMessages[result].GetNested(this);
             }
