@@ -23,12 +23,6 @@ namespace RainMeadow
                 message += "\r\n" + Translate("You can encounter ??? during the event");
                 return message;
             }
-            
-            public override bool CanShowLoginMessage()
-            {
-                if (UnityEngine.Random.Range(0f, 1f) <= 0.545) return true;
-                return base.CanShowLoginMessage();
-            }
         }
     }
 }

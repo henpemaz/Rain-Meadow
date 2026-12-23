@@ -15,6 +15,8 @@ namespace RainMeadow
 
             public override string Name => "April Fool's!";
 
+            public override bool NotifIsEvil => true;
+
             public class AprilVariant
             {
                 public Func<Event, string> Message { get; set; } = e => "Message";
@@ -100,25 +102,27 @@ namespace RainMeadow
             
             public override string GenerateMessage()
             {
-                string message = base.GenerateMessage();
+                string message = wasAcknowledged ? "\r\n" + base.GenerateMessage() : "";
                 if (chosenVariant?.Message is null) return message;
-                message += "\n" + chosenVariant.Message(this);
-                if (chosenVariant.ManualTranslate is not true) Translate(message);
-                return message;
+                string variantMessage = chosenVariant.Message(this);
+                if (chosenVariant.ManualTranslate is not true) variantMessage = Translate(variantMessage);
+                message += "\r\n" + variantMessage;
+                return message.Substring(2);
             }
 
             public override string? GenerateAnswer()
             {
                 if (chosenVariant?.Answer is null) return null;
                 var answer = chosenVariant.Answer(this);
-                if (chosenVariant.ManualTranslate is not true) Translate(answer);
+                if (chosenVariant.ManualTranslate is not true) answer = Translate(answer);
                 return answer;
             }
             
             public override bool CanShowLoginMessage()
             {
-                if (new Random().NextDouble() > 0.545) return false; // time dependent seed.
-                return base.CanShowLoginMessage();
+                if (RainMeadow.rainMeadowOptions.MeadowCoins.Value <= 0) return true;
+                if (base.CanShowLoginMessage() is false) return false;
+                return UnityEngine.Random.Range(0f, 1f) <= 0.545; // time dependent seed.
             }
 
             public override void UpdateLoginMessage(Menu.Menu menu)

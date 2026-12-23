@@ -9,11 +9,11 @@ namespace RainMeadow
     {
         public class Event
         {
-            public virtual DateTime? FirstEventDate { get; set; }
+            public virtual DateTime? FirstEventDate { get; }
 
-            public virtual int StartMonth { get; set; }
-            public virtual int StartDay { get; set; }
-            public virtual int EndDay { get; set; }
+            public virtual int StartMonth { get; }
+            public virtual int StartDay { get; }
+            public virtual int EndDay { get; }
 
             public int DaysRemaining => EndDay - DateTime.UtcNow.Day;
             public bool IsActive =>
@@ -21,9 +21,12 @@ namespace RainMeadow
                 && DateTime.UtcNow.Day >= StartDay
                 && DateTime.UtcNow.Day <= EndDay;
 
-            public virtual string Name { get; set; } = "";
+            public virtual string Name { get; } = "";
 
+            public virtual bool NotifIsEvil { get; } = false;
+            
             internal Menu.Menu menu = null!; // set on UpdateLoginMessage, removed on OnDialogAnswer
+            public bool wasAcknowledged = false;
 
             public virtual string GenerateMessage()
             {
@@ -44,8 +47,9 @@ namespace RainMeadow
 
             public virtual bool CanShowLoginMessage()
             {
-                if (RainMeadow.rainMeadowOptions.MeadowCoins.Value <= 0) return true;
-                return false;
+                if (NotifIsEvil is true) return true;
+                if (wasAcknowledged is true && NotifIsEvil is false) return false;
+                return true;
             }
 
             public virtual void UpdateLoginMessage(Menu.Menu _menu)
@@ -57,6 +61,7 @@ namespace RainMeadow
             // just like OnOK
             public virtual void OnDialogAnswer()
             {
+                wasAcknowledged = true;
                 menu = null!;
             }
 
@@ -165,7 +170,7 @@ namespace RainMeadow
                 TakeAwayMeadowCoin(coinsSpent);
                 return true;
             }
-            else RainMeadow.Info($"You've out of Meadow Coins to spend {coinsSpent} of them!");
+            else RainMeadow.Info($"You're out of Meadow Coins to spend {coinsSpent} of them!");
 
             return false;
         }
