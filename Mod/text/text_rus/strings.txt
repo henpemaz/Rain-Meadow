@@ -957,6 +957,8 @@ That crash was probably your fault|Тот вылет, скорее всего, �
 Rain Meadow definitely failed to start|Rain Meadow определённо не смог запуститься
 Rain Meadow servers will go offline soon for maintenance|Сервера Rain Meadow скоро отключатся для технического обслуживания
 Would you like to erase all save progress?|Хотите ли вы удалить весь прогресс сохранений?
+Resist the greed|Сопротивляйтесь своей жадности
+Let the greed consume you|Позволь жадности поглотить тебя
 Take ¤<COUNT> Meadow Coins|Получить ¤<COUNT> Meadow монет
 Coins remaining:|Монет осталось:
 wawa|wawa
