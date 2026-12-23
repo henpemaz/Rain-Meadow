@@ -1,102 +1,154 @@
+using System;
 using System.Collections.Generic;
-using System.Text.RegularExpressions;
-using Menu;
-using UnityEngine;
 
 namespace RainMeadow
 {
     public static partial class SpecialEvents
     {
-        public static AprilFools AprilFoolsEvent = new AprilFools()
-        {
-            Name = Utils.Translate("April Fool's!"),
-            StartMonth = 4,
-            StartDay = 1,
-            EndDay = 7,
-        };
-
+        public static AprilFools AprilFoolsEvent = new();
         public class AprilFools : Event
         {
-            public override DialogNotify CreateDialogNotify(
-                Menu.Menu self,
-                string message,
-                string okText
-            )
+        
+            public override int StartMonth => 4;
+            public override int StartDay => 1;
+            public override int EndDay => 7;
+
+            public override string Name => "April Fool's!";
+
+            public override bool NotifIsEvil => true;
+
+            public class AprilVariant
             {
-                DialogNotify dialog = new DialogNotify(message, self.manager, null);
-                dialog.okButton.size = new Vector2(100f, 30f);
-                dialog.okButton.menuLabel.text = okText;
-                dialog.pos = new Vector2(dialog.size.x * 0.5f, 0);
-                return dialog;
+                public Func<Event, string> Message { get; set; } = e => "Message";
+                public Func<Event, string> Answer { get; set; } = e => "OK";
+                public bool ManualTranslate { get; set; } = false;
+                public AprilVariant[]? Variants { get; set; } = [];
+                public Func<Event, bool>? Check { get; set; }
+                public Action? OnAccept { get; set; }
+
+                public AprilVariant GetNested(Event root)
+                {
+                    if (Variants is not null)
+                    {
+                        foreach (var variant in Variants)
+                        {
+                            var next = variant.GetNested(root);
+                            if (next?.Check is not null && next.Check(root)) return next.GetNested(root);
+                        }
+                    }
+                    return this;
+                }
             }
 
-            public override void UpdateLoginMessage(Menu.Menu self)
+            private static List<AprilVariant> aprilMessages =
+            [
+                new() // 0
+                {
+                    Variants = [
+                        new()
+                        {
+                            Check = e => RainMeadow.rainMeadowOptions.MeadowCoins.Value > 0,
+                            Message = e => e.Translate("Game Over! Try again?"),
+                            Answer = e => $"{e.Translate("Coins remaining:")} {e.Translate("¤<COUNT>")
+                                .Replace("<COUNT>", (RainMeadow.rainMeadowOptions.MeadowCoins.Value - 1).ToString())}",
+                            ManualTranslate = true
+                        }
+                    ],
+                    Message = e => e.Translate("You need more Meadow Coins to play this game"),
+                    Answer = e => e.Translate("Take ¤<COUNT> Meadow Coins").Replace("<COUNT>", "10"),
+                    ManualTranslate = true,
+                    OnAccept = () => GainedMeadowCoin(10)
+                },
+                new() // 1
+                {
+                    Message = e => "What's the secret password?",
+                    Answer = e => "wawa"
+                },
+                new() // 2
+                {
+                    Message = e => "I heard they were removing capes",
+                    Answer = e => "Good."
+                },
+                new() // 3
+                {
+                    Message = e => "That crash was probably your fault",
+                    Answer = e => "It was."
+                },
+                new() // 4
+                {
+                    Message = e => "Rain Meadow definitely failed to start",
+                    Answer = e => "Please work"
+                },
+                new() // 5
+                {
+                    Message = e => "Rain Meadow servers will go offline soon for maintenance"
+                },
+                new() // 6
+                {
+                    Message = e => "Would you like to erase all save progress?",
+                    Answer = e => "Yep"
+                },
+                new() // 7
+                {
+                    Message = e => "Resist the greed"
+                },
+                new() // 8
+                {
+                    Message = e => "Let the greed consume you"
+                }
+            ];
+
+            private AprilVariant? chosenVariant;
+            
+            public override string GenerateMessage()
             {
-                int chanceToShowMessage = new System.Random().Next(0, 11); // time dependent seed.
-                if (chanceToShowMessage > 5 && RainMeadow.rainMeadowOptions.MeadowCoins.Value > 0)
-                {
-                    return;
-                }
-
-                Dictionary<int, string> aprilMessages = new Dictionary<int, string>
-                {
-                    {
-                        0,
-                        RainMeadow.rainMeadowOptions.MeadowCoins.Value <= 0
-                            ? "You need more Meadow Coins to play this game"
-                            : "Game Over! Try again?"
-                    },
-                    { 1, "What's the secret password?" },
-                    { 2, "I heard they were removing capes" },
-                    { 3, "That crash was probably your fault" },
-                    { 4, "Rain Meadow definitely failed to start" },
-                    { 5, "Rain Meadow servers will go offline soon for maintenance"},
-                    { 6, "Would you like to erase all save progress?"},
-                    { 7, "Resist the greed"},
-                    { 8, "Let the greed consume you"}
-
-                };
-
-
-                string m0 = self.Translate("Coins remaining:");
-                Dictionary<int, string> okMessage = new Dictionary<int, string>
-                {
-                    {
-                        0,
-                        RainMeadow.rainMeadowOptions.MeadowCoins.Value <= 0
-                            ? "Take ¤10 Meadow Coins"
-                            : $"{m0} {RainMeadow.rainMeadowOptions.MeadowCoins.Value - 1}"
-                    },
-                    { 1, "wawa" },
-                    { 2, "Good." },
-                    { 3, "It was." },
-                    { 4, "Please work" },
-                    {5 , "Ok"},
-                    { 6, "Yep"},
-                    {7, "Ok"},
-                    {8, "Ok"}
-                };
-
-                int result = new System.Random().Next(aprilMessages.Count);
-                if (result == 0)
-                {
-                    RainMeadow.rainMeadowOptions.MeadowCoins.Value--;
-                }
-                if (RainMeadow.rainMeadowOptions.MeadowCoins.Value <= 0)
-                {
-                    result = 0;
-                    GainedMeadowCoin(10);
-                }
-                string m1 = self.Translate("Event days remaining:");
-                string m2 = self.Translate(aprilMessages[result]);
-                string m3 = self.Translate(okMessage[result]);
-                string selectedMessage = Regex.Replace($"{m1} {this.DaysRemaining}" + $"<LINE>{m2}", "<LINE>", "\r\n");
-                self.manager.ShowDialog(
-                    CreateDialogNotify(self, selectedMessage, m3)
-                );
+                string message = wasAcknowledged ? "\r\n" + base.GenerateMessage() : "";
+                if (chosenVariant?.Message is null) return message;
+                string variantMessage = chosenVariant.Message(this);
+                if (chosenVariant.ManualTranslate is not true) variantMessage = Translate(variantMessage);
+                message += "\r\n" + variantMessage;
+                return message.Substring(2);
             }
 
-            public void SpawnSnails(Room room, ShortcutHandler.ShortCutVessel shortCutVessel)
+            public override string? GenerateAnswer()
+            {
+                if (chosenVariant?.Answer is null) return null;
+                var answer = chosenVariant.Answer(this);
+                if (chosenVariant.ManualTranslate is not true) answer = Translate(answer);
+                return answer;
+            }
+            
+            public override bool CanShowLoginMessage()
+            {
+                if (RainMeadow.rainMeadowOptions.MeadowCoins.Value <= 0) return true;
+                if (base.CanShowLoginMessage() is false) return false;
+                return UnityEngine.Random.Range(0f, 1f) <= 0.545; // time dependent seed.
+            }
+
+            public override void UpdateLoginMessage(Menu.Menu menu)
+            {
+                chosenVariant = PickVariant();
+                base.UpdateLoginMessage(menu);
+            }
+
+            // 
+            public override void OnDialogAnswer()
+            {
+                if (chosenVariant?.OnAccept is not null) chosenVariant.OnAccept();
+                chosenVariant = null;
+                base.OnDialogAnswer();
+            }
+            
+            private AprilVariant PickVariant()
+            {
+                int result = new Random().Next(aprilMessages.Count);
+                if (result == 0) TakeAwayMeadowCoin(1);
+                else if (RainMeadow.rainMeadowOptions.MeadowCoins.Value <= 0) result = 0;
+                return aprilMessages[result].GetNested(this);
+            }
+
+            // it's never used?
+            public static void SpawnSnails(Room room, ShortcutHandler.ShortCutVessel shortCutVessel)
             {
                 AbstractCreature bringTheSnails = new AbstractCreature(
                     room.world,
@@ -109,27 +161,19 @@ namespace RainMeadow
                 bringTheSnails.Realize();
                 bringTheSnails.realizedCreature.PlaceInRoom(room);
 
-                room.world.GetResource().ApoEnteringWorld(bringTheSnails);
-                room.abstractRoom.GetResource()
-                    ?.ApoEnteringRoom(bringTheSnails, bringTheSnails.pos);
+                room.world.GetResource()?.ApoEnteringWorld(bringTheSnails);
+                room.abstractRoom.GetResource()?.ApoEnteringRoom(bringTheSnails, bringTheSnails.pos);
             }
 
-            public void UpdateSlotsButton(
-                ButtonScroller.ScrollerButton continueButton,
-                ProcessManager manager
-            )
+            public static void UpdateSlotsButton(ButtonScroller.ScrollerButton continueButton)
             {
-                if (RainMeadow.rainMeadowOptions.MeadowCoins.Value <= 0)
-                {
-                    continueButton.buttonBehav.greyedOut = true;
-                }
-                string m0 = continueButton.menu.Translate("COINS:");
-                continueButton.menuLabel.text =
-                    RainMeadow.rainMeadowOptions.MeadowCoins.Value > 0
-                        ? continueButton.menu.Translate(
-                            $"{m0} ¤{RainMeadow.rainMeadowOptions.MeadowCoins.Value}"
-                        )
-                        : continueButton.menu.Translate("YOU ARE POOR");
+                bool isPoor = RainMeadow.rainMeadowOptions.MeadowCoins.Value <= 0;
+                continueButton.buttonBehav.greyedOut = isPoor;
+                
+                continueButton.menuLabel.text = isPoor
+                    ? continueButton.menu.Translate("YOU ARE POOR")
+                    : continueButton.menu.Translate("COINS:") + " " + continueButton.menu.Translate("¤<COUNT>")
+                        .Replace("<COUNT>", RainMeadow.rainMeadowOptions.MeadowCoins.Value.ToString());
             }
         }
     }

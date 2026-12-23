@@ -120,7 +120,7 @@ namespace RainMeadow
                 var meadowCoinSprite = new MenuSprite(this, pages[0], new FSprite("meadowcoin") { scale = 0.10f, color = Color.yellow }, new Vector2(pos.x + 10f, pos.y + 10f));
                 pages[0].subObjects.Add(meadowCoinSprite);
 
-                string meadowCoinValue = Translate($"¤{RainMeadow.rainMeadowOptions.MeadowCoins.Value}");
+                string meadowCoinValue = Translate("¤<COUNT>").Replace("<COUNT>", RainMeadow.rainMeadowOptions.MeadowCoins.Value.ToString());
                 var meadowCoinlabel = new MenuLabel(this, pages[0], meadowCoinValue, new Vector2(pos.x + 20f, pos.y), new Vector2(50f, 20f), bigText: false);
                 meadowCoinlabel.label.alignment = FLabelAlignment.Left;
                 meadowCoinlabel.label.color = Menu.Menu.MenuRGB(Menu.Menu.MenuColors.MediumGrey);

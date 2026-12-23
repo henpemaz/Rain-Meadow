@@ -248,7 +248,7 @@ Error|Ошибка
 Lobby Joining Timeout (seconds)|Тайм-аут входа в Лобби (сек)
 Lobby Joining Extra Info|Время ожидания входа в Лобби
 Global Mute|Глобальное отключение звука
-solid|солидный
+solid|сплошной
 
 
 ///Игра
@@ -316,7 +316,7 @@ Press on the button to open/close the slugcat selection list|Нажми на к�
 ///Экспедиция
 RETRY<LINE>EXPEDITION|ПОВТОРИТЬ<LINE>ЭКСПЕДИЦИЮ
 ABANDON|ЗАБРОСИТЬ
-Expedition mod needs to be enabled on remix|Экспедиция должна быть включена в Ремиксе
+Expedition mod needs to be enabled on remix|Экспедиция должна быть включена в ремикс
 Story lobby is null! Exiting...|Режим Истории пуст! Выхожу...
 
 ///Режим Арены
@@ -494,7 +494,7 @@ Team Settings|Настройки команд
 TEAM|КОМАНДА
 Team Lerp Color:|Сила цвета команды:
 How much do you want team color to show on players? From 0 to 1|Как сильно влияет цвет команды на цвет игроков? От 0 до 1
-You cant color without Remix on!|Нельзя менять цвет без включенного Remix!
+You cant color without Remix on!|Нельзя менять цвет без включенного Ремикс!
 Waiting|Ожидание
 Prepare for combat,|Приготовься к бою,
 Prepare for war,|Приготовься к войне,
@@ -944,6 +944,8 @@ number|номер
 
 //События
 Rain Meadow Anniversary|Годовщина Rain Meadow
+A new cosmetic color for Playtesters is available in Remix|Новый цвет-косметика уже доступна для Тестировщиков в Ремикс
+You can encounter ??? during the event|Вы можете встретить ??? в течении этого события
 April Fool's!|Первое апреля!
 COINS:|МОНЕТ:
 YOU ARE POOR|ТЫ НИЩИЙ
@@ -955,7 +957,9 @@ That crash was probably your fault|Тот вылет, скорее всего, �
 Rain Meadow definitely failed to start|Rain Meadow определённо не смог запуститься
 Rain Meadow servers will go offline soon for maintenance|Сервера Rain Meadow скоро отключатся для технического обслуживания
 Would you like to erase all save progress?|Хотите ли вы удалить весь прогресс сохранений?
-Take ¤10 Meadow Coins|Получите ¤10 Meadow монет
+Resist the greed|Сопротивляйтесь своей жадности
+Let the greed consume you|Позволь жадности поглотить тебя
+Take ¤<COUNT> Meadow Coins|Получить ¤<COUNT> Meadow монет
 Coins remaining:|Монет осталось:
 wawa|wawa
 Good.|Хорошо.
@@ -971,7 +975,10 @@ Explosive Spear|Взрывное Копьё
 Scavenger Bomb|Бомба Мусорщиков
 Joke Rifle|Винтовка Шуток
 Meadow Coin|Meadow Монета
+Santa Hat|Шляпа Санты
+Free|Беспл.
 Rainbow Cape|Радужный плащ
+Golden Skin|Золотая Кожа
 Silver|Серебряный
 Gold|Золотой
 Days remaining|Осталось дней

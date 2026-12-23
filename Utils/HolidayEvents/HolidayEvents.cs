@@ -9,73 +9,102 @@ namespace RainMeadow
     {
         public class Event
         {
-            public string Name;
-            public int StartMonth;
-            public int StartDay;
-            public int EndDay;
-            public int DaysRemaining => EndDay - DateTime.UtcNow.Day;
+            public virtual DateTime? FirstEventDate { get; }
 
+            public virtual int StartMonth { get; }
+            public virtual int StartDay { get; }
+            public virtual int EndDay { get; }
+
+            public int DaysRemaining => EndDay - DateTime.UtcNow.Day;
             public bool IsActive =>
                 DateTime.UtcNow.Month == StartMonth
                 && DateTime.UtcNow.Day >= StartDay
                 && DateTime.UtcNow.Day <= EndDay;
 
-            public virtual void UpdateLoginMessage(Menu.Menu self)
+            public virtual string Name { get; } = "";
+
+            public virtual bool NotifIsEvil { get; } = false;
+            
+            internal Menu.Menu menu = null!; // set on UpdateLoginMessage, removed on OnDialogAnswer
+            public bool wasAcknowledged = false;
+
+            public virtual string GenerateMessage()
             {
-                int chanceToShowMessage = UnityEngine.Random.Range(0, 11);
-                if (chanceToShowMessage < 7 && RainMeadow.rainMeadowOptions.MeadowCoins.Value > 0)
+                string m0 = Translate("Special event:");
+                string m2 = Translate("Event days remaining:");
+
+                string translatedName = Translate(Name);
+                if (FirstEventDate is not null)
                 {
-                    return;
+                    int yearsSince = DateTime.UtcNow.Year - FirstEventDate.Value.Year;
+                    translatedName += $" {Translate("#<COUNT>").Replace("<COUNT>", yearsSince.ToString())}";
                 }
-                string m1 = self.Translate("Special event");
-                string m2 = self.Translate("Days remaining");
 
-                string message = $"{m1} {Name} {m2} {DaysRemaining}";
-
-                self.manager.ShowDialog(CreateDialogNotify(self, message));
-
+                return $"{m0} {translatedName}!\r\n{m2} {DaysRemaining}";
             }
 
-            public virtual DialogNotify CreateDialogNotify(
-                Menu.Menu self,
-                string message,
-                string okText = null
-            )
+            public virtual string? GenerateAnswer() => null;
+
+            public virtual bool CanShowLoginMessage()
             {
-                DialogNotify dialog = new DialogNotify(message, self.manager, null);
+                if (NotifIsEvil is true) return true;
+                if (wasAcknowledged is true && NotifIsEvil is false) return false;
+                return true;
+            }
+
+            public virtual void UpdateLoginMessage(Menu.Menu _menu)
+            {
+                menu = _menu;
+                menu.manager.ShowDialog(CreateDialogNotify(menu, GenerateMessage(), GenerateAnswer()));
+            }
+
+            // just like OnOK
+            public virtual void OnDialogAnswer()
+            {
+                wasAcknowledged = true;
+                menu = null!;
+            }
+
+            public DialogNotify CreateDialogNotify(Menu.Menu menu, string message, string? okText = null)
+            {
+                Vector2 size = new(478.1f, 75.200005f);
+                size.y += message.Count(c => c == '\n') * 20;
+                size.y = Math.Max(size.y, 115.200005f);
+
+                DialogNotify dialog = new(message, size, menu.manager, OnDialogAnswer);
                 dialog.okButton.size = new Vector2(100f, 30f);
+                if (okText is not null) dialog.okButton.menuLabel.text = okText;
                 dialog.pos = new Vector2(dialog.size.x * 0.5f, 0);
                 return dialog;
             }
 
-
+            public string Translate(string text)
+            {
+                if (menu is null)
+                {
+                    RainMeadow.Warn($"This shouldn't be possible, but text \"{text}\" didn't translate");
+                    return text;
+                }
+                return menu.Translate(text).Replace("<LINE>", "\r\n");
+            }
         }
 
-        private static readonly Event[] AllEvents = { AprilFoolsEvent, AnniversaryEvent };
+        private static readonly Event[] AllEvents = [ AprilFoolsEvent, AnniversaryEvent ];
         public static bool IsSpecialEvent => AllEvents.Any(e => e.IsActive);
         public static bool EventsActiveInLobby => OnlineManager.lobby != null && OnlineManager.lobby.eventGags;
 
-        public static Event? GetActiveEvent()
+        public static Event? GetActiveEvent() => AllEvents.FirstOrDefault(e => e.IsActive);
+
+        public static T? GetActiveEvent<T>() where T : Event => AllEvents.OfType<T>().FirstOrDefault(e => e.IsActive);
+
+        public static bool EventActiveInLobby<T>() where T : Event => EventActiveInLobby<T>(out _);
+
+        public static bool EventActiveInLobby<T>(out T activeevent) where T : Event
         {
-            return AllEvents.FirstOrDefault(e => e.IsActive);
-        }
-
-        public static T? GetActiveEvent<T>() where T : Event
-        {
-            return AllEvents.OfType<T>().FirstOrDefault(e => e.IsActive);
-        }
-
-
-        public static bool EventActiveInLobby<T>() where T : Event
-        {
-            return EventActiveInLobby<T>(out _);
-        }
-
-
-        public static bool EventActiveInLobby<T>(out T? activeevent) where T : Event
-        {
-            activeevent = GetActiveEvent<T>();
-            return activeevent is not null && EventsActiveInLobby;
+            activeevent = null!;
+            if (EventsActiveInLobby is false) return false;
+            activeevent = GetActiveEvent<T>()!;
+            return activeevent is not null;
         }
 
 
@@ -112,7 +141,7 @@ namespace RainMeadow
                 return;
             }
 
-            SpecialEvents.LoadElement("meadowcoin");
+            LoadElement("meadowcoin");
             sLeaser.sprites = new FSprite[3];
             sLeaser.sprites[0] = new FSprite("meadowcoin");
             sLeaser.sprites[0].color = Color.yellow;
@@ -125,6 +154,7 @@ namespace RainMeadow
 
         public static void GainedMeadowCoin(int coinsEarned)
         {
+            RainMeadow.Info($"You've gained {coinsEarned} Meadow Coins!");
             RainMeadow.rainMeadowOptions.MeadowCoins.Value += coinsEarned;
             RainMeadow.rainMeadowOptions.config.Save();
         }
@@ -138,12 +168,19 @@ namespace RainMeadow
         {
             if (CanSpendMeadowCoin(coinsSpent))
             {
-                RainMeadow.rainMeadowOptions.MeadowCoins.Value -= coinsSpent;
-                RainMeadow.rainMeadowOptions.config.Save();
+                TakeAwayMeadowCoin(coinsSpent);
                 return true;
             }
+            else RainMeadow.Info($"You're out of Meadow Coins to spend {coinsSpent} of them!");
 
             return false;
+        }
+
+        public static void TakeAwayMeadowCoin(int coinsTaken)
+        {
+            RainMeadow.Info($"You've lost {coinsTaken} Meadow Coins!");
+            RainMeadow.rainMeadowOptions.MeadowCoins.Value -= coinsTaken;
+            RainMeadow.rainMeadowOptions.config.Save();
         }
 
         public static void PlayMeadowCoinSound(Menu.Menu menu)

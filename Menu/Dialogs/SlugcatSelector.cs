@@ -110,9 +110,9 @@ namespace RainMeadow.UI
                 signalText = "ROLL",
             };
             continueButton.GetScrollObject().LocalAlpha = 0;
-            if (SpecialEvents.EventActiveInLobby<SpecialEvents.AprilFools>(out var aprilfools))
+            if (SpecialEvents.EventActiveInLobby<SpecialEvents.AprilFools>())
             {
-                aprilfools.UpdateSlotsButton(continueButton, manager);
+                SpecialEvents.AprilFools.UpdateSlotsButton(continueButton);
             }
             selectPage.SafeAddSubobjects(continueButton);
         }
@@ -239,10 +239,7 @@ namespace RainMeadow.UI
         public void RollingUpdate()
         {
             continueButton.buttonBehav.greyedOut = true;
-            if (SpecialEvents.EventActiveInLobby<SpecialEvents.AprilFools>())
-                continueButton.menuLabel.text = Translate(
-                    $"{Translate("COINS:")} ¤{RainMeadow.rainMeadowOptions.MeadowCoins.Value}"
-                );
+            if (SpecialEvents.EventActiveInLobby<SpecialEvents.AprilFools>()) continueButton.menuLabel.text = Translate("COINS:") + " " + Translate("¤<COUNT>").Replace("<COUNT>", RainMeadow.rainMeadowOptions.MeadowCoins.Value.ToString());
 
             hasAlreadyRolled = true;
             if (myRollingCounter % startEndRollingOrderCounter == 0)

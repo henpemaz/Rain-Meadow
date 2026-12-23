@@ -815,7 +815,7 @@ That crash was probably your fault|Ese CRASH fue tu culpa... probablemente
 Rain Meadow definitely failed to start|Rain Meadow definitiva, absoluta y totalmente ha fallado en iniciar.
 Rain Meadow servers will go offline soon for maintenance|Los servidores de Rain Meadow se desconectarán por mantenimiento
 Would you like to erase all save progress?|¿Quieres BORRAR todo el progreso guardado?
-Take ¤10 Meadow Coins|Toma ¤10 Monedas Meadow
+Take ¤<COUNT> Meadow Coins|Toma ¤<COUNT> Monedas Meadow
 Coins remaining:|Monedas restantes:
 wawa|wawa
 Good.|Bien.

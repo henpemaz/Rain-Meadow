@@ -909,7 +909,11 @@ namespace RainMeadow
                 return;
             }
 
-            SpecialEvents.GetActiveEvent()?.UpdateLoginMessage(self);
+            var activeEvent = SpecialEvents.GetActiveEvent();
+            if (activeEvent?.CanShowLoginMessage() is true)
+            {
+                activeEvent.UpdateLoginMessage(self);
+            }
 
             // we might get here from quitting out of game
             OnlineManager.LeaveLobby();
