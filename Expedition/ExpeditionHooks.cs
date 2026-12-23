@@ -700,6 +700,8 @@ namespace RainMeadow
                 //      ^^^^^^^^^
 
                 c.GotoNext(MoveType.After,
+                    x => x.MatchCallvirt(typeof(RainWorld).GetProperty(nameof(RainWorld.ExpeditionMode)).GetGetMethod()),
+                    x => x.MatchBrfalse(out _),
                     x => x.MatchLdcI4(0),
                     x => x.MatchStloc(1),
                     x => x.MatchBr(out _)
@@ -754,7 +756,10 @@ namespace RainMeadow
                     {
                         OnlineManager.lobby.owner.InvokeRPC(ExpeditionRPC.completeChallenge, id);
                     }
-                    else orig(self);
+                    else
+                    {
+                        orig(self);
+                    }
                 }
                 return;
             }
@@ -765,27 +770,20 @@ namespace RainMeadow
         {
             id = -1;
             if (isExpeditionMode(out var em))
-            {
-                id = em.challengeIndex;
-                if (id == -1)
+            {                
+                RainMeadow.Debug($"challengeIndex: {id}");
+             
+                for (int i = 0; i < ExpeditionData.challengeList.Count; i++)
                 {
-                    RainMeadow.Debug("challengeIndex is -1, searching challenge by description");
-                    bool found = false;
-                    // find id by description
-                    for (int i = 0; i < ExpeditionData.challengeList.Count; i++)
+                    if (self == ExpeditionData.challengeList[i])
                     {
-                        if (self.description == ExpeditionData.challengeList[i].description)
-                        {
-                            if (found) throw new InvalidProgramException("not working, descriptions are equal "); // r3n: can ocour if try to complete challenge just calling the CompleteChallenge method and more than one challenge are hidden
-                            id = i;
-                            found = true;
-                        }
-                    }
-                    if (id == -1)
-                    {
-                        throw new InvalidProgramException("cannot find by descriptions");
+                        id = i;
+                        break;
                     }
                 }
+
+                if (id == -1) RainMeadow.Error($"Challenge index not found");
+                                 
             }
             return (id != -1);
         }
