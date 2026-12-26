@@ -250,11 +250,14 @@ namespace RainMeadow
 
             uint ns = BeginReadStates();
             fromPlayer.statesRead = ns > 0; // something is being read, record for debug
-            RainMeadow.Trace($"Receiving {ns} states");
+            RainMeadow.Trace($"Receiving {ns} states out of {fromPlayer.trackedStates}");
             for (uint ist = 0; ist < ns; ist++)
             {
-                OnlineManager.ProcessIncomingState(ReadState());
+                OnlineState newState = ReadState();
+                OnlineManager.ProcessIncomingState(newState);
+                fromPlayer.TrackStateAsFed(newState);
             }
+            fromPlayer.UpdateTrackedStates(); // feed the entities/ressources who received no feed.
 
             EndRead();
         }

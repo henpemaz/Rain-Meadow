@@ -490,7 +490,7 @@ namespace RainMeadow
                     scav.animation = null;
                 }
 
-                if (scav.critLooker is not null)
+                if (scav.critLooker is not null && scav.room is not null)
                 {
                     if (lookAtEntity?.FindEntity() is OnlineCreature creature)
                     {
