@@ -217,7 +217,11 @@ public class LobbySelectMenu : SmartMenu
             RainMeadow.rainMeadowOptions.GetLobbyMusic(out string song)
             && !string.IsNullOrEmpty(song)
         )
-            manager.musicPlayer?.MenuRequestsSong(song, 1, 0);
+            if (manager.musicPlayer?.multiplayerDJ == null)
+            {
+                manager.musicPlayer?.MenuRequestsSong(song, 1, 0);
+            }
+            manager.musicPlayer?.musicContext = Music.MusicPlayer.MusicContext.Arena;
 
         // Lobby machine go!
         MatchmakingManager.OnLobbyListReceived += OnLobbyListReceived;
@@ -466,6 +470,12 @@ public class LobbySelectMenu : SmartMenu
     public override void ShutDownProcess()
     {
         RainMeadow.DebugMe();
+        manager.musicPlayer?.musicContext = Music.MusicPlayer.MusicContext.Menu;
+        if (manager.musicPlayer?.multiplayerDJ != null && manager.upcomingProcess == ProcessManager.ProcessID.MainMenu)
+        {
+            manager.musicPlayer?.multiplayerDJ.ShutDown();
+            manager.musicPlayer?.multiplayerDJ = null;
+        }
         MatchmakingManager.OnLobbyListReceived -= OnLobbyListReceived;
         MatchmakingManager.OnLobbyJoined -= OnLobbyJoined;
         base.ShutDownProcess();
