@@ -14,8 +14,7 @@ namespace RainMeadow
         public bool hasSaveState;
 
         public List<OnlineCreature> challengeKills;
-
-        public int challengeIndex; // hack - see ExpeditionHooks GetChallengeIndex
+        
         public bool[] isChallengeCompleted;
         public bool needUpdateChallenge;
 

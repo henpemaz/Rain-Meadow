@@ -175,9 +175,7 @@ public class ExpeditionLobbyData : StoryLobbyData
                             challenge.completed = false;
                             expedition.isChallengeCompleted[i] = true;
 
-                            expedition.challengeIndex = i;
                             challenge.CompleteChallenge();
-                            expedition.challengeIndex = -1;
                         }
                         challenge.UpdateDescription();
                     }
