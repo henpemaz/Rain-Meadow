@@ -27,9 +27,7 @@ namespace RainMeadow
             On.Expedition.GlobalScoreChallenge.CreatureKilled += GlobalScoreChallenge_CreatureKilled;
             On.Expedition.HuntChallenge.CreatureKilled += HuntChallenge_CreatureKilled;
             IL.Expedition.PinChallenge.Update += PinChallenge_Update;
-            IL.RainWorldGame.Update += RainWorldGame_Update_GetChallengeIndex;
-            IL.PlayerSessionRecord.AddKill += PlayerSessionRecord_AddKill_GetChallengeIndex;
-
+            
             IL.ProcessManager.PreSwitchMainProcess += ProcessManager_PreSwitchMainProcess;
 
             On.Expedition.ExpeditionGame.SlowTimeTracker.Update += SlowTimeTracker_Update;
@@ -640,121 +638,25 @@ namespace RainMeadow
             }
         }
 
-        //r3n: hack - hook on RainWorldGame.Update and get the current index of the for loop that check and calls ExpeditionData.challengeList[i].Update
-        private void RainWorldGame_Update_GetChallengeIndex(ILContext il)
-        {
-            try
-            {
-                var c = new ILCursor(il);
-
-                // for (int num13 = 0; num13 < global::Expedition.ExpeditionData.challengeList.Count; num13++)
-                //      ^^^^^^^^^^^^^
-
-                c.GotoNext(MoveType.After,
-                    x => x.MatchLdcI4(0),
-                    x => x.MatchStloc(24),
-                    x => x.MatchBr(out _)
-                );
-
-                c.MoveAfterLabels();
-
-                c.Emit(OpCodes.Ldloc, 24);
-                c.EmitDelegate((int index) =>
-                {
-                    if (OnlineManager.lobby is not null && isExpeditionMode(out var em))
-                    {
-                        em.challengeIndex = index;
-                    }
-                });
-
-                // for (int num13 = 0; num13 < global::Expedition.ExpeditionData.challengeList.Count; num13++)
-                //                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-                c.GotoNext(MoveType.After,
-                    x => x.MatchLdloc(24),
-                    x => x.MatchCall("Expedition.ExpeditionData", "get_challengeList"),
-                    x => x.MatchCallvirt(typeof(List<Challenge>).GetProperty("Count").GetGetMethod()),
-                    x => x.MatchBlt(out _)
-                );
-                c.EmitDelegate(() =>
-                {
-                    if (OnlineManager.lobby is not null && isExpeditionMode(out var em))
-                    {
-                        em.challengeIndex = -1;
-                    }
-                });
-            }
-            catch (Exception e)
-            {
-                Error($"Error while IL hooking : {e}");
-            }
-        }
-
-        private void PlayerSessionRecord_AddKill_GetChallengeIndex(ILContext il)
-        {
-            try
-            {
-                var c = new ILCursor(il);
-
-                // for (int j = 0; j < global::Expedition.ExpeditionData.challengeList.Count; j++)
-                //      ^^^^^^^^^
-
-                c.GotoNext(MoveType.After,
-                    x => x.MatchLdcI4(0),
-                    x => x.MatchStloc(1),
-                    x => x.MatchBr(out _)
-                );
-
-                c.MoveAfterLabels();
-
-                c.Emit(OpCodes.Ldloc, 1);
-                c.EmitDelegate((int index) =>
-                {
-                    if (OnlineManager.lobby is not null && isExpeditionMode(out var em))
-                    {
-                        em.challengeIndex = index;
-                    }
-                });
-
-                // for (int j = 0; j < global::Expedition.ExpeditionData.challengeList.Count; j++)
-                //                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-                c.GotoNext(MoveType.After,
-                    x => x.MatchLdloc(1),
-                    x => x.MatchCall("Expedition.ExpeditionData", "get_challengeList"),
-                    x => x.MatchCallvirt(typeof(List<Challenge>).GetProperty("Count").GetGetMethod()),
-                    x => x.MatchBlt(out _)
-                );
-                c.EmitDelegate(() =>
-                {
-                    if (OnlineManager.lobby is not null && isExpeditionMode(out var em))
-                    {
-                        em.challengeIndex = -1;
-                    }
-                });
-            }
-            catch (Exception e)
-            {
-                Error($"Error while IL hooking : {e}");
-            }
-        }
-
         private void Challenge_CompleteChallenge(On.Expedition.Challenge.orig_CompleteChallenge orig, Expedition.Challenge self)
         {
             if (isExpeditionMode(out var em))
             {
+                GetExpeditionChallengeID(self, out var id);
                 if (OnlineManager.lobby is not null && !OnlineManager.lobby.isOwner && self is AchievementChallenge
-                    && !(em.isChallengeCompleted != null && em.challengeIndex >= 0 && em.challengeIndex < em.isChallengeCompleted.Length && em.isChallengeCompleted[em.challengeIndex])) return;
+                    && !(em.isChallengeCompleted != null && id >= 0 && id < em.isChallengeCompleted.Length && em.isChallengeCompleted[id])) return;
                 if (!self.completed)
                 {
                     RainMeadow.Debug($"Complete challenge");
-                    var getcid = GetExpeditionChallengeID(self, out var id);
                     RainMeadow.Info($" - getChallengeID: {id}");
-                    if (!OnlineManager.lobby.isOwner && getcid && !em.isChallengeCompleted[id])
+                    if (!OnlineManager.lobby.isOwner && !em.isChallengeCompleted[id])
                     {
                         OnlineManager.lobby.owner.InvokeRPC(ExpeditionRPC.completeChallenge, id);
                     }
-                    else orig(self);
+                    else
+                    {
+                        orig(self);
+                    }
                 }
                 return;
             }
@@ -765,27 +667,20 @@ namespace RainMeadow
         {
             id = -1;
             if (isExpeditionMode(out var em))
-            {
-                id = em.challengeIndex;
-                if (id == -1)
+            {                
+                RainMeadow.Debug($"challengeIndex: {id}");
+             
+                for (int i = 0; i < ExpeditionData.challengeList.Count; i++)
                 {
-                    RainMeadow.Debug("challengeIndex is -1, searching challenge by description");
-                    bool found = false;
-                    // find id by description
-                    for (int i = 0; i < ExpeditionData.challengeList.Count; i++)
+                    if (self == ExpeditionData.challengeList[i])
                     {
-                        if (self.description == ExpeditionData.challengeList[i].description)
-                        {
-                            if (found) throw new InvalidProgramException("not working, descriptions are equal "); // r3n: can ocour if try to complete challenge just calling the CompleteChallenge method and more than one challenge are hidden
-                            id = i;
-                            found = true;
-                        }
-                    }
-                    if (id == -1)
-                    {
-                        throw new InvalidProgramException("cannot find by descriptions");
+                        id = i;
+                        break;
                     }
                 }
+
+                if (id == -1) RainMeadow.Error($"Challenge index not found");
+                                 
             }
             return (id != -1);
         }

@@ -27,7 +27,7 @@ public class MyCoolChallengeState : ChallengeState
         base.ReadTo(ref challenge);
         MyCoolChallenge mcc = (MyCoolChallenge)challenge;
         mcc.score = score;
-        mcc.current = taget;
+        mcc.target = taget;
     }    
 }
 ```
@@ -90,8 +90,8 @@ public void MyCoolChallengeUpdate()
     }
 }
 ```
-> [!CAUTION]
-> `GetExpeditionChallengeID` will only return the correct index if called in `Update()` or `RespondToCreatureKill()`
+> [!NOTE]
+> You can use `GetExpeditionChallengeID` to get the index of the current challenge
 
 ```cs
 [RPCMethod]

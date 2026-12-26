@@ -1,3 +1,7 @@
+# Release 1.17.3
+## Expedition
+- Fixed some crashes related to hidden hunt challenges
+
 # Release 1.17.2
 ## Expedition
 - Fixes a number of critical errors with Expedition
