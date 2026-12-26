@@ -176,7 +176,7 @@ public class LobbyCreateMenu : SmartMenu
             where.y += 5;
         }
 
-
+        manager.musicPlayer?.musicContext = Music.MusicPlayer.MusicContext.Arena;
 
         // display version
         MenuLabel versionLabel = new MenuLabel(this, pages[0], $"{Utils.Translate("Rain Meadow Version:")} {RainMeadow.MeadowVersionStr}", new Vector2((1336f - manager.rainWorld.screenSize.x) / 2f + 20f, manager.rainWorld.screenSize.y - 768f), new Vector2(200f, 20f), false, null);
@@ -336,6 +336,13 @@ public class LobbyCreateMenu : SmartMenu
 
     public override void ShutDownProcess()
     {
+        manager.musicPlayer?.musicContext = Music.MusicPlayer.MusicContext.Menu;
+        // kill multiplayerdj if going into expedition
+        if (manager.musicPlayer?.multiplayerDJ != null && OnlineManager.lobby != null && OnlineManager.lobby.gameMode is not ArenaOnlineGameMode)
+        {
+            manager.musicPlayer?.multiplayerDJ.ShutDown();
+            manager.musicPlayer?.multiplayerDJ = null;
+        }
         base.ShutDownProcess();
         MatchmakingManager.OnLobbyJoined -= OnLobbyJoined;
     }
