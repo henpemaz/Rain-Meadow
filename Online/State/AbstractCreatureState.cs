@@ -7,9 +7,9 @@ namespace RainMeadow
     {
         [OnlineField(polymorphic = true)]
         public CreatureStateState creatureStateState;
-        [OnlineField(group = "realized")]
+        [OnlineField(group = "destination")]
         public WorldCoordinate destination;
-        [OnlineFieldHalf(group = "realized")]
+        [OnlineFieldHalf(group = "hypothermia")]
         public float Hypothermia;
 
         public AbstractCreatureState() : base() { }

@@ -8,9 +8,9 @@ namespace RainMeadow
     {
         [OnlineField]
         protected Weapon.Mode mode;
-        [OnlineFieldHalf]
+        [OnlineFieldHalf(group = "rotation")]
         private float rotation;
-        [OnlineFieldHalf]
+        [OnlineFieldHalf(group = "rotation")]
         private float rotationSpeed;  // is this really necessary?
         [OnlineField(nullable = true)]
         private OnlineCreature? thrownBy;

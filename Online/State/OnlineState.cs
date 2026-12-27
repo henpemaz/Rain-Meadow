@@ -350,8 +350,9 @@ namespace RainMeadow
                     var baselineAcessor = typeof(RootDeltaState).GetField(nameof(RootDeltaState.baseline), anyInstance);
                     var tickAcessor = typeof(RootDeltaState).GetField(nameof(RootDeltaState.tick), anyInstance);
                     var serializerIsDeltaAcessor = typeof(Serializer).GetField(nameof(Serializer.IsDelta), anyInstance);
-                    var serializeBoolRef = typeof(Serializer).GetMethod(nameof(Serializer.Serialize), new[] { typeof(bool).MakeByRefType() });
-                    var serializeUintRef = typeof(Serializer).GetMethod(nameof(Serializer.Serialize), new[] { typeof(uint).MakeByRefType() });
+                    var serializeBoolRef = typeof(Serializer).GetMethod(nameof(Serializer.Serialize), [typeof(bool).MakeByRefType()]);
+                    var serializeBoolTableRef = typeof(Serializer).GetMethod(nameof(Serializer.Serialize), [typeof(bool[]).MakeByRefType()]);
+                    var serializeUintRef = typeof(Serializer).GetMethod(nameof(Serializer.Serialize), [typeof(uint).MakeByRefType()]);
 
                     var expressions = new List<Expression>();
 
@@ -382,8 +383,12 @@ namespace RainMeadow
                         case DeltaSupport.FollowsContainer:
                             // Main delta-aware serialization logic here
 
-                            // for each group
-                            //      if (serializer.IsDelta) serializer.Serialize(ref hasGroupValue[n]);
+                            //      state.IsDelta = serializer.IsDelta;
+                            //      serializer.Serialize(ref fieldsToAlwaysSend);
+
+                            //      if (serializer.IsDelta) serializer.Serialize(ref hasGroupValue);
+
+                            // then, for each group
                             //      if (!serializer.IsDelta || hasGroupValue[n])
                             //      {
                             //          serializer.Serialize(ref fieldInGroup);
@@ -399,34 +404,45 @@ namespace RainMeadow
                                     ).Where(e => e != null)));
                             }
 
+                            // serialize group values flags if delta
+                            expressions.Add(Expression.IfThen(serializerIsDelta,
+                                Expression.Call(serializer, serializeBoolTableRef, Expression.Field(selfConverted, valueFlagsAcessor))
+                            ));
+
+                            // serialize each group
                             for (int i = 0; i < ngroups; i++)
                             {
                                 if (deltaGroups[deltaGroups.Keys.ToList()[i]].Count == 0) continue;
 
-                                expressions.Add(Expression.IfThen(serializerIsDelta,
-                                    Expression.Call(serializer, serializeBoolRef, new[] {
-                                Expression.ArrayAccess(Expression.Field(selfConverted, valueFlagsAcessor), Expression.Constant(i)) })));
+                                // expressions.Add(Expression.IfThen(serializerIsDelta,
+                                //     Expression.Call(serializer, serializeBoolRef, [
+                                //         Expression.ArrayAccess(Expression.Field(selfConverted, valueFlagsAcessor), Expression.Constant(i))
+                                //     ]))
+                                // );
+
                                 var deltagroupname = deltaGroups.Keys.ToList()[i];
-                                expressions.Add(Expression.IfThen(Expression.OrElse(Expression.Not(serializerIsDelta),
-                                        Expression.ArrayAccess(Expression.Field(selfConverted, valueFlagsAcessor), Expression.Constant(i))),
+                                expressions.Add(Expression.IfThen(
+                                    Expression.OrElse(
+                                        Expression.Not(serializerIsDelta),
+                                        Expression.ArrayAccess(Expression.Field(selfConverted, valueFlagsAcessor), Expression.Constant(i))
+                                    ),
 #if TRACING
                                     Expression.Block(Expression.Invoke(Expression.Constant((Serializer s) => { if (s.IsWriting) RainMeadow.Trace("sending " + deltagroupname); }), serializer),
 #endif
-                                    Expression.Block(deltaGroups[deltaGroups.Keys.ToList()[i]].Select(
-                                        f =>
+                                        Expression.Block(deltaGroups[deltaGroups.Keys.ToList()[i]].Select(
+                                            f =>
 #if TRACING
-                                            Expression.Block(Expression.Invoke(Expression.Constant((Serializer s) => { if (s.IsWriting) RainMeadow.Trace(f.Name); }), serializer),
+                                                Expression.Block(Expression.Invoke(Expression.Constant((Serializer s) => { if (s.IsWriting) RainMeadow.Trace(f.Name); }), serializer),
 #endif
-                                            f.GetCustomAttribute<OnlineFieldAttribute>().SerializerCallMethod(f, serializer, Expression.Field(selfConverted, f))
+                                                f.GetCustomAttribute<OnlineFieldAttribute>().SerializerCallMethod(f, serializer, Expression.Field(selfConverted, f))
 #if TRACING
-                                        )
+                                            )
 #endif
-                                    ).Where(e => e != null))
+                                        ).Where(e => e != null))
 #if TRACING
                                     )
 #endif
-                                    ));
-
+                                ));
                             }
                             break;
                         case DeltaSupport.NullableDelta:
@@ -441,9 +457,9 @@ namespace RainMeadow
                             //     serializer.Serialize(ref fieldInGroup);
                             // }
                             expressions.Add(Expression.IfThen(serializerIsDelta, Expression.Block(
-                                    Expression.Call(serializer, serializeBoolRef, new[] { selfIsDelta }),
-                                    Expression.Assign(serializerIsDelta, selfIsDelta
-                                ))));
+                                Expression.Call(serializer, serializeBoolRef, new[] { selfIsDelta }),
+                                Expression.Assign(serializerIsDelta, selfIsDelta)
+                            )));
                             goto case DeltaSupport.FollowsContainer;
                         case DeltaSupport.Full:
                             // serializer.Serialize(ref IsDelta);
