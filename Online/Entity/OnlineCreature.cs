@@ -396,7 +396,7 @@ namespace RainMeadow
         }
         public override string ToString()
         {
-            return $"{abstractCreature.creatureTemplate.type} {base.ToString()}";
+            return $"{abstractCreature?.creatureTemplate.type} {base.ToString()}";
         }
     }
 }
