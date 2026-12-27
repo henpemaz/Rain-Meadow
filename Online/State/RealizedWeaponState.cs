@@ -69,7 +69,7 @@ namespace RainMeadow
             if (weapon.grabbedBy != null && weapon.grabbedBy.Count > 0) { RainMeadow.Trace($"Skipping state because grabbed"); return; }
             if (!onlineWeapon.lenientPos) 
             {
-                if (weapon.mode == Weapon.Mode.Thrown)
+                if (mode == Weapon.Mode.Thrown)
                 {
                     weapon.rotation = Custom.DegToVec(rotation);
                     weapon.rotationSpeed = rotationSpeed;
