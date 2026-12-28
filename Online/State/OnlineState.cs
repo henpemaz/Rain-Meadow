@@ -80,7 +80,17 @@ namespace RainMeadow
             try
             {
                 long wasPos = serializer.Position;
+                Type? type = null; StateProfiler.StateForm form = StateProfiler.StateForm.Default;
+                if (StateProfiler.Instance is not null && serializer.IsWriting)
+                {
+                    (type, form) = StateProfiler.Instance.GetForm(this);
+                    StateProfiler.Instance.PushSize(type, form);
+                }
                 handler.serialize(this, serializer);
+                if (StateProfiler.Instance is not null && serializer.IsWriting)
+                {
+                    StateProfiler.Instance?.PopSize(type!, serializer.Position - wasPos, form);
+                }
                 RainMeadow.Trace($"{this} (delta?:{IsDelta}) took {serializer.Position - wasPos}");
             }
             catch (Exception e)

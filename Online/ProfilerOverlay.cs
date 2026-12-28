@@ -218,6 +218,7 @@ namespace RainMeadow
             public enum Mode
             {
                 State,
+                WriteState,
                 Entity,
                 Opo,
                 Comparison,
@@ -274,6 +275,9 @@ namespace RainMeadow
                 {
                     case Mode.State:
                         StateDisplay();
+                        break;
+                    case Mode.WriteState:
+                        WriteStateDisplay();
                         break;
                     case Mode.Entity:
                         EntityDisplay();
@@ -386,9 +390,58 @@ namespace RainMeadow
                 }
             }
 
+            private void WriteStateDisplay()
+            {
+                var entries = StateProfiler.Instance!.dataSize.Values.Where(x => x.bytesSpent > 0).OrderBy(x => -x.TotalBytes).ToArray();
+
+                UpdateLabels(entries.Length);
+
+                long total = 0;
+
+                foreach(var entry in entries)
+                {
+                    total += entry.TotalBytes; // bytes
+                }
+
+                int index = 0;
+                foreach (var entry in entries)
+                {
+                    double percentage = entry.TotalBytes / (double)total;
+                    labels[index].text = $"[{index}] {entry.Name} - {String.Format("{0:P2}", (float)percentage)} - {entry.quantity} - {entry.TotalBytes * 8} bits";
+                    labels[index].color = entry.color;
+
+                    labels[index].x = pos.x - 150;
+                    labels[index].y = pos.y - 100 - (index * 15);
+
+                    index++;
+                }
+
+                mainLabel.text = $"Total Write Size - {String.Format("{0:N3}", BytesToKb(total))}Kb";
+
+                int stepsTaken = 0;
+                foreach (var entry in entries)
+                {
+                    float percentage = (float)entry.TotalBytes / total;
+
+                    var steps = (int)Mathf.Floor(percentage * 360f);
+                    for (int i = 0; i < steps; i++)
+                    {
+                        if (stepsTaken + i < sprites.Length)
+                        {
+                            sprites[stepsTaken + i].color = entry.color;
+                        }
+                        else
+                        {
+                            break;
+                        }
+                    }
+                    stepsTaken += steps;
+                }
+            }
+
             private void StateDisplay()
             {
-                var entries = StateProfiler.Instance.data.Values.OrderBy(x => -x.ticksSpent).ToArray();
+                var entries = StateProfiler.Instance!.dataTime.Values.OrderBy(x => -x.ticksSpent).ToArray();
 
                 UpdateLabels(entries.Length);
 
@@ -403,7 +456,7 @@ namespace RainMeadow
                 foreach (var entry in entries)
                 {
                     double percentage = (double)entry.ticksSpent / (double)total;
-                    labels[index].text = $"[{index}] {entry.type.Name} - {String.Format("{0:P2}", (float)percentage)}%";
+                    labels[index].text = $"[{index}] {entry.type.Name} - {String.Format("{0:P2}", (float)percentage)}";
                     labels[index].color = entry.color;
 
                     labels[index].x = pos.x - 80;
@@ -487,7 +540,7 @@ namespace RainMeadow
             private void PlayerDisplay()
             {
                 var entries = new List<KeyValuePair<OnlinePlayer, int>>();
-                int total = 0;
+                int total = 0; // bytes/frame
                 var playersWritten = DebugOverlay.playersWritten.items;
 
                 entries = playersWritten.ToDictionary(x => x.player, x =>
@@ -497,6 +550,7 @@ namespace RainMeadow
                     {
                         value += bytes;
                     }
+                    value /= x.player.bytesOut.Length; // bytes/frames
                     total += value;
                     return value;
                 }).ToList();
@@ -508,7 +562,7 @@ namespace RainMeadow
                 int index = 0;
                 foreach (var entry in entries)
                 {
-                    labels[index].text = $"[{index}] {entry.Key.id.name} - {String.Format("{0:P2}", (float)entry.Value / total)} - {entry.Value / 1000}Kbps";
+                    labels[index].text = $"[{index}] {entry.Key.id.name} - {String.Format("{0:P2}", (float)entry.Value / total)} - {String.Format("{0:N2}", BytesPerFrameToKbps(entry.Value))}Kbps";
                     labels[index].color = ColorFromString(entry.Key.id.name);
 
                     labels[index].x = pos.x - 130;
@@ -517,7 +571,7 @@ namespace RainMeadow
                     index++;
                 }
 
-                mainLabel.text = $"Player Writes - {total / 1000}Kbps";
+                mainLabel.text = $"Player Writes - {String.Format("{0:N1}", BytesPerFrameToKbps(total))}Kbps";
 
                 int stepsTaken = 0;
                 foreach (var entry in entries)
@@ -734,7 +788,7 @@ namespace RainMeadow
                 return value;
             }, 0f, 1000f, true, false, ProfilerGraph.Format.KBPS));
 
-            chart = new(overlayContainer, new Vector2(screenSize.x - 120, screenSize.y - 120));
+            chart = new(overlayContainer, new Vector2(screenSize.x - 180, screenSize.y - 120));
 
 
             Futile.stage.AddChild(overlayContainer);
@@ -744,9 +798,9 @@ namespace RainMeadow
         {
             profilerGraphs.Clear();
             overlayContainer?.RemoveFromContainer();
-            overlayContainer = null;
+            overlayContainer = null!;
             chart?.RemoveSprites();
-            chart = null;
+            chart = null!;
             MeadowProfiler.Instance?.Destroy();
         }
 
@@ -766,10 +820,8 @@ namespace RainMeadow
                 {
                     averageBytes += bytes;
                 }
-                averageBytes = (int)((float)averageBytes / 40 * OnlineManager.instance.framesPerSecond);
-                var averageBits = averageBytes * 8;
-
-                totalWritten += averageBits;
+                averageBytes /= player.bytesOut.Length;
+                totalWritten += (int)BytesPerFrameToBitsPerSec(averageBytes);
             }
             averageBytes = 0;
             foreach (var idv in DebugOverlay.playersRead.items)
@@ -779,11 +831,19 @@ namespace RainMeadow
                 {
                     averageBytes += bytes;
                 }
-                averageBytes = (int)((float)averageBytes / 40 * OnlineManager.instance.framesPerSecond);
-                var averageBits = averageBytes * 8;
 
-                totalRead += averageBits;
+                averageBytes /= player.bytesOut.Length;
+                totalRead += (int)BytesPerFrameToBitsPerSec(averageBytes);
             }
         }
+
+        private static long BytesPerFrameToBytePerSec(long bytes)
+            => bytes * OnlineManager.instance.framesPerSecond;
+        private static long BytesPerFrameToBitsPerSec(long bytes)
+            => BytesPerFrameToBytePerSec(bytes) * 8;
+        private static double BytesPerFrameToKbps(long bytes)
+            => BytesPerFrameToBitsPerSec(bytes) / 1000d;
+        private static double BytesToKb(long bytes)
+            => bytes * 8d / 1000d;
     }
 }

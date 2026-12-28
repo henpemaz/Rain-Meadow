@@ -306,8 +306,9 @@ namespace RainMeadow
                     averageBytes += bytes;
                 }
                 // averageBytes = bytes per 40 frames
-                averageBytes = (int)((float)averageBytes / 40 * OnlineManager.instance.framesPerSecond); // bytes per second
-                var averageBits = averageBytes * 8;
+                averageBytes /= player.bytesOut.Length; // bytes per frame
+                averageBytes *= OnlineManager.instance.framesPerSecond; // bytes per second
+                var averageBits = averageBytes * 8; // bits per second
 
                 string clientFlags = AssembleClientFlags(player);
                 FLabel label = new FLabel(Custom.GetFont(), $"{player}{clientFlags} ({averageBits / 1000}kbps - {playerTruePing}ms)")
@@ -337,8 +338,9 @@ namespace RainMeadow
                     averageBytes += bytes;
                 }
                 // averageBytes = bytes per 40 frames
-                averageBytes = (int)((float)averageBytes / 40 * OnlineManager.instance.framesPerSecond); // bytes per second
-                var averageBits = averageBytes * 8;
+                averageBytes /= player.bytesOut.Length; // bytes per frame
+                averageBytes *= OnlineManager.instance.framesPerSecond; // bytes per second
+                var averageBits = averageBytes * 8; // bits per second
 
                 string clientFlags = AssembleClientFlags(player);
                 FLabel label = new FLabel(Custom.GetFont(), $"{player}{clientFlags} ({averageBits / 1000}kbps - {playerTruePing}ms)")

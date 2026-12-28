@@ -414,9 +414,9 @@ namespace RainMeadow
         public virtual void ReadState(EntityState entityState, OnlineResource inResource)
         {
             lastStates[inResource] = entityState;
-            StateProfiler.Instance?.Push(entityState.GetType());
+            StateProfiler.Instance?.PushTime(entityState.GetType());
             entityState.ReadTo(this);
-            StateProfiler.Instance?.Pop(entityState.GetType());
+            StateProfiler.Instance?.PopTime(entityState.GetType());
 
         }
 
