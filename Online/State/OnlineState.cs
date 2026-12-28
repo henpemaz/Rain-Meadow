@@ -210,9 +210,16 @@ namespace RainMeadow
             public OnlineFieldHalf(string group = "default", bool nullable = false, bool polymorphic = false, bool always = false) : base(group, nullable, polymorphic, always) { }
             public override Expression SerializerCallMethod(FieldInfo f, Expression serializerRef, Expression fieldRef)
             {
-                return Expression.Call(serializerRef, typeof(Serializer).GetMethods().First(m =>
-                nullable ? m.Name == nameof(Serializer.SerializeHalfNullable)
-                : m.Name == nameof(Serializer.SerializeHalf) && m.GetParameters()[0].ParameterType == f.FieldType.MakeByRefType()), fieldRef);
+                if (typeof(Serializer).GetMethods().FirstOrDefault(
+                        m => nullable 
+                            ? m.Name == nameof(Serializer.SerializeHalfNullable)
+                            : m.Name == nameof(Serializer.SerializeHalf) 
+                        && m.GetParameters()[0].ParameterType == f.FieldType.MakeByRefType())
+                    is MethodInfo serializeMethod)
+                {
+                    return Expression.Call(serializerRef, serializeMethod, fieldRef);
+                }
+                return base.SerializerCallMethod(f, serializerRef, fieldRef);
             }
             public override Expression ComparisonMethod(FieldInfo f, MemberExpression currentField, MemberExpression baselineField)
             {
@@ -253,9 +260,16 @@ namespace RainMeadow
             public OnlineFieldColorRgbAttribute(string group = "default", bool nullable = false, bool polymorphic = false, bool always = false) : base(group, nullable, polymorphic, always) { }
             public override Expression SerializerCallMethod(FieldInfo f, Expression serializerRef, Expression fieldRef)
             {
-                return Expression.Call(serializerRef, typeof(Serializer).GetMethods().First(m =>
-                nullable ? m.Name == nameof(Serializer.SerializeRGBNullable)
-                : m.Name == nameof(Serializer.SerializeRGB) && m.GetParameters()[0].ParameterType == f.FieldType.MakeByRefType()), fieldRef);
+                if (typeof(Serializer).GetMethods().FirstOrDefault(
+                        m => nullable 
+                            ? m.Name == nameof(Serializer.SerializeRGBNullable)
+                            : m.Name == nameof(Serializer.SerializeRGB) 
+                        && m.GetParameters()[0].ParameterType == f.FieldType.MakeByRefType())
+                    is MethodInfo serializeMethod)
+                {
+                    return Expression.Call(serializerRef, serializeMethod, fieldRef);
+                }
+                return base.SerializerCallMethod(f, serializerRef, fieldRef);
             }
         }
 
@@ -269,8 +283,8 @@ namespace RainMeadow
             public OnlineField7Bits(string group = "default", bool nullable = false, bool polymorphic = false, bool always = false) : base(group, nullable, polymorphic, always) { }
             public override Expression SerializerCallMethod(FieldInfo f, Expression serializerRef, Expression fieldRef)
             {
-                if (typeof(Serializer).GetMethods().First(m => 
-                        m.Name == nameof(Serializer.Serialize7Bits) 
+                if (typeof(Serializer).GetMethods().FirstOrDefault(
+                        m => m.Name == nameof(Serializer.Serialize7Bits) 
                         && m.GetParameters()[0].ParameterType == f.FieldType.MakeByRefType())
                     is MethodInfo serializeMethod)
                 {
@@ -349,12 +363,16 @@ namespace RainMeadow
             }
             public override Expression SerializerCallMethod(FieldInfo f, Expression serializerRef, Expression fieldRef)
             {
-                return Expression.Call(serializerRef, typeof(Serializer).GetMethods().First(m =>
+                if (typeof(Serializer).GetMethods().FirstOrDefault(m =>
                         (nullable 
                             ? m.Name == nameof(Serializer.SerializeEvenlyCutNullable)
                             : m.Name == nameof(Serializer.SerializeEvenlyCut)) 
-                        && m.GetParameters()[0].ParameterType == f.FieldType.MakeByRefType()),
-                    fieldRef, Expression.Constant(min), Expression.Constant(max), Expression.Constant(precisionLevel));
+                        && m.GetParameters()[0].ParameterType == f.FieldType.MakeByRefType())
+                    is MethodInfo serializeMethod)
+                {
+                    return Expression.Call(serializerRef, serializeMethod, fieldRef, Expression.Constant(min), Expression.Constant(max), Expression.Constant(precisionLevel));
+                }
+                return base.SerializerCallMethod(f, serializerRef, fieldRef);
             }
         }
 
@@ -474,12 +492,16 @@ namespace RainMeadow
             }
             public override Expression SerializerCallMethod(FieldInfo f, Expression serializerRef, Expression fieldRef)
             {
-                return Expression.Call(serializerRef, typeof(Serializer).GetMethods().First(m =>
+                if (typeof(Serializer).GetMethods().FirstOrDefault(m =>
                         (nullable 
                             ? m.Name == nameof(Serializer.SerializeVectorNullable)
                             : m.Name == nameof(Serializer.SerializeVector))
-                        && m.GetParameters()[0].ParameterType == f.FieldType.MakeByRefType()),
-                    fieldRef, Expression.Constant(anglePrecision), Expression.Constant(normPrecision));
+                        && m.GetParameters()[0].ParameterType == f.FieldType.MakeByRefType())
+                    is MethodInfo serializeMethod)
+                {
+                    return Expression.Call(serializerRef, serializeMethod, fieldRef, Expression.Constant(anglePrecision), Expression.Constant(normPrecision));
+                }
+                return base.SerializerCallMethod(f, serializerRef, fieldRef);
             }
         }
 
