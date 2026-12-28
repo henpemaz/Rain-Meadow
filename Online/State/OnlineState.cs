@@ -260,6 +260,27 @@ namespace RainMeadow
         }
 
         /// <summary>
+        /// Optimizes sending <see cref="int"/> or <see cref="long"/> counter data of variable size
+        /// by cutting them into 7 bits packets.
+        /// Recommended for positive counters that are generally below 2 millions.
+        /// </summary>
+        public class OnlineField7Bits : OnlineFieldAttribute
+        {
+            public OnlineField7Bits(string group = "default", bool nullable = false, bool polymorphic = false, bool always = false) : base(group, nullable, polymorphic, always) { }
+            public override Expression SerializerCallMethod(FieldInfo f, Expression serializerRef, Expression fieldRef)
+            {
+                if (typeof(Serializer).GetMethods().First(m => 
+                        m.Name == nameof(Serializer.Serialize7Bits) 
+                        && m.GetParameters()[0].ParameterType == f.FieldType.MakeByRefType())
+                    is MethodInfo serializeMethod)
+                {
+                    return Expression.Call(serializerRef, serializeMethod, fieldRef);
+                }
+                return base.SerializerCallMethod(f, serializerRef, fieldRef);
+            }
+        }
+
+        /// <summary>
         /// Optimizes sending bounded <see cref="float"/> data by cutting it evenly, with configurable precision.
         /// </summary>
         public class OnlineFieldBoundedFloat : OnlineFieldAttribute

@@ -300,5 +300,39 @@ namespace RainMeadow
                 : f2 is not null && EqualHalfNorm((Vector2)f1, (Vector2)f2);
         public static bool EqualHalfNorm(this Vector2 f1, Vector2 f2)
             => f1.magnitude.EqualHalf(f2.magnitude);
+
+        public static List<byte> To7BitsPackets(long value)
+        {
+            bool negative = false; // add a 128 packet in the end to invert it
+            if (value < 0)
+            {
+                value *= -1;
+                negative = true;
+            }
+            List<byte> list = [];
+            while (value != 0)
+            {
+                list.Add((byte)(value & 127));
+                value = value >>> 7;
+            }
+            if (list.Count == 0 || negative)
+            {
+                list.Add(0);
+            }
+            list[list.Count - 1] += 128;
+            return list;
+        }
+        public static List<byte> To7BitsPackets(ulong value)
+        {
+            List<byte> list = [];
+            while (value != 0)
+            {
+                list.Add((byte)(value & 127));
+                value = value >>> 7;
+            }
+            if (list.Count == 0) list.Add(0);
+            list[list.Count - 1] += 128;
+            return list;
+        }
     }
 }

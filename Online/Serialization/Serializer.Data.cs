@@ -1814,5 +1814,148 @@ namespace RainMeadow
             if (IsWriting) RainMeadow.Trace(this.Position - wasPos);
 #endif
         }
+
+        public void Serialize7Bits(ref int data)
+        {
+#if TRACING
+            long wasPos = this.Position;
+#endif
+            if (IsWriting)
+            {
+                List<byte> packets = Utils.To7BitsPackets(data);
+                for (int i = 0; i < packets.Count; i++)
+                {
+                    writer.Write(packets[i]);
+                }
+            }
+            if (IsReading)
+            {
+                data = 0;
+                int i = 0;
+                bool readNext = true;
+                bool negative = false;
+                while (readNext)
+                {
+                    byte nextPacket = reader.ReadByte();
+                    if (nextPacket >= 128) // it's the last one
+                    {
+                        nextPacket -= 128;
+                        readNext = false;
+                        if (nextPacket == 0) negative = true;
+                    }
+                    data += nextPacket * (int)Math.Pow(128, i);
+                    i++;
+                }
+                if (negative) data *= -1;
+            }
+#if TRACING
+            if (IsWriting) RainMeadow.Trace(this.Position - wasPos);
+#endif
+        }
+        public void Serialize7Bits(ref long data)
+        {
+#if TRACING
+            long wasPos = this.Position;
+#endif
+            if (IsWriting)
+            {
+                List<byte> packets = Utils.To7BitsPackets(data);
+                for (int i = 0; i < packets.Count; i++)
+                {
+                    writer.Write(packets[i]);
+                }
+            }
+            if (IsReading)
+            {
+                data = 0;
+                int i = 0;
+                bool readNext = true;
+                bool negative = false;
+                while (readNext)
+                {
+                    byte nextPacket = reader.ReadByte();
+                    if (nextPacket >= 128) // it's the last one
+                    {
+                        nextPacket -= 128;
+                        readNext = false;
+                        if (nextPacket == 0) negative = true;
+                    }
+                    data += nextPacket * (long)Math.Pow(128, i);
+                    i++;
+                }
+                if (negative) data *= -1;
+            }
+#if TRACING
+            if (IsWriting) RainMeadow.Trace(this.Position - wasPos);
+#endif
+        }
+        public void Serialize7Bits(ref uint data)
+        {
+#if TRACING
+            long wasPos = this.Position;
+#endif
+            if (IsWriting)
+            {
+                List<byte> packets = Utils.To7BitsPackets(data);
+                for (int i = 0; i < packets.Count; i++)
+                {
+                    writer.Write(packets[i]);
+                }
+            }
+            if (IsReading)
+            {
+                data = 0;
+                int i = 0;
+                bool readNext = true;
+                while (readNext)
+                {
+                    byte nextPacket = reader.ReadByte();
+                    if (nextPacket >= 128) // it's the last one
+                    {
+                        nextPacket -= 128;
+                        readNext = false;
+                    }
+                    data += nextPacket * (uint)Math.Pow(128, i);
+                    i++;
+                }
+            }
+#if TRACING
+            if (IsWriting) RainMeadow.Trace(this.Position - wasPos);
+#endif
+        }
+        public void Serialize7Bits(ref ulong data)
+        {
+#if TRACING
+            long wasPos = this.Position;
+#endif
+            if (IsWriting)
+            {
+                List<byte> packets = Utils.To7BitsPackets(data);
+                for (int i = 0; i < packets.Count; i++)
+                {
+                    writer.Write(packets[i]);
+                }
+            }
+            if (IsReading)
+            {
+                data = 0;
+                int i = 0;
+                bool readNext = true;
+                while (readNext)
+                {
+                    byte nextPacket = reader.ReadByte();
+                    if (nextPacket >= 128) // it's the last one
+                    {
+                        nextPacket -= 128;
+                        readNext = false;
+                    }
+                    data += nextPacket * (ulong)Math.Pow(128, i);
+                    i++;
+                }
+            }
+#if TRACING
+            if (IsWriting) RainMeadow.Trace(this.Position - wasPos);
+#endif
+        }
     }
 }
