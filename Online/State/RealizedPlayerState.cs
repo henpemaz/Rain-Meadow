@@ -8,7 +8,7 @@ namespace RainMeadow
     {
         [OnlineField]
         ushort index;
-        [OnlineFieldHalf]
+        [OnlineFieldBoundedFloat(0, 1)]
         float floatPos;
 
         public VinePositionState() { }
@@ -40,18 +40,18 @@ namespace RainMeadow
             int part;
             [OnlineField]
             int segment;
-            [OnlineFieldHalf]
-            float side;
+            [OnlineField]
+            bool side; // 1 : true, -1 : false
 
             public OnlineAntlerPoint() { }
             public OnlineAntlerPoint(Deer.PlayerInAntlers.AntlerPoint antlerPoint)
             {
                 part = antlerPoint.part;
                 segment = antlerPoint.segment;
-                side = antlerPoint.side;
+                side = antlerPoint.side == 1;
             }
 
-            public Deer.PlayerInAntlers.AntlerPoint GetAntlerPoint() => new(part, segment, side);
+            public Deer.PlayerInAntlers.AntlerPoint GetAntlerPoint() => new(part, segment, side ? 1 : -1);
         }
 
         public PlayerInAntlersState() { }
@@ -129,9 +129,9 @@ namespace RainMeadow
         // private Player? slugcatOnBackTemp; // need this for clients to fix their overlap when slugpup is dropped
         [OnlineField(group = "inputs")]
         private ushort inputs;
-        [OnlineFieldHalf(group = "inputs")]
+        [OnlineFieldBoundedFloat(-1, 1, group = "inputs")]
         private float analogInputX;
-        [OnlineFieldHalf(group = "inputs")]
+        [OnlineFieldBoundedFloat(-1, 1, group = "inputs")]
         private float analogInputY;
 
         [OnlineField(group = "gourmand")]
@@ -155,9 +155,9 @@ namespace RainMeadow
 
         [OnlineFieldHalf(nullable = true)]
         private Vector2? pointingDir;
-        [OnlineFieldHalf]
+        [OnlineFieldBoundedFloat(0, 1)]
         public float rippleDeathIntensity;
-        [OnlineFieldHalf]
+        [OnlineFieldBoundedFloat(0, 1)]
         public float aerobicLevel;
 
         public RealizedPlayerState() { }

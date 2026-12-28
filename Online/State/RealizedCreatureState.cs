@@ -12,7 +12,7 @@ namespace RainMeadow
         [OnlineField(nullable = true)]
         private DynamicOrderedStates<GraspRef> grasps;
         [OnlineField(group = "counters")]
-        public short stun;
+        public ushort stun;
         [OnlineField(nullable = true)]
         private IntVector2? enteringShortcut;
         [OnlineField]
@@ -27,7 +27,7 @@ namespace RainMeadow
             grasps = new(creature.grasps?.Where(g => g != null && OnlinePhysicalObject.map.TryGetValue(g.grabbed.abstractPhysicalObject, out _))
                                         .Select(g => GraspRef.map.GetValue(g, GraspRef.FromGrasp))
                                         .ToList() ?? new());
-            stun = (short)creature.stun;
+            stun = (ushort)creature.stun;
             enteringShortcut = creature.enteringShortCut;
             transportationDestination = creature.NPCTransportationDestination;
             artificialIntelligenceState = GetCreatureAIState(onlineCreature);

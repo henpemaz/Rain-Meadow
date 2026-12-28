@@ -8,7 +8,7 @@ namespace RainMeadow
         byte bites;
         [OnlineField]
         byte eaten;
-        [OnlineFieldHalf]
+        [OnlineFieldVector(normPrecision: NormPrecision.UnitVector)]
         private Vector2 dir;
         [OnlineField(nullable: true)]
         private Vector2? burrowOrHangSpot;

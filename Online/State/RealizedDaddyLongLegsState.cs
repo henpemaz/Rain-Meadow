@@ -8,9 +8,9 @@ namespace RainMeadow
     //[DeltaSupport(level = StateHandler.DeltaSupport.FollowsContainer)]  // why does this zero out after a while?
     public class DaddyTentacleState : OnlineState, IEquatable<DaddyTentacleState>
     {
-        [OnlineFieldHalf]
+        [OnlineFieldBoundedFloat(0, 1)]
         public float health;
-        [OnlineField]
+        [OnlineFieldVector(anglePrecision: AnglePrecision.Short)]
         public Vector2 pos;
         [OnlineField(nullable = true)]
         public Vector2? floatGrabDest;
@@ -23,7 +23,7 @@ namespace RainMeadow
         public DaddyTentacleState(DaddyTentacle tentacle)
         {
             health = ((DaddyLongLegs.DaddyState)tentacle.daddy.State)?.tentacleHealth?[tentacle.tentacleNumber] ?? 1f;
-            pos = tentacle.Tip.pos;
+            pos = tentacle.daddy.mainBodyChunk.pos - tentacle.Tip.pos; // make it relative to allow it to be a small vector
             floatGrabDest = tentacle.floatGrabDest;
             task = tentacle.task;
             grabChunk = BodyChunkRef.FromBodyChunk(tentacle.grabChunk);
@@ -34,7 +34,7 @@ namespace RainMeadow
         {
             //RainMeadow.Debug($"daddytentacle[{tentacle.tentacleNumber}]: {health} {pos} {floatGrabDest} {task} {grabChunk}");
             ((DaddyLongLegs.DaddyState)tentacle.daddy.State).tentacleHealth[tentacle.tentacleNumber] = health;
-            tentacle.Tip.pos = pos;
+            tentacle.Tip.pos = tentacle.daddy.mainBodyChunk.pos - pos;
             tentacle.floatGrabDest = floatGrabDest;
             tentacle.task = task;
             tentacle.grabChunk = grabChunk?.ToBodyChunk();
@@ -59,7 +59,7 @@ namespace RainMeadow
     {
         [OnlineField]
         public DaddyTentacleState[] tentacles;
-        [OnlineField]
+        [OnlineFieldVector(normPrecision: NormPrecision.UnitVector)]
         public Vector2 moveDirection;
 
         public RealizedDaddyLongLegsState() { }
@@ -80,4 +80,3 @@ namespace RainMeadow
         }
     }
 }
-

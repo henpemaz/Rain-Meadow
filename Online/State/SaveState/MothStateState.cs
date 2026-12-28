@@ -7,7 +7,7 @@ namespace RainMeadow
     {
         [OnlineField]
         byte tagOwner;
-        [OnlineFieldHalf]
+        [OnlineFieldBoundedFloat(0, 1)]
         float babyness;
         [OnlineField]
         bool tagged;
