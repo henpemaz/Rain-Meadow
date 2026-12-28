@@ -349,7 +349,6 @@ namespace RainMeadow
         public static void AddFeed(OnlineResource resource, OnlineEntity oe)
         {
             feeds.Add(new EntityFeed(resource, oe));
-            
         }
 
         public static void RemoveFeed(OnlineResource resource, OnlineEntity oe)

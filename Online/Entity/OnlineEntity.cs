@@ -203,7 +203,8 @@ namespace RainMeadow
         public void OnJoinedResource(OnlineResource inResource, EntityState initialState)
         {
             RainMeadow.Debug($"{this} joining {inResource}");
-            if (inResource == currentlyJoinedResource || joinedResources.Contains(inResource))
+            OnlineResource? lastJoinedResource = this.currentlyJoinedResource;
+            if (inResource == lastJoinedResource || joinedResources.Contains(inResource))
             {
                 RainMeadow.Error($"Already in resource {this} - {inResource} - {currentlyEnteredResource}" + Environment.NewLine + Environment.StackTrace);
                 return;
@@ -211,9 +212,9 @@ namespace RainMeadow
             pendingJoiningResource = inResource;
             try
             {
-                if (!isMine && this.currentlyJoinedResource != null && currentlyJoinedResource.IsSibling(inResource))
+                if (!isMine && lastJoinedResource != null && lastJoinedResource.IsSibling(inResource))
                 {
-                    currentlyJoinedResource.EntityLeftResource(this);
+                    lastJoinedResource.EntityLeftResource(this);
                 }
                 joinedResources.Add(inResource);
                 incomingState.Add(inResource, new Queue<EntityState>());
@@ -233,7 +234,11 @@ namespace RainMeadow
             if (isMine)
             {
                 if (!inResource.isOwner)
+                {
+                    if (lastJoinedResource is not null) // Remove the feed of the last resource
+                        OnlineManager.RemoveFeed(lastJoinedResource, this);
                     OnlineManager.AddFeed(inResource, this);
+                }
                 JoinOrLeavePending();
             }
         }

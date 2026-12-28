@@ -29,6 +29,13 @@ namespace RainMeadow
                 RainMeadow.Error($"Self-feeding entity {entity} for resource {resource}");
                 return;
             }
+            OnlineResource joinedResource = entity.currentlyJoinedResource;
+            if (joinedResource is not null && joinedResource.Id() != resource.Id())
+            {
+                RainMeadow.Error($"EntityFeed is feeding to the wrong resource! Target is {resource.Id()} instead of {joinedResource.Id()}. Removing this feed.");
+                OnlineManager.feeds.Remove(this);
+                return;
+            }
             if (resource.owner != player) // they don't know
             {
                 OutgoingStates.Clear();
@@ -51,18 +58,14 @@ namespace RainMeadow
                 }
             }
 
-            OnlineResource lastResource = entity.currentlyJoinedResource;
             var newState = entity.GetState(tick, resource);
             if (lastAcknoledgedState != null)
             {
                 RainMeadow.Trace($"sending delta for tick {newState.tick} from reference {lastAcknoledgedState.tick}");
                 var delta = (OnlineEntity.EntityState)newState.Delta(lastAcknoledgedState);
-                RainMeadow.Trace($"State {newState.GetType()} from {entity} has changed ? Force send? : <{sendDeltaNextTick}>, Empty Delta? : <{delta.IsEmptyDelta}>, Ressource Changed ? : <{lastResource is null || lastResource.Id() != resource.Id()}>. You shall feed.");
+                RainMeadow.Trace($"State {newState.GetType()} from {entity} has changed ? Force send? : <{sendDeltaNextTick}>, Empty Delta? : <{delta.IsEmptyDelta}>. You shall feed.");
 
-                if (sendDeltaNextTick 
-                    || !delta.IsEmptyDelta
-                    || lastResource is null 
-                    || lastResource.Id() != resource.Id())
+                if (sendDeltaNextTick || !delta.IsEmptyDelta)
                 {
                     sendDeltaNextTick = false;
                     OutgoingStates.Enqueue(player.QueueStateMessage(
