@@ -19,9 +19,10 @@ namespace RainMeadow
         private float bgSideOffset = 20;
         private const int maxMessagesHistoryOnStart = 40;
         private const float textOffsetSquishFix = 0.01f; // thanks Five Blue Moons for this fix on this... weird chat text bug
-        private readonly int messageHistoryStart; 
+        private readonly int messageHistoryStart;
 
         private const int maxVisibleMessages = 13;
+        private int firstVisibleIndex;
         private Rect chatRect;
 
         public float opacity = 1.0f;
@@ -29,6 +30,8 @@ namespace RainMeadow
         public int inactivityTimer;
 
         private FSprite? debug;
+
+        public bool hidden { get; private set; }
 
         public ChatLogOverlay(ChatHud chatHud) : base(RMOverlayHUDMenu.GetOverlayMenu(), RMOverlayHUDMenu.GetOverlayMenu().pages[0])
         {
@@ -54,15 +57,16 @@ namespace RainMeadow
             ), new Vector2(menu.manager.rainWorld.screenSize.x / 2.7f + bgSideOffset, maxVisibleMessages * 20))
             {
                 buttonHeight = 20,
-                SetTextAnchor = RainMeadow.rainMeadowOptions.ChatTextDownscroll.Value 
-                    ? ButtonScroller.TextAnchor.Bottom 
-                    : ButtonScroller.TextAnchor.Top 
+                cullHiddenRows = true,
+                SetTextAnchor = RainMeadow.rainMeadowOptions.ChatTextDownscroll.Value
+                    ? ButtonScroller.TextAnchor.Bottom
+                    : ButtonScroller.TextAnchor.Top
             };
             this.subObjects.Add(scroller);
-            
+
             this.messageHistoryStart = Mathf.Max(0, ChatLogManager.chatLog.Count - maxMessagesHistoryOnStart);
             UpdateLogDisplay();
-            scroller.SetScrollImmediately(chatHud.logScrollPos == -1? scroller.MaxDownScroll : chatHud.logScrollPos);
+            scroller.SetScrollImmediately(chatHud.logScrollPos == -1 ? scroller.MaxDownScroll : chatHud.logScrollPos);
             chatRect = new Rect(scroller.pos, scroller.size).CloneWithExpansion(20);
             // debug = new("pixel")
             // {
@@ -80,23 +84,41 @@ namespace RainMeadow
             chatBg.Do(x => x.RemoveFromContainer());
         }
 
+        public void SetHidden(bool value)
+        {
+            if (hidden == value) return;
+            hidden = value;
+            scroller.myContainer.isVisible = !value;
+            for (int i = 0; i < chatBg.Length; ++i)
+                chatBg[i].isVisible = !value;
+            if (!value)
+            {
+                opacity = lastOpacity = 1f;
+                inactivityTimer = 0;
+                Update();
+            }
+        }
+
         public override void Update()
         {
+            if (hidden) return;
             base.Update();
             OpacityUpdate();
             inactivityTimer++;
+            firstVisibleIndex = GetFirstIndex();
+        }
+
+        private int GetFirstIndex()
+        {
+            for (int i = 0; i < scroller.buttons.Count; ++i)
+                if (scroller.buttons[i].GetScrollObject().LocalAlpha >= 0.5f && scroller.buttons[i].GetScrollObject().LocalPos.y >= 0)
+                    return i;
+            return 0;
         }
 
         public override void GrafUpdate(float timeStacker)
         {
-                /// Obtains the first visible button index on the scroller
-                int GetFirstIndex()
-            {
-                for (int i = 0; i < scroller.buttons.Count; ++i)
-                    if (scroller.buttons[i].GetScrollObject().LocalAlpha >= 0.5f && scroller.buttons[i].GetScrollObject().LocalPos.y >= 0)
-                        return i;
-                return 0;
-            }
+            if (hidden) return;
             base.GrafUpdate(timeStacker);
 
             if (debug != null)
@@ -115,7 +137,7 @@ namespace RainMeadow
                 chatBg[i].scaleX = 0;
                 chatBg[i].scaleY = 0;
             }
-            int firstIndex = GetFirstIndex();
+            int firstIndex = firstVisibleIndex;
             // float longestMessage = 0;
             for (int i = 0; i < chatBg.Length; ++i)
             {
@@ -188,7 +210,7 @@ namespace RainMeadow
             if (ChatLogManager.chatLog.Count > myChatLog.Length + messageHistoryStart)
             {
                 ChatLogManager.UpdatePlayerColors();
-                float desiredXWidth = scroller.size.x - bgSideOffset * 2, xPos = bgSideOffset * 2 + textOffsetSquishFix; 
+                float desiredXWidth = scroller.size.x - bgSideOffset * 2, xPos = bgSideOffset * 2 + textOffsetSquishFix;
                 var newMessages = ChatLogManager.chatLog.Skip(myChatLog.Length + messageHistoryStart);
                 foreach (var (username, message) in newMessages)
                 {
@@ -230,8 +252,10 @@ namespace RainMeadow
                         }
                     }
                 }
+                msgExtents.RemoveRange(0, scroller.TrimOldestRows(200, 50));
                 myChatLog = [.. ChatLogManager.chatLog.Skip(messageHistoryStart)];
                 inactivityTimer = 0;
+                firstVisibleIndex = GetFirstIndex();
             }
         }
     }

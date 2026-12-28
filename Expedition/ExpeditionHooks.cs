@@ -6,7 +6,6 @@ using MonoMod.Cil;
 using MonoMod.RuntimeDetour;
 using Menu;
 using Expedition;
-using System.Text.RegularExpressions;
 
 namespace RainMeadow
 {
@@ -14,7 +13,7 @@ namespace RainMeadow
     {
         public void ExpeditionHooks()
         {
-            On.Expedition.ExpeditionCoreFile.ExpeditionSaveFileName += ExpeditionCoreFile_ExpeditionSaveFileName;            
+            On.Expedition.ExpeditionCoreFile.ExpeditionSaveFileName += ExpeditionCoreFile_ExpeditionSaveFileName;
             On.Menu.SlugcatSelectMenu.MineForSaveData += SlugcatSelectMenu_MineForSaveData;
             On.PlayerProgression.IsThereASavedGame += PlayerProgression_IsThereASavedGame;
 
@@ -40,8 +39,10 @@ namespace RainMeadow
             new Hook(typeof(ExpeditionData).GetProperty(nameof(ExpeditionData.earnedPassages)).GetGetMethod(), ExpeditionData_earnedPassages);
             new Hook(typeof(ExpeditionData).GetProperty(nameof(ExpeditionData.activeMission)).GetGetMethod(), ExpeditionData_activeMission);
 
-            On.Expedition.ExpeditionCoreFile.ToString += ExpeditionCoreFile_ToString;
-            On.Expedition.ExpeditionCoreFile.FromString += unlockAllMeadowMusics;            
+            On.Expedition.ExpeditionCoreFile.ToString += On_ExpeditionCoreFile_ToString;
+            IL.Expedition.ExpeditionCoreFile.ToString += IL_ExpeditionCoreFile_ToString;
+            On.Expedition.ExpeditionCoreFile.FromString += ExpeditionCoreFile_FromString;
+            On.Expedition.ExpeditionCoreFile.LoadFailedFallback += ExpeditionCoreFile_LoadFailedFallback;
             On.Expedition.ExpeditionProgression.GetUnlockedSongs += ExpeditionProgression_GetUnlockedSongs;
 
             On.Expedition.ExpeditionProgression.CheckUnlocked += ExpeditionProgression_CheckUnlocked;
@@ -58,6 +59,55 @@ namespace RainMeadow
             On.Menu.SleepAndDeathScreen.Singal += ExpeditionFastTravel;
             On.Menu.SleepAndDeathScreen.Update += ExpPassageGreyedOut;
             On.SaveState.SessionEnded += ClearPinList;
+            On.HUD.ExpeditionHUD.ctor += ExpeditionHUD_ctor;
+
+            IL.PlayerProgression.WipeSaveState += PlayerProgression_WipeSaveState;
+        }
+
+        private void PlayerProgression_WipeSaveState(ILContext il)
+        {
+            try
+            {
+                var c = new ILCursor(il);
+                var skip = c.DefineLabel();
+
+                c.EmitDelegate(() => {
+                    return isExpeditionMode(out _) && !OnlineManager.lobby.isOwner;
+                });
+                c.Emit(OpCodes.Brfalse, skip);
+                c.Emit(OpCodes.Ret);
+                c.MarkLabel(skip);
+            }
+            catch (Exception e)
+            {
+                Error($"Error while IL hooking : {e}");
+            }
+        }
+
+        public static void EnsureChallengeDescription(Challenge challenge)
+        {
+            if (challenge.description is not null) return;
+
+            challenge.description = "";
+            try
+            {
+                challenge.UpdateDescription();
+            }
+            catch (Exception e)
+            {
+                Error($"Error updating challenge description : {e}");
+            }
+            challenge.description ??= "";
+        }
+
+        private void ExpeditionHUD_ctor(On.HUD.ExpeditionHUD.orig_ctor orig, HUD.ExpeditionHUD self, HUD.HUD hud, FContainer fContainer)
+        {
+            for (int i = 0; i < ExpeditionData.challengeList.Count; i++)
+            {
+                EnsureChallengeDescription(ExpeditionData.challengeList[i]);
+            }
+
+            orig(self, hud, fContainer);            
         }
 
         private void ClearPinList(On.SaveState.orig_SessionEnded orig, SaveState self, RainWorldGame game, bool survived, bool newMalnourished)
@@ -98,7 +148,8 @@ namespace RainMeadow
                 c.GotoNext(MoveType.After,
                     x => x.MatchLdsfld<ExpeditionEnums.ProcessID>(nameof(ExpeditionEnums.ProcessID.ExpeditionGameOver))
                     );
-                c.EmitDelegate((ProcessManager.ProcessID ID) => {
+                c.EmitDelegate((ProcessManager.ProcessID ID) =>
+                {
                     if (isExpeditionMode(out _))
                     {
                         return Ext_ProcessID.ExpeditionGameOver;
@@ -124,7 +175,8 @@ namespace RainMeadow
                 c.GotoNext(MoveType.After,
                     x => x.MatchLdsfld<ExpeditionEnums.ProcessID>(nameof(ExpeditionEnums.ProcessID.ExpeditionMenu))
                     );
-                c.EmitDelegate((ProcessManager.ProcessID ID) => {
+                c.EmitDelegate((ProcessManager.ProcessID ID) =>
+                {
                     if (isExpeditionMode(out _))
                     {
                         return Ext_ProcessID.ExpeditionMenu;
@@ -132,7 +184,7 @@ namespace RainMeadow
                     return ID;
                 });
             }
-            catch (Exception e) 
+            catch (Exception e)
             {
                 Error($"Error while IL hooking : {e}");
             }
@@ -158,8 +210,9 @@ namespace RainMeadow
                     x => x.MatchLdstr("RETRY<LINE>EXPEDITION")
                     );
 
-                c.EmitDelegate(() => {
-                    return isExpeditionMode(out _);                    
+                c.EmitDelegate(() =>
+                {
+                    return isExpeditionMode(out _);
                 });
 
                 c.Emit(OpCodes.Brfalse, skip);
@@ -174,7 +227,7 @@ namespace RainMeadow
 
         private void ExpeditionGameOver_Singal(On.Menu.ExpeditionGameOver.orig_Singal orig, ExpeditionGameOver self, MenuObject sender, string message)
         {
-            if (isExpeditionMode(out var expeditionGameMode)) 
+            if (isExpeditionMode(out var expeditionGameMode))
             {
                 if (message == "RETRY")
                 {
@@ -191,14 +244,14 @@ namespace RainMeadow
                     }
                 }
                 expeditionGameMode.myLastDenPos = null;
-             }
+            }
             orig(self, sender, message);
         }
 
         private void ExpeditionMenu_CommunicateWithUpcomingProcess(On.Menu.ExpeditionMenu.orig_CommunicateWithUpcomingProcess orig, ExpeditionMenu self, MainLoopProcess nextProcess)
         {
             orig(self, nextProcess);
-            
+
             if (isExpeditionMode(out _) && ModManager.JollyCoop)
             {
                 if (nextProcess is Menu.InputOptionsMenu inputOptions)
@@ -238,7 +291,7 @@ namespace RainMeadow
             {
                 self.jollyToggleConfigMenu.nextSelectable[1] = (self.menu as ExpeditionMenu).muteButton;
                 self.jollyToggleConfigMenu.nextSelectable[0] = (self.menu as ExpeditionMenu).muteButton;
-                self.jollyToggleConfigMenu.nextSelectable[2] =  self.slugcatButtons[0];
+                self.jollyToggleConfigMenu.nextSelectable[2] = self.slugcatButtons[0];
                 if (ModManager.MSC)
                 {
                     self.jollyToggleConfigMenu.nextSelectable[3] = self.slugcatButtons[3];
@@ -257,7 +310,7 @@ namespace RainMeadow
                 return string.Concat(new string[]
                 {
                     "CycleScoreChallenge",
-                    "~",                    
+                    "~",
                     Menu.Remix.ValueConverter.ConvertToString<int>(self.target),
                     "><",
                     self.completed ? "1" : "0",
@@ -267,7 +320,7 @@ namespace RainMeadow
                     self.revealed ? "1" : "0",
                     "><",
                     Menu.Remix.ValueConverter.ConvertToString<int>(self.score)
-                    
+
                 });
             }
 
@@ -279,14 +332,34 @@ namespace RainMeadow
 
             if (isExpeditionMode(out _)) return true;
             return orig(manager, slugcat);
-        }       
+        }
 
-        private void unlockAllMeadowMusics(On.Expedition.ExpeditionCoreFile.orig_FromString orig, ExpeditionCoreFile self, string saveString)
+        private static void BackupLocalChallengeLists(ExpeditionGameMode em)
+        {
+            if (em.allChallengeList is not null || OnlineManager.lobby.isOwner) return;
+
+            em.allChallengeList = new(ExpeditionData.allChallengeLists);
+            em.firstsetup = true;
+        }
+
+        private void ExpeditionCoreFile_LoadFailedFallback(On.Expedition.ExpeditionCoreFile.orig_LoadFailedFallback orig, ExpeditionCoreFile self)
+        {
+            orig(self);
+
+            if (isExpeditionMode(out var em))
+                BackupLocalChallengeLists(em);
+        }
+
+        private void ExpeditionCoreFile_FromString(On.Expedition.ExpeditionCoreFile.orig_FromString orig, ExpeditionCoreFile self, string saveString)
         {
             orig(self, saveString);
 
-            if (OnlineManager.lobby is not null)
+            if (isExpeditionMode(out var em))
             {
+                BackupLocalChallengeLists(em);
+
+                // Unlock meadow musics
+
                 var unlockedSongs = Expedition.ExpeditionProgression.GetUnlockedSongs();
                 var cascenKey = unlockedSongs.FirstOrDefault(x => x.Value == "Cascen").Key; // r3n: cascen is so fire
                 if (!Expedition.ExpeditionData.unlockables.Contains(cascenKey))
@@ -294,7 +367,7 @@ namespace RainMeadow
                     int index = int.Parse(cascenKey.Split('-')[1]) - 2;
                     var meadowMusics = getMeadowMusics();
                     for (int i = 0; i < 34; i++)
-                    {                        
+                    {
                         Expedition.ExpeditionData.unlockables.Add("mus-" + (i + index));
                         Expedition.ExpeditionData.newSongs.Add("mus-" + (i + index));
                     }
@@ -351,19 +424,79 @@ namespace RainMeadow
                 for (int i = 0; i < meadowMusics.Count; i++)
                 {
                     unlockedSongs["mus-" + Menu.Remix.ValueConverter.ConvertToString<int>(i + 1 + ulen)] = meadowMusics[i];
-                }                
+                }
             }
             return unlockedSongs;
         }
 
-        private string ExpeditionCoreFile_ToString(On.Expedition.ExpeditionCoreFile.orig_ToString orig, ExpeditionCoreFile self)
+        private void IL_ExpeditionCoreFile_ToString(ILContext il)
         {
-            if (isExpeditionMode(out var em) && !OnlineManager.lobby.isOwner && em.saveToDisk)
+            try
             {
-                ExpeditionGame.allUnlocks[ExpeditionData.slugcatPlayer] = em.activeUnlocks;
-                ExpeditionData.allActiveMissions[ExpeditionData.slugcatPlayer.value] = em.activeMission;
-                ExpeditionData.allEarnedPassages[ExpeditionData.slugcatPlayer.value] = em.earnedPassages;
+                var c = new ILCursor(il);
+                var skip = c.DefineLabel();
+
+                // if (!this.runEnded && global::Expedition.ExpeditionGame.activeUnlocks != null && global::Expedition.ExpeditionGame.activeUnlocks.Count > 0)
+
+                c.GotoNext(MoveType.Before,
+                   // x => x.MatchLdarg(0),
+                   x => x.MatchLdfld<ExpeditionCoreFile>("runEnded"),
+                   x => x.MatchBrtrue(out skip),
+
+                   x => x.MatchCall(typeof(ExpeditionGame).GetProperty(nameof(Expedition.ExpeditionGame.activeUnlocks)).GetGetMethod()),
+                   x => x.MatchBrfalse(out _)
+                   );
+
+                c.Emit(OpCodes.Ldloc_0);
+
+                c.EmitDelegate((ExpeditionCoreFile self, List<string> list) =>
+                {
+                    if (isExpeditionMode(out var em) && !OnlineManager.lobby.isOwner)
+                    {
+                        if (!self.runEnded && ExpeditionGame.allUnlocks != null && ExpeditionGame.allUnlocks.ContainsKey(ExpeditionData.slugcatPlayer) && ExpeditionGame.allUnlocks[ExpeditionData.slugcatPlayer].Count > 0)
+                        {
+                            list.Add(ExpeditionData.slugcatPlayer.value + "#" + self.ActiveUnlocksString(ExpeditionGame.allUnlocks[ExpeditionData.slugcatPlayer]));
+                        }
+                        return true;
+                    }
+                    return false;
+                });
+
+                c.Emit(OpCodes.Brtrue, skip);
+                c.Emit(OpCodes.Ldarg_0);
+
             }
+            catch (Exception e)
+            {
+                Error($"Error while IL hooking : {e}");
+            }
+        }
+
+        private string On_ExpeditionCoreFile_ToString(On.Expedition.ExpeditionCoreFile.orig_ToString orig, ExpeditionCoreFile self)
+        {
+            if (isExpeditionMode(out var em) && !OnlineManager.lobby.isOwner)
+            {
+                var tmp = ExpeditionData.allChallengeLists;
+
+                if (em.saveToDisk)
+                {
+                    ExpeditionGame.allUnlocks[ExpeditionData.slugcatPlayer] = em.activeUnlocks;
+                    ExpeditionData.allActiveMissions[ExpeditionData.slugcatPlayer.value] = em.activeMission;
+                    ExpeditionData.allEarnedPassages[ExpeditionData.slugcatPlayer.value] = em.earnedPassages;
+                }
+                else
+                {
+                    ExpeditionData.allChallengeLists = new(em.allChallengeList ?? ExpeditionData.allChallengeLists);
+                }
+
+                string s = orig(self);
+                RainMeadow.Debug(s);
+
+                ExpeditionData.allChallengeLists = tmp;
+
+                return s;
+            }
+
             return orig(self);
         }
 
@@ -389,8 +522,8 @@ namespace RainMeadow
         {
             if (isExpeditionMode(out _))
             {
-                if(!OnlineManager.lobby.isOwner || ExpeditionGame.activeUnlocks.Contains(key)) alwaysShow = true;
-                
+                if (!OnlineManager.lobby.isOwner || ExpeditionGame.activeUnlocks.Contains(key)) alwaysShow = true;
+
                 if (ModManager.MSC && (ExpeditionData.unlockables.Contains(key) || alwaysShow) && key == "unl-gun")
                 {
                     return "Symbol_JokeRifle";
@@ -549,7 +682,7 @@ namespace RainMeadow
                     {
                         em.challengeIndex = -1;
                     }
-                }); 
+                });
             }
             catch (Exception e)
             {
@@ -610,6 +743,8 @@ namespace RainMeadow
         {
             if (isExpeditionMode(out var em))
             {
+                if (OnlineManager.lobby is not null && !OnlineManager.lobby.isOwner && self is AchievementChallenge
+                    && !(em.isChallengeCompleted != null && em.challengeIndex >= 0 && em.challengeIndex < em.isChallengeCompleted.Length && em.isChallengeCompleted[em.challengeIndex])) return;
                 if (!self.completed)
                 {
                     RainMeadow.Debug($"Complete challenge");
@@ -703,7 +838,7 @@ namespace RainMeadow
 
                 GetExpeditionChallengeID(self, out var id);
                 CreatureTemplate.Type type = crit.abstractCreature.creatureTemplate.type;
-                    
+
                 if (type != null && ChallengeTools.creatureSpawns[ExpeditionData.slugcatPlayer.value].Find((ChallengeTools.ExpeditionCreature f) => f.creature == type) is ChallengeTools.ExpeditionCreature globalExpeditionCrit)
                     OnlineManager.lobby.owner.InvokeRPC(ExpeditionRPC.challengeCreatureKilled, id, onlineCrit, playerNumber);
             }
@@ -764,7 +899,7 @@ namespace RainMeadow
                     if (OnlineManager.lobby is null) id = Expedition.ExpeditionEnums.ProcessID.ExpeditionMenu;
                     else id = Ext_ProcessID.ExpeditionMenu;
                     manager.RequestMainProcessSwitch(id);
-                });                
+                });
             }
             catch (Exception e)
             {
@@ -774,7 +909,7 @@ namespace RainMeadow
 
         private void CharacterSelectPage_LoadGame(On.Menu.CharacterSelectPage.orig_LoadGame orig, CharacterSelectPage self)
         {
-            if(self.menu is ExpeditionOnlineMenu om) om.PreStart();
+            if (self.menu is ExpeditionOnlineMenu om) om.PreStart();
             orig(self);
         }
 

@@ -1,4 +1,5 @@
 ﻿using Menu;
+using RainMeadow.UI.Components;
 using RainMeadow.UI.Interfaces;
 using System;
 using System.Collections.Generic;
@@ -122,6 +123,12 @@ namespace RainMeadow.UI.Systems
             Size = scroller.SizeOfObject(Size);
             var pos = LocalPos = scroller.PositionOfObject(indexInScroller, LocalPos);
             LocalAlpha = scroller.AlphaOfObject(pos, Size);
+            if (isValidForScroller && scroller is ButtonScroller { cullHiddenRows: true })
+            {
+                bool visible = LocalAlpha > 0;
+                objectContainer.isVisible = visible;
+                if (menuObject is AlignedMenuLabel label) label.skipGrafUpdate = !visible;
+            }
         }
         public virtual void GrafUpdateInObject(float timeStacker)
         {

@@ -17,6 +17,7 @@ namespace RainMeadow
     public class ButtonScroller : RectangularMenuObject, Slider.ISliderOwner, IPLEASEUPDATEME, IScrollObjectHolder
     {
         public bool sliderDefaultIsDown, greyOutWhenNoScroll, isScrolling, buttonsDirty, lastButtonsDirty;
+        public bool cullHiddenRows;
         public float desiredScrollOffset, scrollOffset, floatScrollSpeed, scrollSliderValue, scrollSliderValueCap
             , maxScrollSpeed = 1.2f, scrollSliderCapLerp = 0.02f, scrollSliderCapTick = 0.05f;
         public Slider scrollSlider;
@@ -257,6 +258,21 @@ namespace RainMeadow
             if (constrainImmediately)
                 ActualScrollOffset = DownScrollOffset;
         }
+        public int TrimOldestRows(int maxRows, int slack)
+        {
+            if (buttons.Count <= maxRows + slack) return 0;
+            int removed = buttons.Count - maxRows;
+            for (int i = 0; i < removed; i++)
+                RemoveButton(0, false);
+            if (gridSystem.ScrollStartsFromTop)
+            {
+                DownScrollOffset = Mathf.Max(0, DownScrollOffset - removed);
+                ActualScrollOffset = Mathf.Max(0, ActualScrollOffset - removed);
+            }
+            ConstrainScroll();
+            buttonsDirty = true;
+            return removed;
+        }
         public List<T> GetSpecificButtons<T>() where T : MenuObject
         {
             return [.. buttons.OfType<T>()];
@@ -347,13 +363,13 @@ namespace RainMeadow
             }
             this.SafeAddSubobjects(scrollUpButton, scrollDownButton);
         }
-        public SideButton AddSideButton(string symbolName, string text = "", string description = "", string signal = "")
+        public SideButton AddSideButton(string symbolName, string text = "", string description = "", string signal = "", bool leftSide = false)
         {
-            SideButton btn = new(menu, this, new Vector2(size.x + 7f, 14f + 30f * sideButtons.Count), symbolName, text, description, signal);
+            SideButton btn = new(menu, this, new Vector2(leftSide ? -39f : size.x + 7f, 14f + 30f * sideButtons.Count(x => x.leftSide == leftSide)), symbolName, text, description, signal, leftSide);
             sideButtons.Add(btn);
             subObjects.Add(btn);
 
-            CreateSideButtonLines();
+            if (!leftSide) CreateSideButtonLines();
             return btn;
         }
         public void CreateSideButtonLines()
@@ -379,9 +395,10 @@ namespace RainMeadow
         }
         public class SideButton : SimplerSymbolButton
         {
-            public SideButton(Menu.Menu menu, MenuObject owner, Vector2 pos, string symbolName, string text, string description, string signal = "") : base(menu, owner, symbolName, signal, pos)
+            public SideButton(Menu.Menu menu, MenuObject owner, Vector2 pos, string symbolName, string text, string description, string signal = "", bool leftSide = false) : base(menu, owner, symbolName, signal, pos)
             {
                 this.description = description;
+                this.leftSide = leftSide;
                 label = new(menu, this, text, new Vector2(34f, -3f), new Vector2(0f, 30f), false);
                 label.label.alignment = FLabelAlignment.Left;
                 subObjects.Add(label);
@@ -403,6 +420,7 @@ namespace RainMeadow
             public MenuLabel label;
             public event Action<SideButton>? OnUpdate;
             public float labelFade, lastLabelFade;
+            public bool leftSide;
             public new event Action<SideButton>? OnClick;
         }
         public class ScrollerButton(Menu.Menu menu, MenuObject owner, string displayText, Vector2 pos, Vector2 size, string description = "") : SimplerButton(menu, owner, displayText, pos, size, description), IOwnMenuScrollObject

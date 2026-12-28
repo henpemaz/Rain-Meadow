@@ -68,6 +68,18 @@ namespace RainMeadow
         public bool shouldMineForSaveData;
 
 
+        public string? hostWinState;
+
+        // SOMEBODY SEND HELP WHAT ARE WE DOING!
+        public StorySessionRecords sessionRecords = new();
+        private float nextSessionSync;
+        private bool sentAteAnything;
+        private bool sentVegetarian = true;
+        private bool sentCarnivorous = true;
+        private bool sentPeaceful = true;
+        private readonly HashSet<string> sentPearls = new();
+        private int[]? sentFeast;
+
         public bool itemSteal = RainMeadow.rainMeadowOptions.StoryItemSteal.Value;
 
         public void Sanitize()
@@ -268,6 +280,107 @@ namespace RainMeadow
                     }
                 }
             }
+
+            float now = Time.realtimeSinceStartup;
+            if (now >= nextSessionSync)
+            {
+                nextSessionSync = now + 1f;
+                if (!lobby.isOwner) SyncSessionRecords();
+                SyncFeast();
+            }
+        }
+
+        private void SyncFeast()
+        {
+            if (!(RWCustom.Custom.rainWorld.processManager.currentMainLoop is RainWorldGame game) || game.manager.upcomingProcess != null) return;
+            if (StorySessionRecords.GetFeast(game) is not int[] feast) return;
+
+            if (lobby.isOwner) sessionRecords.FillFeastFromEntries(feast);
+            if (!StorySessionRecords.FeastHasNew(feast, sentFeast)) return;
+
+            var snapshot = (int[])feast.Clone();
+            if (lobby.isOwner)
+            {
+                foreach (var player in OnlineManager.players)
+                {
+                    if (!player.isMe) player.InvokeRPC(StoryRPCs.SessionFeast, snapshot);
+                }
+            }
+            else
+            {
+                if (lobby.owner is not OnlinePlayer owner) return;
+                owner.InvokeRPC(StoryRPCs.SessionFeast, snapshot);
+            }
+            sentFeast = snapshot;
+        }
+
+        // catnip
+        public void ReceiveFeast(OnlinePlayer from, int[] received)
+        {
+            if (lobby.isOwner) sessionRecords.Get(from).feast = received;
+            else if (from != lobby.owner) return;
+
+            if (!(RWCustom.Custom.rainWorld.processManager.currentMainLoop is RainWorldGame game) || game.manager.upcomingProcess != null) return;
+            if (StorySessionRecords.GetFeast(game) is not int[] feast) return;
+
+            StorySessionRecords.FillFeast(feast, received);
+            bool senderMissesSome = StorySessionRecords.FeastHasNew(feast, received);
+            if (lobby.isOwner)
+            {
+                if (senderMissesSome) sentFeast = null;
+            }
+            else if (!senderMissesSome) sentFeast = (int[])feast.Clone();
+        }
+
+        // we need to get the clients to see our stuff
+        // consequently, I will never support multi-region story. I do not hate myself that much
+        private void SyncSessionRecords()
+        {
+            if (!(RWCustom.Custom.rainWorld.processManager.currentMainLoop is RainWorldGame game) || game.manager.upcomingProcess != null) return;
+            if (game.session is not StoryGameSession session || session.playerSessionRecords == null) return;
+            if (lobby.owner is not OnlinePlayer owner) return;
+
+            bool ateAnything = false;
+            bool vegetarian = true;
+            bool carnivorous = true;
+            bool peaceful = true;
+            var records = session.playerSessionRecords;
+            for (int i = 0; i < records.Length; i++)
+            {
+                var record = records[i];
+                if (record == null) continue;
+                ateAnything |= record.ateAnything;
+                vegetarian &= record.vegetarian;
+                carnivorous &= record.carnivorous;
+                peaceful &= record.peaceful;
+
+                for (int j = 0; j < record.pearlsFound.Count; j++)
+                {
+                    string pearl = record.pearlsFound[j].value;
+                    if (sentPearls.Add(pearl)) owner.InvokeRPC(StoryRPCs.SessionPearl, pearl);
+                }
+            }
+
+            if (ateAnything != sentAteAnything || vegetarian != sentVegetarian || carnivorous != sentCarnivorous || peaceful != sentPeaceful)
+            {
+                sentAteAnything = ateAnything;
+                sentVegetarian = vegetarian;
+                sentCarnivorous = carnivorous;
+                sentPeaceful = peaceful;
+                owner.InvokeRPC(StoryRPCs.SessionDiet, ateAnything, vegetarian, carnivorous, peaceful);
+            }
+        }
+
+        public void SendSessionKill(PlayerSessionRecord.KillRecord kill, OnlineEntity.EntityId victimId)
+        {
+            if (lobby.owner is not OnlinePlayer owner) return;
+            owner.InvokeRPC(StoryRPCs.SessionKill, victimId, kill.symbolData.critType.value, kill.symbolData.intData, kill.lizard);
+        }
+
+        public override void PlayerLeftLobby(OnlinePlayer player)
+        {
+            base.PlayerLeftLobby(player);
+            sessionRecords.Remove(player);
         }
 
         public override void NewResourceOwner(OnlineResource resource, OnlinePlayer? oldOwner, OnlinePlayer? newOwner)
@@ -367,6 +480,13 @@ namespace RainMeadow
         public override void GameShutDown(RainWorldGame game)
         {
             base.GameShutDown(game);
+            sessionRecords.Clear();
+            sentAteAnything = false;
+            sentVegetarian = true;
+            sentCarnivorous = true;
+            sentPeaceful = true;
+            sentPearls.Clear();
+            sentFeast = null;
         }
     }
 

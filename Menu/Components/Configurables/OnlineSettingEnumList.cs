@@ -43,7 +43,7 @@ public class OnlineSettingEnumList : OnlineSettingUIconfig
             owner,
             tabWrapper,
             config,
-            new OpComboBox2(new Configurable<string>(config.configurable.defaultValue), Vector2.zero, 120, [new(config.configurable.defaultValue, 0)]),
+            new OpComboBox2(new Configurable<string>(config.configurable.BoxedValue.ToString()), Vector2.zero, 120, [new(config.configurable.BoxedValue.ToString(), 0)]),
             tab)
     {
         InitWithNewList();
@@ -73,7 +73,7 @@ public class OnlineSettingEnumList : OnlineSettingUIconfig
         comboBox._searchCursor?.RemoveFromContainer();
         comboBox._lblList.Do(x => x.RemoveFromContainer());
 
-        comboBox._Initialize(data.configurable.defaultValue);
+        comboBox._Initialize(data.configurable.BoxedValue.ToString());
     }
 
     public override void GrafUpdate(float timeStacker)

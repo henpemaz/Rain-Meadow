@@ -7,6 +7,7 @@ using System.Reflection;
 using System.Text;
 using Menu;
 using MoreSlugcats;
+using RainMeadow.Arena.Nightcat;
 using RainMeadow.UI;
 using RainMeadow.UI.Components;
 using RWCustom;
@@ -64,9 +65,15 @@ namespace RainMeadow
             new ExternalArenaGameModeFieldSetting(nameof(ArenaOnlineGameMode.enableOverseer)),
             new ExternalArenaGameModeFieldSetting(nameof(ArenaOnlineGameMode.foodScore)),
             new ExternalArenaGameModeFieldSetting(nameof(ArenaOnlineGameMode.friendlyFire)),
+            new ExternalArenaGameModeFieldSetting(nameof(ArenaOnlineGameMode.gourmLethalImpact)),
+            new ExternalArenaGameModeFieldSetting(nameof(ArenaOnlineGameMode.gourmLethalRoll)),
             new ExternalArenaGameModeFieldSetting(nameof(ArenaOnlineGameMode.itemSteal)),
             new ExternalArenaGameModeFieldSetting(nameof(ArenaOnlineGameMode.killScore)),
             new ExternalArenaGameModeFieldSetting(nameof(ArenaOnlineGameMode.arenaMonkShield)),
+            new ExternalArenaGameModeFieldSetting(nameof(ArenaOnlineGameMode.nightcatPoisonDuration)),
+            new ExternalArenaGameModeFieldSetting(nameof(ArenaOnlineGameMode.nightcatPoisonRadius)),
+            new ExternalArenaGameModeFieldSetting(nameof(ArenaOnlineGameMode.nightcatBombCooldown)),
+            new ExternalArenaGameModeFieldSetting(nameof(ArenaOnlineGameMode.nightcatChangesEnabled)),
             new ExternalArenaGameModeFieldSetting(nameof(ArenaOnlineGameMode.painCatEgg)),
             new ExternalArenaGameModeFieldSetting(nameof(ArenaOnlineGameMode.painCatLizard)),
             new ExternalArenaGameModeFieldSetting(nameof(ArenaOnlineGameMode.painCatThrows)),
@@ -161,6 +168,13 @@ namespace RainMeadow
             ArenaSitting self,
             ProcessManager processManager)
         {
+            if (processManager.currentMainLoop is not RainWorldGame game)
+            {
+                proceedPastParticipantWait = false;
+                RainMeadow.Error("NextLevel called outside a game, ignoring");
+                return;
+            }
+
             if (OnlineManager.lobby.isOwner)
             {
                 arenaOnline.leaveForNextLevel = true;
@@ -168,7 +182,7 @@ namespace RainMeadow
 
             arenaOnline.ResetAtNextLevel();
 
-            ArenaGameSession arenaSession = ((RainWorldGame)processManager.currentMainLoop).GetArenaGameSession;
+            ArenaGameSession arenaSession = game.GetArenaGameSession;
             AbstractRoom abstractRoom = arenaSession.game.world.abstractRooms[0];
             Room room = abstractRoom.realizedRoom;
 
@@ -187,17 +201,23 @@ namespace RainMeadow
             if (!proceedPastWait)
                 droppedThisTransition.Clear(); // fresh transition
 
-            for (int i = arenaOnline.arenaSittingOnlineOrder.Count - 1; i >= 0; i--)
-            {
-                ushort lobbyId = arenaOnline.arenaSittingOnlineOrder[i];
-                if (ArenaHelpers.FindOnlinePlayerByLobbyId(lobbyId) is null
-                    || arenaOnline.playersQuitMidRound.Contains(lobbyId))
-                {
-                    arenaOnline.arenaSittingOnlineOrder.RemoveAt(i);
-                }
-            }
+            bool isLastLevel = self.currentLevel + 1 >= arenaOnline.playList.Count
+                && !self.gameTypeSetup.repeatSingleLevelForever;
 
-            arenaOnline.playersQuitMidRound.Clear();
+            if (!isLastLevel)
+            {
+                for (int i = arenaOnline.arenaSittingOnlineOrder.Count - 1; i >= 0; i--)
+                {
+                    ushort lobbyId = arenaOnline.arenaSittingOnlineOrder[i];
+                    if (ArenaHelpers.FindOnlinePlayerByLobbyId(lobbyId) is null
+                        || arenaOnline.playersQuitMidRound.Contains(lobbyId))
+                    {
+                        arenaOnline.arenaSittingOnlineOrder.RemoveAt(i);
+                    }
+                }
+
+                arenaOnline.playersQuitMidRound.Clear();
+            }
 
             if (RoomSession.map.TryGetValue(abstractRoom, out var roomSession))
             {
@@ -348,11 +368,18 @@ namespace RainMeadow
             ProcessManager manager,
             WorldSession oldWorldSession)
         {
+            MainLoopProcess startingLoop = manager.currentMainLoop;
             return WorldSession.WaitAndExecuteSession(
                 oldWorldSession,
                 null,
                 () =>
                 {
+                    if (!RainMeadow.isArenaMode(out _) || manager.currentMainLoop != startingLoop || manager.upcomingProcess != null)
+                    {
+                        RainMeadow.Debug("NextLevel wait finished after the round ended, ignoring");
+                        return;
+                    }
+
                     if (oldWorldSession.participants.Any(p => !p.isMe))
                         HandleNextLevelWaitTimeout(oldWorldSession);
 
@@ -670,6 +697,13 @@ namespace RainMeadow
                 );
                 return;
             }
+            if (target.abstractCreature.stuckObjects.LastOrDefault(stick => stick.B == target.abstractCreature)
+                is AbstractPhysicalObject.AbstractObjectStick landed
+                && NightcatKnife.IsNightcatKnife(landed.A))
+            {
+                RainMeadow.Debug("Nightcat's kunai hit. Kunai hits give no spear hit score. Returning early.");
+                return;
+            }
             if (attacker.SlugCatClass == MoreSlugcatsEnums.SlugcatStatsName.Gourmand)
             {
                 RainMeadow.Debug(
@@ -767,6 +801,10 @@ namespace RainMeadow
             if (ModManager.MSC && owner.abstractPlayer != null && owner.abstractPlayer.realizedCreature != null && owner.abstractPlayer.realizedCreature is Player p && p.rippleDeathIntensity > 0.4f)
             {
                 return "warpIconSealed";
+            }
+            if (Arena.Nightcat.PoisonEffects.ShowsPoisoned(owner.abstractPlayer))
+            {
+                return Arena.Nightcat.PoisonEffects.PoisonIcon;
             }
             if (customization.globalMute)
             {

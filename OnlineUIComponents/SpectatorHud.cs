@@ -57,7 +57,7 @@ namespace RainMeadow
                     RainMeadow.Debug("Creating spectator overlay");
                     spectatorOverlay = new SpectatorOverlay(game.manager, game, camera);
                     spectatorOverlay.spectatee = spectatee;
-                    if (SpecialEvents.EventActiveInLobby<SpecialEvents.AprilFools>())
+                    if (SpecialEvents.EventActiveInLobby<SpecialEvents.AprilFools>() || SpecialEvents.EventActiveInLobby<SpecialEvents.Anniversary>())
                     {
                         holidayStoreOverlay = new HolidayStoreOverlay(game.manager, game);
                     }

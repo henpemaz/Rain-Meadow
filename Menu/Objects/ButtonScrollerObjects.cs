@@ -25,8 +25,10 @@ namespace RainMeadow.UI.Components
     }
     public class AlignedMenuLabel(Menu.Menu menu, MenuObject owner, string text, Vector2 pos, Vector2 size, bool bigText, FTextParams txtParams = null) : MenuLabel(menu, owner, text, pos, size, bigText, txtParams), IOwnMenuScrollObject
     {
+        public bool skipGrafUpdate;
         public override void GrafUpdate(float timeStacker)
         {
+            if (skipGrafUpdate) return;
             base.GrafUpdate(timeStacker);
             label.x = DrawX(timeStacker) + (labelPosAlignment == FLabelAlignment.Left ? 0 : labelPosAlignment == FLabelAlignment.Right ? size.x : size.x / 2);
             label.y = DrawY(timeStacker) + (verticalLabelPosAlignment == OpLabel.LabelVAlignment.Bottom ? 0 : verticalLabelPosAlignment == OpLabel.LabelVAlignment.Top ? size.y : size.y / 2);
@@ -41,7 +43,7 @@ namespace RainMeadow.UI.Components
         public bool Host => hostIcon != null;
         public UsernameMenuLabel(Menu.Menu menu, MenuObject owner, string text, Vector2 pos, Vector2 size, bool bigText, FTextParams txtParams = null) : base(menu, owner, text, pos, size, bigText, txtParams)
         {
-            if (OnlineManager.lobby.owner.id.GetPersonaName() == text)
+            if (OnlineManager.lobby?.owner?.id.GetPersonaName() == text)
             {
                 hostIcon = new FSprite("ChieftainA")
                 {
@@ -57,6 +59,7 @@ namespace RainMeadow.UI.Components
 
         public override void GrafUpdate(float timeStacker)
         {
+            if (skipGrafUpdate) return;
             base.GrafUpdate(timeStacker);
             if (hostIcon == null) return;
             label.x += 14;

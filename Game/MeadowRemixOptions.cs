@@ -14,6 +14,7 @@ public class RainMeadowOptions : OptionInterface
     public readonly Configurable<KeyCode> FriendsListKey;
     public readonly Configurable<bool> ShowFriends;
     public readonly Configurable<bool> MinimalistSlugIcon;
+    public readonly Configurable<bool> ReduceScreenDistortion;
     public readonly Configurable<bool> SlugcatCustomToggle;
     public readonly Configurable<bool> ReadyToContinueToggle;
     public readonly Configurable<bool> FriendViewClickToActivate;
@@ -29,6 +30,11 @@ public class RainMeadowOptions : OptionInterface
     public readonly Configurable<int> ArenaCountDownTimer;
     public readonly Configurable<int> ArenaSaintAscendanceTimer;
     public readonly Configurable<int> ArenaWatcherCamoTimer;
+    public readonly Configurable<int> ArenaNightcatPoisonDuration;
+    public readonly Configurable<int> ArenaNightcatPoisonRadius;
+    public readonly Configurable<int> ArenaNightcatBombCooldown;
+    public readonly Configurable<bool> ArenaNightcatChanges;
+    public readonly Configurable<bool> ArenaNightcatSimpleVfx;
 
     public readonly Configurable<bool> ProfanityFilter;
 
@@ -55,6 +61,9 @@ public class RainMeadowOptions : OptionInterface
     public readonly Configurable<bool> ArenaItemSteal;
     public readonly Configurable<bool> ArenaMonkShield;
     public readonly Configurable<bool> WeaponCollisionFix;
+
+    public readonly Configurable<bool> GourmandLethalRoll;
+    public readonly Configurable<bool> GourmandLethalImpact;
 
     public readonly Configurable<bool> EnableBombs;
     public readonly Configurable<bool> EnableCorpseGrab;
@@ -93,6 +102,7 @@ public class RainMeadowOptions : OptionInterface
 
     public readonly Configurable<bool> boughtGoldenSkin;
     public readonly Configurable<bool> boughtRainbowCape;
+    public readonly Configurable<bool> boughtSantaHat;
     public readonly Configurable<string> currentlyActiveCosmetic;
     public readonly Configurable<string> currentlyActiveCosmeticSkin;
     public readonly Configurable<Color> currentlyActiveCustomCosmeticColor;
@@ -203,6 +213,7 @@ public class RainMeadowOptions : OptionInterface
         FriendsListKey = config.Bind("OpenMenuKey", KeyCode.J);
         ShowFriends = config.Bind("ShowFriends", false);
         MinimalistSlugIcon = config.Bind("MinimalistSlugIcon", false);
+        ReduceScreenDistortion = config.Bind("ReduceScreenDistortion", false);
         SlugcatCustomToggle = config.Bind("SlugToggle", false);
         ReadyToContinueToggle = config.Bind("ContinueToggle", false);
         FriendViewClickToActivate = config.Bind("FriendViewHoldOrToggle", false);
@@ -217,6 +228,11 @@ public class RainMeadowOptions : OptionInterface
 
         ArenaSaintAscendanceTimer = config.Bind("ArenaSaintAscendanceTimer", 3);
         ArenaWatcherCamoTimer = config.Bind("ArenaWatcherCamoTimer", 12);
+        ArenaNightcatPoisonDuration = config.Bind("ArenaNightcatPoisonDuration", 10);
+        ArenaNightcatPoisonRadius = config.Bind("ArenaNightcatPoisonRadius", 100);
+        ArenaNightcatBombCooldown = config.Bind("ArenaNightcatBombCooldown", 20);
+        ArenaNightcatChanges = config.Bind("ArenaNightcatChanges", true);
+        ArenaNightcatSimpleVfx = config.Bind("ArenaNightcatSimpleVfx", true);
 
         ArenaSAINOT = config.Bind("ArenaSAINOT", false);
         ArenaAllowMidJoin = config.Bind("ArenaAllowMidJoin", true);
@@ -235,6 +251,9 @@ public class RainMeadowOptions : OptionInterface
         AmoebaDuration = config.Bind("AmoebaDuration", 7);
         AmoebaControl = config.Bind("AmoebaControl", false);
         FriendlyFire = config.Bind("FriendlyFire", false);
+
+        GourmandLethalRoll = config.Bind("GourmandLethalRoll", true);
+        GourmandLethalImpact = config.Bind("GourmandLethalImpact", true);
 
         ArenaWatcherRippleLevel = config.Bind("ArenaWatcherRippleLevel", 1);
         ArenaWatcherFullInvisibleInRippleSpace = config.Bind("ArenaWatcherFullInvisibleInRippleSpace", false);
@@ -273,7 +292,7 @@ public class RainMeadowOptions : OptionInterface
         JoiningExtraInfo = config.Bind("JoiningExtraInfo", false);
 
         PickedIntroRoll = config.Bind("PickedIntroRoll", IntroRoll.Meadow);
-        LobbyMusic = config.Bind("MeadowLobbyMusic", "default"); // Happy One Year, Meadow
+        LobbyMusic = config.Bind("MeadowLobbyMusic", "default"); // Happy Two Year, Meadow
 
         LanUserName = config.Bind("LanUserName", "");
         UdpTimeout = config.Bind("UdpTimeout", 3000);
@@ -288,6 +307,7 @@ public class RainMeadowOptions : OptionInterface
 
         boughtGoldenSkin = config.Bind("BoughtGoldenSkin", false);
         boughtRainbowCape = config.Bind("BoughtRainbowCape", false);
+        boughtSantaHat = config.Bind("BoughtSantaHat", false);
         currentlyActiveCosmetic = config.Bind("CurrentlyActiveCosmetic", "none");
         currentlyActiveCosmeticSkin = config.Bind("CurrentlyActiveCosmeticSkin", "solid");
         currentlyActiveCustomCosmeticColor = config.Bind("currentlyActiveCustomCosmeticColor", Color.red);
@@ -411,6 +431,9 @@ public class RainMeadowOptions : OptionInterface
                 {
                     accept = OpTextBox.Accept.Float
                 },
+
+                new OpLabel(10f, 250f, Translate("Reduce visual distortions")),
+                new OpCheckBox(ReduceScreenDistortion, new Vector2(10f, 225f)),
 
                 new OpLabel(310f, 490f, Translate("Replace holding with toggling"), bigText: false),
                 new OpCheckBox(FriendViewClickToActivate, new Vector2(310f, 465f)),
@@ -871,7 +894,7 @@ public class RainMeadowOptions : OptionInterface
     {
     }
 
-    private const string DefaultLobbyMusic = "Woodback"; // Happy One Year, Meadow
+    private const string DefaultLobbyMusic = "Fretting"; // Happy Two Year, Meadow
     public bool GetLobbyMusic(out string result)
     {
         if (LobbyMusic.Value == "default")

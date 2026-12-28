@@ -25,6 +25,8 @@ public abstract class OnlineSettingTextBoxValue : OnlineSettingUIconfig
 public class OnlineSettingIntValue : OnlineSettingTextBoxValue
 {
     public int valueInt => textBox.valueInt;
+    public int minValue = int.MinValue;
+    public int maxValue = int.MaxValue;
     public OnlineSettingIntValue(Menu.Menu menu, OnlineSlugcatSettingsBase owner, SettingsConfigData config, OnlineSettingTab? tab = null)
          : this(menu, owner.scroller, owner.tabWrapper, config, tab) {}
     public OnlineSettingIntValue(Menu.Menu menu, MenuObject owner, MenuTabWrapper tabWrapper, SettingsConfigData config, OnlineSettingTab? tab = null)
@@ -39,6 +41,26 @@ public class OnlineSettingIntValue : OnlineSettingTextBoxValue
                 accept = OpTextBox.Accept.Int
             },
             tab) {}
+
+    protected override void ShowSyncInUIConfig(bool grayedOut, object value)
+    {
+        if (!textBox._KeyboardOn && value is int current)
+        {
+            int clamped = Mathf.Clamp(current, minValue, maxValue);
+            if (clamped != current) data.AttributeValue = clamped;
+            value = clamped;
+        }
+        base.ShowSyncInUIConfig(grayedOut, value);
+    }
+    public override void SyncValueToAttribute()
+    {
+        if (textBox.valueInt > maxValue)
+        {
+            textBox.valueInt = maxValue;
+            return;
+        }
+        base.SyncValueToAttribute();
+    }
 }
 
 public class OnlineSettingFloatValue : OnlineSettingTextBoxValue

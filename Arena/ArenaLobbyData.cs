@@ -77,6 +77,18 @@ namespace RainMeadow
             public int watcherCamoLimit;
 
             [OnlineField(group = "arenaSetup")]
+            public int nightcatPoisonDuration;
+
+            [OnlineField(group = "arenaSetup")]
+            public int nightcatPoisonRadius;
+
+            [OnlineField(group = "arenaSetup")]
+            public int nightcatBombCooldown;
+
+            [OnlineField(group = "arenaSetup")]
+            public bool nightcatChangesEnabled;
+
+            [OnlineField(group = "arenaSetup")]
             public int watcherRippleLevel;
 
             [OnlineField(group = "arenaSetup")]
@@ -140,6 +152,12 @@ namespace RainMeadow
 
             [OnlineField(group = "arenaSetup")]
             public bool enableOverseer;
+
+            [OnlineField(group = "arenaSetup")]
+            public bool gourmLethalImpact;
+
+            [OnlineField(group = "arenaSetup")]
+            public bool gourmLethalRoll;
 
             [OnlineField(group = "arenaSetup")]
             public int foodScore;
@@ -300,6 +318,10 @@ namespace RainMeadow
                 sainot = arenaOnline.sainot;
                 saintAscendanceTimer = arenaOnline.arenaSaintAscendanceTimer;
                 watcherCamoLimit = arenaOnline.watcherCamoTimer;
+                nightcatPoisonDuration = arenaOnline.nightcatPoisonDuration;
+                nightcatPoisonRadius = arenaOnline.nightcatPoisonRadius;
+                nightcatBombCooldown = arenaOnline.nightcatBombCooldown;
+                nightcatChangesEnabled = arenaOnline.nightcatChangesEnabled;
                 watcherRippleLevel = arenaOnline.watcherRippleLevel;
                 currentGameMode = arenaOnline.currentGameMode;
                 currentLevel = arenaOnline.currentLevel;
@@ -346,6 +368,8 @@ namespace RainMeadow
                 arenaMonkShield = arenaOnline.arenaMonkShield;
                 enableMeadowCosmetics = arenaOnline.enableMeadowCosmetics;
 
+                gourmLethalImpact = arenaOnline.gourmLethalImpact;
+                gourmLethalRoll = arenaOnline.gourmLethalRoll;
             }
 
             public override void ReadTo(OnlineResource.ResourceData data, OnlineResource resource)
@@ -422,6 +446,10 @@ namespace RainMeadow
                 arenaOnline.sainot = sainot;
                 arenaOnline.arenaSaintAscendanceTimer = saintAscendanceTimer;
                 arenaOnline.watcherCamoTimer = watcherCamoLimit;
+                arenaOnline.nightcatPoisonDuration = nightcatPoisonDuration;
+                arenaOnline.nightcatPoisonRadius = nightcatPoisonRadius;
+                arenaOnline.nightcatBombCooldown = nightcatBombCooldown;
+                arenaOnline.nightcatChangesEnabled = nightcatChangesEnabled;
                 arenaOnline.watcherRippleLevel = watcherRippleLevel;
                 arenaOnline.currentGameMode = currentGameMode;
                 arenaOnline.currentLevel = currentLevel;
@@ -472,6 +500,9 @@ namespace RainMeadow
                 arenaOnline.artiParryLeniency = artiParryLeniency;
                 arenaOnline.arenaMonkShield = arenaMonkShield;
                 arenaOnline.enableMeadowCosmetics = enableMeadowCosmetics;
+
+                arenaOnline.gourmLethalImpact = gourmLethalImpact;
+                arenaOnline.gourmLethalRoll = gourmLethalRoll;
             }
 
             public override Type GetDataType() => typeof(ArenaLobbyData);

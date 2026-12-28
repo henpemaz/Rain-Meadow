@@ -13,6 +13,7 @@ namespace RainMeadow
         private ChatInputOverlay? chatInputOverlay;
         public bool chatInputActive => chatInputOverlay is not null;
         public bool showChatLog = false;
+        public bool IsLogVisible => chatLogOverlay is { hidden: false };
 
         public float logScrollPos = RainMeadow.rainMeadowOptions.ChatTextDownscroll.Value ? 0 : -1;
 
@@ -36,12 +37,10 @@ namespace RainMeadow
                 ChatLogManager.shownChatTutorial = true;
             }
 
-            if (isLogToggled)
-            {
-                RainMeadow.Debug("creating log");
-                chatLogOverlay = new ChatLogOverlay(this);
-                showChatLog = true;
-            }
+            RainMeadow.Debug("creating log");
+            chatLogOverlay = new ChatLogOverlay(this);
+            showChatLog = isLogToggled;
+            if (!isLogToggled) HideChatLog();
 
             ChatTextBox.OnShutDownRequest += ShutDownChatInput;
         }
@@ -65,10 +64,16 @@ namespace RainMeadow
         {
             ChatLogManager.chatLog.RemoveAll(match);
             if (chatLogOverlay is not null) ShutDownChatLog(); // clear the UI
-            if (showChatLog && chatLogOverlay == null && !ShouldForceCloseChat)
-            {
-                chatLogOverlay = new ChatLogOverlay(this);
-            }
+            if (showChatLog && !ShouldForceCloseChat) ShowChatLog();
+        }
+        public void ShowChatLog()
+        {
+            chatLogOverlay ??= new ChatLogOverlay(this);
+            chatLogOverlay.SetHidden(false);
+        }
+        public void HideChatLog()
+        {
+            chatLogOverlay?.SetHidden(true);
         }
         public void UpdateCamera(RoomCamera camera)
         {
@@ -89,7 +94,7 @@ namespace RainMeadow
             }
             if (chatLogOverlay != null)
             {
-                if (ChatLogManager.ShouldMakeSoundFromMessage(user, message, out bool quiet))
+                if (IsLogVisible && ChatLogManager.ShouldMakeSoundFromMessage(user, message, out bool quiet))
                 {
                     camera.virtualMicrophone.PlaySound(
                         quiet ? SoundID.MENU_First_Scroll_Tick : SoundID.MENU_Scroll_Tick,
@@ -114,16 +119,15 @@ namespace RainMeadow
             base.Draw(timeStacker);
             if (chatInputOverlay is null && Input.GetKeyDown(RainMeadow.rainMeadowOptions.ChatLogKey.Value))
             {
-                if (chatLogOverlay is not null)
+                if (IsLogVisible)
                 {
-                    ShutDownChatLog();
+                    HideChatLog();
                     showChatLog = false;
                     isLogToggled = false;
                 }
                 else if (!textPrompt.pausedMode && !ShouldForceCloseChat)
                 {
-                    RainMeadow.Debug("creating log");
-                    chatLogOverlay = new ChatLogOverlay(this);
+                    ShowChatLog();
                     showChatLog = true;
                     isLogToggled = true;
                 }
@@ -141,11 +145,7 @@ namespace RainMeadow
                     {
                         RainMeadow.Debug("creating input");
                         chatInputOverlay = new ChatInputOverlay();
-                        if (chatLogOverlay is null)
-                        {
-                            RainMeadow.Debug("creating log");
-                            chatLogOverlay = new ChatLogOverlay(this);
-                        }
+                        if (!IsLogVisible) ShowChatLog();
                     }
                 }
             }
@@ -174,7 +174,7 @@ namespace RainMeadow
             if (chatLogOverlay != null)
             {
                 logScrollPos = chatLogOverlay.scroller.DownScrollOffset == chatLogOverlay.scroller.MaxDownScroll ? -1 : chatLogOverlay.scroller.DownScrollOffset;
-                chatLogOverlay.RemoveSprites();
+                chatLogOverlay.page.ClearMenuObject(chatLogOverlay);
                 chatLogOverlay = null;
             }
         }
@@ -185,7 +185,7 @@ namespace RainMeadow
             {
                 if (!string.IsNullOrEmpty(ChatTextBox.lastSentMessage) && chatLogOverlay != null) chatLogOverlay.scroller.MoveToBoundary(UI.Systems.ScrollSystem.Direction.Bottom, true);
                 chatInputOverlay.chat.DelayedUnload(0.1f);
-                chatInputOverlay.RemoveSprites();
+                chatInputOverlay.page.ClearMenuObject(chatInputOverlay);
                 chatInputOverlay = null;
             }
 
@@ -212,16 +212,13 @@ namespace RainMeadow
             if (ShouldForceCloseChat)
             {
                 if (chatInputOverlay != null) ShutDownChatInput();
-                if (chatLogOverlay != null) ShutDownChatLog();
+                HideChatLog();
                 if (OnlineManager.lobby != null && OnlineManager.lobby.clientSettings.TryGetValue(OnlineManager.mePlayer, out var cs))
                 {
                     cs.isInteracting = false;
                 }
             }
-            else if (showChatLog && chatLogOverlay == null)
-            {
-                chatLogOverlay = new ChatLogOverlay(this);
-            }
+            else if (showChatLog && !IsLogVisible) ShowChatLog();
 
             chatLogOverlay?.Update();
             chatInputOverlay?.Update();

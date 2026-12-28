@@ -344,9 +344,6 @@ namespace RainMeadow
             {
                 manager.menuSetup.regionSelectRoom = MeadowProgression.defaultStartingRoom;
             }
-
-
-            manager.menuSetup.regionSelectRoom = MeadowProgression.progressionData.currentCharacterProgress.saveLocation.ResolveRoomName();
             manager.RequestMainProcessSwitch(ProcessManager.ProcessID.Game);
         }
 

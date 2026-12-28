@@ -1,9 +1,13 @@
 ﻿using System;
+using System.Linq;
 
 namespace RainMeadow
 {
     public abstract partial class OnlineResource
     {
+        // https://www.youtube.com/watch?v=rhfoxMqX67Y
+        private bool isOrphaned => chain.Any(r => r != this && !r.isAvailable);
+
         // I request this resource, so I can have either ownership or subscription
         private void Request()
         {
@@ -47,9 +51,9 @@ namespace RainMeadow
                 throw new InvalidOperationException("cant be released in current state");
             }
 
-            if (supervisor == null)
+            if (supervisor == null || isOrphaned)
             {
-                RainMeadow.Debug("Resolving release with no supervisor");
+                RainMeadow.Debug("Resolving release locally: no supervisor or orphaned");
                 Unavailable();
             }
             else if (!supervisor.hasLeft)

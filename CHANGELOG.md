@@ -1,3 +1,17 @@
+# Release 1.17.2
+## Expedition
+- Fixes a number of critical errors with Expedition
+
+# Release 1.17.1
+## Arena
+- Fixed Amoeba mirroring
+- Added client-side reduced Smoke VFX complexity option for Nightcat to improve FPS. This is on by default now
+## General
+- Fixed chat lagging the game
+- Updated the Main Menu's "Moderation" button description
+## Moderation
+- Fixed the menu crashing the game if Expedition wasn't enabled. Seriously, play Expedition!
+
 # Release 1.17.0
 ## The Expedition Update!
 
@@ -9,6 +23,13 @@
 - Fixed Meadow tracks not getting announed
 - The countdown timer now displays the current round number and total number of rounds
 - Team Battle: Fixed the Overseer Spectator not being sorted to the bottom of the scoreboard
+- Gourmand has been given 2 new arena settings :
+  - "Lethal Gourmand Roll", which if disabled makes roll hit apply heavy stun and great knockback instead of damage
+  - "Lethal Gourmand Impact", which if disabled makes impact apply heavy stun and great knockback instead of damage
+- Artificer's parry is no longer bypassed by state lag when "Arti Parry Leniency" is enabled
+- Added an accessibility Remix toggle (Gameplay tab) to reduce visual distortions
+- Fixed a bug where the Den Setting wouldn't always save when selected or imported from code
+- **A New Challenger Approaches!** -- Thanks @wonky for the art design!
 
 ## Chat
 - Added the ability to clear chat manually. When chat is open, hold CTRL+D
@@ -28,11 +49,19 @@
 - Added ??? during the Anniversary event
 
 ## General
+- Rain Meadow OST is officially released! You can check it out first here!: https://intik.us/music/rwmeadow
 - Improved startup time (thanks @Five Blue Moons!)
   - Optimized registering RPCs (up to ~2700% faster) and online states (up to ~100% faster)
   - Total Rain Meadow load time up to ~20% faster 
-- Added the rainbow for capes and scarves during the Anniversary event
+- Improved name tag positioning
+  - Fixed name tag position being behind by an extra tick
+  - Fixed name tag being offset incorrectly when pointing at a player in a neighboring room
+  - Fixed incorrect lerping logic
+  - Fixed an edge case in positioning logic that would sometimes cause it to go closer to the edge of the screen than intended
+  - Fixed positioning logic for far away players
+  - Improved positioning for players really close to edges of the screen
 - Updated the Credits button to have artwork and a list of playtesters
+- Updated the new Default song played in the lobby!
 
 ## Story
 - Fixed players sometimes waking up in a different shelter than the one they slept in
@@ -47,13 +76,17 @@
 - Pups no longer duplicate per player
 - Synced pup's foodbar 
 - Fixed karma, food and cycle resetting for players still in the cycle while the host waits in a menu
+- Fixed Rivulet's heart restoration starting only for the player who used the cell, which left the other players' heart powered off on their screens
 
 ## Meadow
 - Fixed collectibles not respawning when re-entering a region occupied by other users
+- Fixed loading into regions no longer present crashing the game
+- Added three, never-before-heard songs!
 
 ## Moderation
-- Added a new Moderation button on the Lobby Select Menu (next to Credits), and in Arena (near bottom right)
+- Added a new Moderation button in all menus. Look for the Slugcat wearing a crown
   - You can now select players you've recently played with to ban/unban them from your future lobbies
+  - You can also block players by Steam ID
 
 # Release 1.16.3
 ## General

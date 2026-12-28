@@ -81,7 +81,7 @@ public class OnlineSettingUIconfig : OnlineSettingConfigurable
     {
         if (!clientOption || isClient)
         {
-            data.configurable.BoxedValue = uiConfig.value;
+            data.configurable.BoxedValue = data.AttributeValue ?? uiConfig.value;
         }
     }
 

@@ -37,7 +37,7 @@ namespace RainMeadow.UI.Components
             int deadIndex = isDead ? 0 : 1;
             if (slugcat == SlugcatStats.Name.Night)
             {
-                return $"Multiplayerportrait3{deadIndex}"; //no multi color support for night portrait yet
+                return isDead ? "nightcat_dead" : "nightcat"; //no multi color support for night portrait yet
             }
             if (ModManager.MSC && slugcat == MSCScugs.Sofanthiel && randomizeSofSlugcatPortrait)
                 return $"Multiplayerportrait{UnityEngine.Random.Range(0, 5)}{deadIndex}-{slugcat.value}";

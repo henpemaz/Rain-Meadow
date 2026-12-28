@@ -10,6 +10,7 @@ using MonoMod.RuntimeDetour;
 using MoreSlugcats;
 using RainMeadow.Arena.ArenaOnlineGameModes.ArenaChallengeModeNS;
 using RainMeadow.Arena.ArenaOnlineGameModes.TeamBattle;
+using RainMeadow.Arena.Nightcat;
 using RainMeadow.UI;
 using RainMeadow.UI.Components;
 using UnityEngine;
@@ -110,6 +111,8 @@ public class AmoebaSummonBehavior(VoidSpawn owner) : VoidSpawn.Behavior(owner)
                     continue;
                 }
                 if (IsSafeFromAmoeba(realizedPlayer))
+                    continue;
+                if (PoisonEffects.InsideAnyCloud(realizedPlayer))
                     continue;
                 if (!voidSpawn.room.game.GetArenaGameSession.arenaSitting.gameTypeSetup.spearsHitPlayers)
                     continue;
