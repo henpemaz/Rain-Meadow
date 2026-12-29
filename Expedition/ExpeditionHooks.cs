@@ -62,7 +62,201 @@ namespace RainMeadow
             On.HUD.ExpeditionHUD.ctor += ExpeditionHUD_ctor;
 
             IL.PlayerProgression.WipeSaveState += PlayerProgression_WipeSaveState;
+            On.Expedition.ExpeditionGame.PursuedTracker.Update += PursuedTracker_Update;
+            On.Expedition.ExpeditionGame.PursuedTracker.SetUpPlayer += PursuedTracker_SetUpPlayer;
+            On.Expedition.ExpeditionGame.PursuedTracker.ctor += PursuedTracker_ctor;
         }
+
+        private void PursuedTracker_ctor(On.Expedition.ExpeditionGame.PursuedTracker.orig_ctor orig, ExpeditionGame.PursuedTracker self, RainWorldGame g)
+        {
+            orig(self, g);
+            if (isExpeditionMode(out var em)) em.targetPlayer = null;
+        }
+
+        private void PursuedTracker_SetUpPlayer(On.Expedition.ExpeditionGame.PursuedTracker.orig_SetUpPlayer orig, ExpeditionGame.PursuedTracker self)
+        {
+            if (self.game == null)
+            {
+                return;
+            }
+
+            if (OnlineManager.lobby is null) // here
+            {
+                for (int i = 0; i < self.game.Players.Count; i++)
+                {
+                    if (self.game.Players[i] != null && self.game.Players[i].realizedCreature != null && !self.game.Players[i].realizedCreature.dead)
+                    {
+                        self.targetPlayer = self.game.Players[i].realizedCreature as Player;
+                        return;
+                    }
+                }
+            }
+            else if (isExpeditionMode(out var em) && OnlineManager.lobby.isOwner && (em.targetPlayer is null || ((AbstractCreature)em.targetPlayer.apo).state.dead))
+            {                
+                List<OnlinePlayer> candidates = new List<OnlinePlayer>();
+                foreach (var cs in OnlineManager.lobby.clientSettings) 
+                {
+                    if (!cs.Value.inGame) continue;
+                    cs.Value.TryGetData<StoryClientSettingsData>(out var csd);
+                    if (!csd.isDead) candidates.Add(cs.Key);
+
+                }
+
+                UnityEngine.Random.State state = UnityEngine.Random.state;
+                var c = candidates[UnityEngine.Random.Range(0, candidates.Count)];
+                UnityEngine.Random.state = state;
+
+                foreach (var p in OnlineManager.lobby.playerAvatars)
+                {
+                    if (p.Key == c)
+                    {
+                        em.targetPlayer = ((OnlineCreature)p.Value.FindEntity());
+                        break;
+                    }
+                }
+            }
+            if (self.game.manager.musicPlayer != null && self.game.manager.musicPlayer.song?.name == "RW_20 - Polybius")
+            {
+                self.game.manager.musicPlayer.FadeOutAllNonGhostSongs(100f);
+            }
+        }
+
+        private void PursuedTracker_Update(On.Expedition.ExpeditionGame.PursuedTracker.orig_Update orig, ExpeditionGame.PursuedTracker self)
+        {            
+            if (self.game.world == null)
+            {
+                return;
+            }
+            if (!OnlineManager.lobby.isOwner)
+            {
+                self.pursuer = isExpeditionMode(out var em) ? em.pursuer?.abstractCreature : self.pursuer;
+            }
+
+            if (self.region != self.game.world.region.name)
+            {
+                self.region = self.game.world.region.name;
+                self.regionSwitchCooldown = 2400;
+            }
+            self.regionSwitchCooldown--;
+            if (self.pursuer != null && self.pursuer.Room != null)
+            {
+                if (self.pursuer.state.dead || (isExpeditionMode(out var em) && em.readyForTransition == StoryGameMode.ReadyForTransition.Opening)/*self.region != self.pursuer.world.region.name*/ || (self.pursuer.Room.shelter && self.pursuer.Room.realizedRoom != null && self.pursuer.Room.realizedRoom.shelterDoor.IsClosing))
+                {
+                    RainMeadow.Debug("Opening");
+                    if (self.pursuer.realizedCreature != null && self.pursuer.realizedCreature.room != null)
+                    {
+                        self.pursuer.realizedCreature.room.AddObject(new global::ShockWave(self.pursuer.realizedCreature.mainBodyChunk.pos, 300f, 5f, 100, true));
+                        self.pursuer.realizedCreature.room.PlaySound(global::SoundID.Coral_Circuit_Break, self.pursuer.realizedCreature.mainBodyChunk);
+                        self.pursuer.realizedCreature.RemoveFromRoom();
+                        if (self.game.cameras[0].hud != null)
+                        {
+                            self.game.cameras[0].hud.textPrompt.AddMessage(global::Expedition.ChallengeTools.IGT.Translate("The pursuer retreats..."), 10, 250, true, true); // send to everyone
+                        }
+                    }
+                    self.pursuer.Destroy();
+                    if (self.pursuer.state.dead && !self.regionCooldowns.Contains(self.region))
+                    {
+                        self.regionCooldowns.Add(self.region);
+                    }
+                    self.pursuer = null;
+                    if(isExpeditionMode(out var ee)) ee.pursuer = null; // here
+                    return;
+                }
+                self.SetUpPlayer();
+                if (self.currentRoom != self.pursuer.Room.name)
+                {
+                    self.currentRoom = self.pursuer.Room.name;
+                    global::Expedition.ExpLog.Log("Pursuer moving to: " + self.currentRoom);
+                    for (int i = 0; i < self.pursuer.Room.connections.Length; i++)
+                    {
+                        for (int j = 0; j < self.pursuer.world.game.AlivePlayers.Count; j++)
+                        {
+                            if (self.pursuer.Room.connections[i] == self.pursuer.world.game.AlivePlayers[j].pos.room && !self.warning && self.game.cameras[0].hud != null)
+                            {
+                                self.game.cameras[0].hud.textPrompt.AddMessage(global::Expedition.ChallengeTools.IGT.Translate("You are being pursued..."), 10, 250, true, true); // send to everyone
+                                self.warning = true;
+                            }
+                        }
+                    }
+                }
+                RainMeadow.Debug($"pursuer: {self.pursuer}, em: {em.pursuer}, ai: {self.pursuer?.abstractAI}");
+                if (self.pursuer.abstractAI != null && (self.targetPlayer != null || (isExpeditionMode(out _) && em.targetPlayer != null))) //
+                {
+                    global::WorldCoordinate worldCoordinate = self.destination;
+                    if (self.destination.room != self.pursuer.pos.room)
+                    {
+                        if (isExpeditionMode(out _))
+                        {
+                            self.destination = em.targetPlayer.abstractCreature.pos;
+                        }
+                        else
+                        {
+                            self.destination = self.targetPlayer.abstractCreature.pos;
+                        }
+                        self.pursuer.abstractAI.SetDestination(self.destination);
+                    }
+                }
+                if (self.pursuer.realizedCreature == null && self.pursuer.timeSpentHere > 2500)
+                {
+                    global::Expedition.ExpLog.Log("RE-LOCATING PURSUER!");
+                    self.SpawnPosition();
+                    self.pursuer.Move(self.spawnPos);
+                    if (self.warning && self.game.cameras[0].hud != null)
+                    {
+                        self.warning = false;
+                        self.game.cameras[0].hud.textPrompt.AddMessage(global::Expedition.ChallengeTools.IGT.Translate("The pursuer retreats..."), 10, 250, true, true); // send to everyone
+                    }
+                }
+                if (self.pursuer.abstractAI.RealAI != null && (self.targetPlayer != null || (isExpeditionMode(out _) && em.targetPlayer != null))) // is exp
+                {
+                    if (isExpeditionMode(out _))
+                    {
+                        self.pursuer.abstractAI.RealAI.tracker.SeeCreature(em.targetPlayer.abstractCreature);
+                    }
+                    else
+                    {
+                        self.pursuer.abstractAI.RealAI.tracker.SeeCreature(self.targetPlayer.abstractCreature);
+                    }
+                    if (global::Expedition.ExpeditionData.devMode && !self.pursuer.state.dead && global::UnityEngine.Input.GetKey(global::UnityEngine.KeyCode.Backspace))
+                    {
+                        self.pursuer.Die();
+                    }
+                    if (!self.warning && self.game.cameras[0].hud != null)
+                    {
+                        self.game.cameras[0].hud.textPrompt.AddMessage(global::Expedition.ChallengeTools.IGT.Translate("You are being pursued..."), 10, 250, true, true); // send to everyone
+                        self.warning = true;
+                        return;
+                    }
+                }
+            }
+            else if (!self.regionCooldowns.Contains(self.region) && self.game.world.rainCycle.CycleProgression > 0.1f)
+            {
+                if (isExpeditionMode(out _))
+                {
+                    if (OnlineManager.lobby.isOwner)
+                    {
+                        RainMeadow.Debug("Closed");
+                        self.SetUpPlayer();
+                        self.SpawnPosition();
+                        self.SetUpHunter();                        
+                    }
+                }
+                else
+                {
+                    RainMeadow.Debug("Closed");
+                    self.SetUpPlayer();
+                    self.SpawnPosition();
+                    self.SetUpHunter();
+                }
+
+            }
+            if (OnlineManager.lobby.isOwner && isExpeditionMode(out var e) && e.pursuer is null && self.pursuer is not null)
+            {
+                e.pursuer = self.pursuer.GetOnlineCreature();
+            }
+        }
+
+        //
 
         private void PlayerProgression_WipeSaveState(ILContext il)
         {
