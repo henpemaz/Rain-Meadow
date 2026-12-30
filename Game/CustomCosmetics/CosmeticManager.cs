@@ -1,10 +1,8 @@
-using RWCustom;
 using System;
 using System.Collections.Generic;
-using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
-using System.Net;
+using System.Net.Http;
 using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
 using System.Text;
@@ -181,89 +179,67 @@ namespace RainMeadow
 
 
         const string capes_latest_commit = "https://github.com/invalidunits/MeadowCosmetics16.git/info/refs?service=git-upload-pack";
-        static async Task<string> FetchLatestCommit()
+        private static async Task<string> FetchLatestCommitAsync(HttpClient client)
         {
-            using (WebClient client = new WebClient())
+            using Stream response = await client.GetStreamAsync(capes_latest_commit);
+            using StreamReader reader = new(response);
+
+            while (!reader.EndOfStream)
             {
-                string response = await client.DownloadStringTaskAsync(capes_latest_commit);
-
-                // Split by lines
-                var lines = response.Split('\n');
-
-                foreach (var line in lines)
-                {
-                    if (line.Contains("refs/heads/master"))
-                    {
-                        RainMeadow.Debug(line);
-                        // Line format: <length><sha1> refs/heads/master
-                        // Strip off the first 4 chars (pkt-line length)
-                        string trimmed = line.Length > 4 ? line.Substring(4) : line;
-                        string[] parts = trimmed.Split(' ');
-                        if (parts.Length > 0)
-                        {
-                            RainMeadow.Debug($"recieved the hash latest commit: {parts[0]}");
-                            return parts[0];
-                        }
-                    }
-                }
-
-                throw new Exception("We couldn't find the remote hash");
+                string line = await reader.ReadLineAsync();
+                if (!line.Contains("refs/heads/master"))
+                    continue;
+                RainMeadow.Debug(line);
+                // Line format: <length><sha1> refs/heads/master
+                // Strip off the first 4 chars (pkt-line length)
+                string trimmed = line.Length > 4 ? line.Substring(4) : line;
+                string[] parts = trimmed.Split(' ');
+                if (parts.Length <= 0)
+                    continue;
+                RainMeadow.Debug($"received the hash latest commit: {parts[0]}");
+                return parts[0];
             }
+
+            throw new Exception("Could not find remote hash");
         }
-        
 
         const string capes_remote_txt = "https://raw.githubusercontent.com/invalidunits/MeadowCosmetics16/refs/heads/master/capes.txt";
-        static async public void FetchCosmetics()
+        private static async Task FetchCosmeticsAsync(string capesHashFilePath, string capesFilePath)
         {
-            try
+            using HttpClient client = new();
+
+            string commitHash = await FetchLatestCommitAsync(client);
+
+            // Only download the new capes when capes.txt is missing or the hashes don't match
+            if (File.Exists(capesFilePath) && File.Exists(capesHashFilePath))
             {
-                var cape_hash_file = Path.Combine(ModManager.GetModById("henpemaz_rainmeadow").path, "capes_hash.txt");
-                var capes_txt = Path.Combine(ModManager.GetModById("henpemaz_rainmeadow").path, "capes.txt");
-
-                using (WebClient client = new WebClient())
-                {
-                    string commithash = await FetchLatestCommit();  
-
-                    // Read local commit hash from file.
-                    string commithashlocal = string.Empty;
-                    if (File.Exists(cape_hash_file)) commithashlocal = File.ReadAllText(cape_hash_file);
-
-                    // Only download the new capes when the hashes don't match.
-                    if (commithash != commithashlocal)
-                    {
-                        RainMeadow.Debug("Local hash doesn't match, downloading remote.");
-                        using (FileStream stream = File.Create(cape_hash_file))
-                        using (StreamWriter writer = new(stream))
-                        {
-                            writer.Write(commithash);
-                        }
-
-                        string response = client.DownloadString(capes_remote_txt);
-                        using (FileStream stream = File.Create(capes_txt))
-                        using (StreamWriter writer = new(stream))
-                        {
-                            writer.WriteLine(response);
-                        }
-                    }
-                }
+                string commitHashLocal = File.ReadAllText(capesHashFilePath);
+                if (commitHash == commitHashLocal)
+                    return;
             }
-            catch (Exception except)
-            {
-                RainMeadow.Error($"Failed to fetch cosmetics: {except}");
-            }
+
+            RainMeadow.Debug("Local hash doesn't match, downloading remote.");
+
+            using (Stream capesRemote = await client.GetStreamAsync(capes_remote_txt))
+                using (FileStream capesFile = File.Create(capesFilePath))
+                    await capesRemote.CopyToAsync(capesFile);
+
+            // write hash after capes in case downloading capes fails
+            File.WriteAllText(capesHashFilePath, commitHash);
         }
 
         private static Dictionary<string, List<string>> entries = new();
-        static public void ParseAvailableCosmetics()
+        private static void ParseAvailableCosmetics(string capesFilePath)
         {
-            entries.Clear();
-            var capes_txt = Path.Combine(ModManager.GetModById("henpemaz_rainmeadow").path, "capes.txt");
-            RainMeadow.DebugMe();
-
-            // process capes from file.
-            using (FileStream capefile = File.OpenRead(capes_txt))
-            using (StreamReader capestream = new StreamReader(capefile))
+            // lock in case AvailableCosmetics somehow gets called while this is running
+            lock (entries)
             {
+                entries.Clear();
+                RainMeadow.DebugMe();
+
+                // process capes from file.
+                using FileStream capefile = File.OpenRead(capesFilePath);
+                using StreamReader capestream = new StreamReader(capefile);
                 while (true)
                 {
                     var line = capestream.ReadLine();
@@ -289,6 +265,23 @@ namespace RainMeadow
                         entries.Add(HashedsteamId64, cosmetics);
                     }
                 }
+            }
+        }
+
+        public static async Task FetchAndParseAvailableCosmeticsAsync()
+        {
+            try
+            {
+                string rainMeadowPath = ModManager.GetModById("henpemaz_rainmeadow").path;
+                string capesHashFilePath = Path.Combine(rainMeadowPath, "capes_hash.txt");
+                string capesFilePath = Path.Combine(rainMeadowPath, "capes.txt");
+
+                await FetchCosmeticsAsync(capesHashFilePath, capesFilePath);
+                ParseAvailableCosmetics(capesFilePath);
+            }
+            catch (Exception except)
+            {
+                RainMeadow.Error($"Failed to fetch or parse cosmetics: {except}");
             }
         }
 
@@ -328,10 +321,13 @@ namespace RainMeadow
                 var hashed_cape_str = System.Convert.ToBase64String(Sha.ComputeHash(Encoding.ASCII.GetBytes(steamID.ToString())));
                 RainMeadow.Debug(hashed_cape_str);
 
-                if (entries.TryGetValue(hashed_cape_str, out List<string> found_entry))
+                lock (entries)
                 {
-                    cape_cache.Add(player, found_entry);
-                    return found_entry;
+                    if (entries.TryGetValue(hashed_cape_str, out List<string> found_entry))
+                    {
+                        cape_cache.Add(player, found_entry);
+                        return found_entry;
+                    }
                 }
             }
 

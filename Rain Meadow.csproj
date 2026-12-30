@@ -22,6 +22,7 @@
 
 	<ItemGroup>
 		<Reference Include="lib\*.dll" Private="False" />
+		<Reference Include="System.Net.Http" Private="False" />
 	</ItemGroup>
 
 	<ItemGroup>
