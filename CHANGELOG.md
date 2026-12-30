@@ -1,3 +1,8 @@
+# Release 1.17.3
+## General
+- Fixed requiring an extra restart for cosmetics to appear
+- Made cosmetics fetching run entirely off-thread
+
 # Release 1.17.2
 ## Expedition
 - Fixes a number of critical errors with Expedition
