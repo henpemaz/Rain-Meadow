@@ -8,6 +8,7 @@ using System.Diagnostics;
 using System.Linq;
 using System.Reflection;
 using System.Security.Permissions;
+using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Networking;
 
@@ -272,8 +273,7 @@ namespace RainMeadow
 
                 Moderation.ReloadAll();
 
-                CosmeticManager.FetchCosmetics();
-                CosmeticManager.ParseAvailableCosmetics();
+                Task.Run(CosmeticManager.FetchAndParseAvailableCosmeticsAsync);
 
                 MeadowMusic.EnableMusic();
                 this.PlopMachine = new PlopMachine();
