@@ -1,7 +1,8 @@
 # Release 1.17.3
 ## General
-- Fixed requiring an extra restart for cosmetics to appear
-- Made cosmetics fetching run entirely off-thread
+- Fixed requiring an extra restart for new cosmetics to appear
+- Fixed missing capes.txt causing an error instead of attempting to download it
+- Made cosmetics fetching run entirely on a separate thread
 
 # Release 1.17.2
 ## Expedition
