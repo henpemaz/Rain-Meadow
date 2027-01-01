@@ -38,6 +38,11 @@ public class ExpeditionLobbyData : StoryLobbyData
         [OnlineField(group = "expeditionSetup", nullable = true)]
         public List<string> activeUnlocks = new List<string>();
 
+        [OnlineField(group = "burdens", nullable = true)]
+        public OnlineEntity.EntityId pursuerID;
+        [OnlineField(group = "burdens", nullable = true)]
+        public OnlineEntity.EntityId targetPlayerID;
+
         public ExpeditionState() { }
         public ExpeditionState(ExpeditionLobbyData expeditionLobbyData, OnlineResource onlineResource) : base(expeditionLobbyData, onlineResource)
         {
@@ -94,6 +99,9 @@ public class ExpeditionLobbyData : StoryLobbyData
             activeMission = ExpeditionData.activeMission;
             earnedPassages = ExpeditionData.earnedPassages;
             hasSaveState = expeditionGameMode.hasSaveState;
+
+            targetPlayerID = expeditionGameMode.targetPlayer?.id;
+            pursuerID = expeditionGameMode.pursuer?.id;            
         }
 
         public override void ReadTo(OnlineResource.ResourceData data, OnlineResource resource)
@@ -122,6 +130,9 @@ public class ExpeditionLobbyData : StoryLobbyData
             expedition.activeUnlocks = activeUnlocks;
             expedition.earnedPassages = earnedPassages;
             expedition.activeMission = activeMission ?? "";
+
+            expedition.targetPlayer = (OnlineCreature)targetPlayerID?.FindEntity();
+            expedition.pursuer = (OnlineCreature)pursuerID?.FindEntity();            
 
             if (!ExpeditionGame.expeditionComplete)
             {

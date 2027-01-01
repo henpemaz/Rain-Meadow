@@ -25,6 +25,8 @@ namespace RainMeadow
         public string activeMission;
         public Dictionary<SlugcatStats.Name, List<Challenge>> allChallengeList;
         public bool firstsetup;
+        public OnlineCreature targetPlayer;
+        public OnlineCreature pursuer;
 
         public ExpeditionGameMode(Lobby lobby) : base(lobby) { }
 
