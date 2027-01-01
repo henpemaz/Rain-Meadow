@@ -62,13 +62,76 @@ namespace RainMeadow
             On.HUD.ExpeditionHUD.ctor += ExpeditionHUD_ctor;
 
             IL.PlayerProgression.WipeSaveState += PlayerProgression_WipeSaveState;
-            
-            On.Expedition.ExpeditionGame.PursuedTracker.SetUpPlayer += PursuedTracker_SetUpPlayer;
+                        
             On.Expedition.ExpeditionGame.PursuedTracker.ctor += PursuedTracker_ctor;
 
             IL.Expedition.ExpeditionGame.PursuedTracker.Update += PursuedTracker_Update;
+            IL.Expedition.ExpeditionGame.PursuedTracker.SetUpPlayer += PursuedTracker_SetUpPlayer; 
         }
 
+        private void PursuedTracker_SetUpPlayer(ILContext il)
+        {
+            var c = new ILCursor(il);
+            var skip = c.DefineLabel();
+
+            //  if (this.game != null)            
+
+            c.GotoNext(MoveType.After,
+                x => x.MatchLdarg(0),
+                x => x.MatchLdfld<ExpeditionGame.BurdenTracker>(nameof(ExpeditionGame.BurdenTracker.game)),
+                x => x.MatchBrfalse(out _)
+                );
+
+            c.EmitDelegate(() => {
+
+                // custom logic to select target player for rain meadow
+
+                if (!isExpeditionMode(out var em)) return false;
+                if (OnlineManager.lobby.isOwner && (em.targetPlayer is null || ((AbstractCreature)em.targetPlayer.apo).state.dead))
+                {
+                    em.targetPlayer = null;
+                    List<OnlinePlayer> candidates = new List<OnlinePlayer>();
+                    foreach (var cs in OnlineManager.lobby.clientSettings)
+                    {
+                        if (!cs.Value.inGame) continue;
+                        cs.Value.TryGetData<StoryClientSettingsData>(out var csd);
+                        if (!csd.isDead) candidates.Add(cs.Key);
+
+                    }
+
+                    if (candidates.Count > 0)
+                    {
+                        UnityEngine.Random.State state = UnityEngine.Random.state;
+                        var c = candidates[UnityEngine.Random.Range(0, candidates.Count)];
+                        UnityEngine.Random.state = state;
+                        foreach (var p in OnlineManager.lobby.playerAvatars)
+                        {
+                            if (p.Key == c)
+                            {
+                                em.targetPlayer = ((OnlineCreature)p.Value.FindEntity());
+                                break;
+                            }
+                        }
+                    }
+                }
+                return true;
+            });
+
+            // skips for (int i = 0; i < this.game.Players.Count; i++) { ... }
+
+            c.Emit(OpCodes.Brtrue, skip);
+
+            // if (this.game.manager.musicPlayer != null)
+           
+            c.GotoNext(MoveType.Before,
+                x => x.MatchLdarg(0),
+                x => x.MatchLdfld<ExpeditionGame.BurdenTracker>(nameof(ExpeditionGame.BurdenTracker.game)),
+                x => x.MatchLdfld<MainLoopProcess>(nameof(MainLoopProcess.manager)),
+                x => x.MatchLdfld<ProcessManager>(nameof(ProcessManager.musicPlayer)),
+                x => x.MatchBrfalse(out _)
+                );
+            c.MarkLabel(skip);
+        }
 
         private void PursuedTracker_ctor(On.Expedition.ExpeditionGame.PursuedTracker.orig_ctor orig, ExpeditionGame.PursuedTracker self, RainWorldGame g)
         {
@@ -77,58 +140,6 @@ namespace RainMeadow
             {
                 em.targetPlayer = null;
                 em.pursuer = null;
-            }
-        }
-
-        private void PursuedTracker_SetUpPlayer(On.Expedition.ExpeditionGame.PursuedTracker.orig_SetUpPlayer orig, ExpeditionGame.PursuedTracker self)
-        {
-            if (self.game == null)
-            {
-                return;
-            }
-
-            if (OnlineManager.lobby is null)
-            {
-                for (int i = 0; i < self.game.Players.Count; i++)
-                {
-                    if (self.game.Players[i] != null && self.game.Players[i].realizedCreature != null && !self.game.Players[i].realizedCreature.dead)
-                    {
-                        self.targetPlayer = self.game.Players[i].realizedCreature as Player;
-                        return;
-                    }
-                }
-            }
-            else if (isExpeditionMode(out var em) && OnlineManager.lobby.isOwner && (em.targetPlayer is null || ((AbstractCreature)em.targetPlayer.apo).state.dead))
-            {
-                em.targetPlayer = null;
-                List<OnlinePlayer> candidates = new List<OnlinePlayer>();
-                foreach (var cs in OnlineManager.lobby.clientSettings) 
-                {
-                    if (!cs.Value.inGame) continue;
-                    cs.Value.TryGetData<StoryClientSettingsData>(out var csd);
-                    if (!csd.isDead) candidates.Add(cs.Key);
-
-                }
-                
-                if (candidates.Count > 0)
-                {
-                    UnityEngine.Random.State state = UnityEngine.Random.state;
-                    var c = candidates[UnityEngine.Random.Range(0, candidates.Count)];
-                    UnityEngine.Random.state = state;
-                    foreach (var p in OnlineManager.lobby.playerAvatars)
-                    {
-                        if (p.Key == c)
-                        {
-                            em.targetPlayer = ((OnlineCreature)p.Value.FindEntity());
-                            break;
-                        }
-                    }
-                }
-            }
-
-            if (self.game.manager.musicPlayer != null && self.game.manager.musicPlayer.song?.name == "RW_20 - Polybius")
-            {
-                self.game.manager.musicPlayer.FadeOutAllNonGhostSongs(100f);
             }
         }
 
@@ -147,7 +158,7 @@ namespace RainMeadow
 
                     if (isExpeditionMode(out var em))
                     {
-                        if(OnlineManager.lobby.isOwner && em.pursuer is null && self.pursuer is not null)
+                        if (OnlineManager.lobby.isOwner && em.pursuer is null && self.pursuer is not null)
                         {
                             em.pursuer = self.pursuer.GetOnlineCreature();
                         }
